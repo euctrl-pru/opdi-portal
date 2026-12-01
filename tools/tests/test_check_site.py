@@ -329,7 +329,7 @@ def test_quality_pages_sit_under_data():
     menu = text[start:end]
     for item in (
         "content/algorithms/index.qmd",
-        'section: "Algorithms"',
+        'section: "OPDI Algorithms"',
         'section: "Data quality"',
         "content/accuracy/index.qmd",
         "content/limitations.qmd",
@@ -374,3 +374,16 @@ def test_html_href_to_a_study_fails(site):
     page = site / "content" / "about.qmd"
     page.write_text(page.read_text() + '\n<a href="../papers/x/index.html">x</a>\n')
     assert "studies" in kinds(site)
+
+
+def test_no_navbar_search_in_sidebar_and_footer_attribution():
+    text = (Path(__file__).parents[2] / "_quarto.yml").read_text(encoding="utf-8")
+    lines = [l for l in text.splitlines() if not l.lstrip().startswith("#")]
+    body = "\n".join(lines)
+    assert "\n  navbar:" not in body
+    sidebar = body.split("\n  sidebar:", 1)[1].split("\n  page-footer:", 1)[0]
+    assert "\n    search: true" in sidebar
+    footer = body.split("\n  page-footer:", 1)[1].split("\nformat:", 1)[0]
+    assert "Performance Review Commission" in footer
+    assert "eurocontrol-standard-rgb.png" in footer
+    assert "ansperformance.eu" in footer
