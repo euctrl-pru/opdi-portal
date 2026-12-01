@@ -254,9 +254,10 @@ event type has no methods page.
 ```bash
 python -m pytest tools/tests
 node --test tools/tests/*.test.mjs
+Rscript tools/tests/test_figures.R
 ```
 
-The node tests cover the search widget `assets/js/accuracy-lookup.js`.
+The node tests cover the search widget `assets/js/accuracy-lookup.js`; the R test covers the figure rows of `R/figures.R`.
 
 The tests build small websites in a temporary folder; they do not touch the
 real site.

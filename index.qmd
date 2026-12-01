@@ -6,8 +6,7 @@ filters:
 
 ```{r setup}
 #| include: false
-library(bslib)
-library(bsicons)
+source("R/figures.R")
 source("R/portal_config.R")
 source("R/sensor_coverage.R")
 cfg <- portal_cfg
@@ -38,12 +37,14 @@ sensor_val <- function(field) {
 }
 ```
 
+::: {.opdi-lead}
 Much of the data behind aviation performance analysis is difficult to obtain,
 which makes results hard to reproduce and to build on. The **\acr{OPDI}**, an
 initiative of the \acr{PRC} in collaboration with the
 [\acr{OSN}](https://opensky-network.org/), takes a different route: it builds a
 picture of air traffic from crowd-sourced \acr{ADS-B} signals, and
 publishes the data, the methods and the tools **openly and free to use**.
+:::
 
 It works on three fronts:
 
@@ -61,130 +62,74 @@ code — is **published openly** as **resources** anyone can use.
 
 ## The initiative at a glance
 
-::: {.pillar-card .pillar-data}
+::: {.opdi-section-data}
 
-### {{< iconify fa6-solid database >}} OPDI Data
+### OPDI Data
 
 Open flight performance data — flight lists, events, and measurements derived from \acr{ADS-B} data.
-
-::: {layout-ncol=2}
-```{r}
-bslib::value_box(
-  title = "Flights",
-  value = flights_value,
-  showcase = bs_icon("airplane"),
-  theme = value_box_theme(bg = "#003399")
-)
-```
-
-```{r}
-bslib::value_box(
-  title = "Period",
-  value = period_value,
-  showcase = bs_icon("calendar-range"),
-  theme = value_box_theme(bg = "#003399")
-)
-```
-:::
-
-::: {.callout-note appearance="simple" style="border-left-color: #003399;"}
 Worldwide, a flight list and a file of flight events for every day.
+
+```{r}
+opdi_figures(Flights = flights_value, Period = period_value)
+```
+
+::: {.opdi-actions}
+[Explore the data](content/data/index.qmd){.btn .btn-primary .btn-sm}
+[How it is computed &rarr;](content/algorithms/index.qmd)
+[Release information &rarr;](content/data/releases.qmd)
 :::
 
-[Explore the data &rarr;](content/data/index.qmd){.btn .btn-sm style="background-color:#003399;color:white;border:none;"}
-[How it is computed &rarr;](content/algorithms/index.qmd){.btn .btn-sm .btn-outline-secondary}
-[Release information &rarr;](content/data/releases.qmd){.btn .btn-sm .btn-outline-secondary}
-
 :::
 
-::: {.pillar-card .pillar-challenges}
+::: {.opdi-section-challenges}
 
-### {{< iconify fa6-solid trophy >}} PRC Data Challenges
+### PRC Data Challenges
 
 Engaging data scientists worldwide to develop transparent, reproducible methods for aviation performance analysis.
 
-::: {layout-ncol=2}
 ```{r}
-bslib::value_box(
-  title = "Editions",
-  value = cfg$challenges$editions,
-  showcase = bs_icon("trophy"),
-  theme = value_box_theme(bg = "#00857c")
-)
+do.call(opdi_figures, setNames(
+  list(cfg$challenges$editions, cfg$challenges$total_teams),
+  c("Editions", paste0("Teams (", cfg$challenges$totals_label, ")"))
+))
 ```
 
-```{r}
-bslib::value_box(
-  title = paste0("Teams (", cfg$challenges$totals_label, ")"),
-  value = cfg$challenges$total_teams,
-  showcase = bs_icon("people"),
-  theme = value_box_theme(bg = "#00857c")
-)
-```
+::: {.opdi-actions}
+[View challenges](content/data-challenges.qmd){.btn .btn-primary .btn-sm}
 :::
-
-[View challenges &rarr;](content/data-challenges.qmd){.btn .btn-sm style="background-color:#00857c;color:white;border:none;"}
 
 :::
 
-::: {.pillar-card .pillar-sensors}
+::: {.opdi-section-sensors}
 
-### {{< iconify fa6-solid satellite-dish >}} OPDI Sensors
+### OPDI Sensors
 
 Extending the [OpenSky Network (OSN)](https://opensky-network.org/) crowd-sourced receiver network to improve ground-based and low-altitude \acr{ADS-B} coverage around airports, especially where existing coverage is limited.
 
-::: {layout-ncol=2}
 ```{r}
-bslib::value_box(
-  title = "Sensors",
-  value = sensor_val("total_sensors"),
-  showcase = bs_icon("broadcast"),
-  theme = value_box_theme(bg = "#c35a00")
-)
+opdi_figures(Sensors = sensor_val("total_sensors"), Airports = sensor_val("total_airports"))
 ```
 
-```{r}
-bslib::value_box(
-  title = "Airports",
-  value = sensor_val("total_airports"),
-  showcase = bs_icon("geo-alt"),
-  theme = value_box_theme(bg = "#c35a00")
-)
-```
+::: {.opdi-actions}
+[Learn more](content/sensors.qmd){.btn .btn-primary .btn-sm}
+[Extend the network &rarr;](content/sensors-contribute.qmd)
+[Access sensor data &rarr;](content/sensors-data.qmd)
 :::
-
-[Learn more &rarr;](content/sensors.qmd){.btn .btn-sm style="background-color:#c35a00;color:white;border:none;"}
-[Extend the network &rarr;](content/sensors-contribute.qmd){.btn .btn-sm .btn-outline-secondary}
-[Access sensor data &rarr;](content/sensors-data.qmd){.btn .btn-sm .btn-outline-secondary}
 
 :::
 
-::: {.pillar-card .pillar-resources}
+::: {.opdi-section-resources}
 
-### {{< iconify fa6-solid book-open >}} Resources
+### Resources
 
 Peer-reviewed papers, open datasets, and the open-source software behind the \acr{OPDI}.
 
-::: {layout-ncol=2}
 ```{r}
-bslib::value_box(
-  title = "Publications",
-  value = cfg$resources$publications,
-  showcase = bs_icon("journal-text"),
-  theme = value_box_theme(bg = "#37536b")
-)
+opdi_figures(Publications = cfg$resources$publications, "Software projects" = cfg$resources$software)
 ```
 
-```{r}
-bslib::value_box(
-  title = "Software Projects",
-  value = cfg$resources$software,
-  showcase = bs_icon("code-slash"),
-  theme = value_box_theme(bg = "#37536b")
-)
-```
+::: {.opdi-actions}
+[Browse resources](content/resources.qmd){.btn .btn-primary .btn-sm}
 :::
-
-[Browse resources &rarr;](content/resources.qmd){.btn .btn-sm style="background-color:#37536b;color:white;border:none;"}
 
 :::

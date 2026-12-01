@@ -385,5 +385,5 @@ def test_no_navbar_search_in_sidebar_and_footer_attribution():
     assert "\n    search: true" in sidebar
     footer = body.split("\n  page-footer:", 1)[1].split("\nformat:", 1)[0]
     assert "Performance Review Commission" in footer
-    assert "eurocontrol-standard-rgb.png" in footer
+    assert "EUROCONTROL" in footer
     assert "ansperformance.eu" in footer
