@@ -28,3 +28,9 @@ def test_text_colours_reach_aa_on_white():
 
 def test_sky_is_visible_as_a_mark():
     assert contrast_on_white(tokens()["sky"]) >= 3.0
+
+
+def test_callout_colours_come_from_the_palette():
+    text = THEME.read_text(encoding="utf-8")
+    for kind in ("tip", "warning", "caution", "important"):
+        assert re.search(rf"\$callout-color-{kind}:\s*\$opdi-", text), kind
