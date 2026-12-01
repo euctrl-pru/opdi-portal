@@ -1,10 +1,54 @@
-/* Page components. Colours, type and spacing come from assets/css/opdi.scss
-   (the --opdi-* variables). */
-
+/* css styles */
 @media (max-width: 767.98px) {
   .quarto-layout-row {
     flex-direction: column;
   }
+
+  /* In a column the cells' 50 % flex-basis would set their height and leave
+     them 0 px wide, so the figure boxes vanished on phones. */
+  .quarto-layout-row > .quarto-layout-cell {
+    flex: 0 0 auto !important;
+    width: 100%;
+    max-width: 100%;
+  }
+}
+
+
+/* Figure boxes (bslib::value_box): compact, small icon, small radius. */
+.bslib-value-box {
+  min-height: 0 !important;
+  height: auto !important;
+  width: 100%;
+  border-radius: 6px;
+  border: 0;
+}
+
+.bslib-value-box .value-box-area {
+  padding: 0.9rem 1.1rem !important;
+}
+
+.bslib-value-box .value-box-showcase {
+  padding: 0 0 0 1.1rem !important;
+  max-width: 4rem;
+}
+
+.bslib-value-box .value-box-showcase .bi,
+.bslib-value-box .value-box-showcase svg {
+  width: 2rem !important;
+  height: 2rem !important;
+  opacity: 0.85;
+}
+
+.bslib-value-box .value-box-title {
+  font-size: 0.85rem;
+  margin-bottom: 0.15rem;
+}
+
+.bslib-value-box .value-box-value {
+  font-size: 1.6rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
 }
 
 .plotly-container1 iframe,
@@ -14,50 +58,111 @@
   max-width: 100%;
 }
 
-/* ---- Cards: members, publications, projects, challenges ------------------
-   One style: a thin rule, a small radius, no fill, no shadow, no hover. */
-
-.member-card,
-.publication-card,
-.project-card,
-.challenge-card {
-  border: 1px solid var(--opdi-rule);
-  border-radius: 4px;
-  padding: 1.25rem;
-  margin-bottom: 1rem;
-  background: #fff;
+.pillar-card {
+  border-left: 5px solid #dee2e6;
+  border-radius: 6px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.5rem;
+  background: #fafbfc;
 }
 
-.member-card .member-info p,
-.publication-card .publication-info p,
-.project-card .project-info p {
-  margin-bottom: 0.35rem;
-  color: var(--opdi-muted);
+
+#quarto-document-content .pillar-card h3 {
+  margin-top: 0;
 }
 
-.member-card .member-info p:last-child,
-.publication-card .publication-info p:last-child,
-.project-card .project-info p:last-child {
-  margin-bottom: 0;
+/* Figure boxes in one row share one height. */
+.pillar-card .quarto-layout-row {
+  align-items: stretch;
 }
 
-.member-card .member-info strong a,
-.publication-card .publication-info strong a,
-.project-card .project-info strong a {
-  color: var(--opdi-ink);
-  font-size: 1.05rem;
-  font-weight: 600;
+@media (min-width: 768px) {
+  .pillar-card .quarto-layout-cell,
+  .pillar-card .quarto-layout-cell > div {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .pillar-card .quarto-layout-cell > div,
+  .pillar-card .quarto-layout-cell .bslib-value-box {
+    flex: 1 1 auto;
+  }
 }
 
-/* Members: text, then the logo. */
+.pillar-data {
+  border-left-color: #003399;
+}
+
+.pillar-data h3 {
+  color: #003399;
+}
+
+.pillar-challenges {
+  border-left-color: #00857c;
+}
+
+.pillar-challenges h3 {
+  color: #00857c;
+}
+
+.pillar-sensors {
+  border-left-color: #c35a00;
+}
+
+.pillar-sensors h3 {
+  color: #c35a00;
+}
+
+.pillar-community {
+  border-left-color: #6a3d9a;
+}
+
+.pillar-community h3 {
+  color: #6a3d9a;
+}
+
+.pillar-community .quarto-layout-row {
+  flex-direction: row;
+  width: 100%;
+}
+
+.pillar-community .quarto-layout-cell {
+  flex: 1 1 50%;
+  max-width: 50%;
+}
+
+.pillar-resources {
+  border-left-color: #37536b;
+}
+
+.pillar-resources h3 {
+  color: #37536b;
+}
+
 .member-card {
   display: flex;
   align-items: center;
   gap: 2rem;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1rem;
+  background: #fafbfc;
 }
+
 
 .member-card .member-info {
   flex: 1;
+}
+
+.member-card .member-info p {
+  margin-bottom: 0;
+  color: #555;
+}
+
+.member-card .member-info strong a {
+  color: #333;
+  font-size: 1.1rem;
 }
 
 .member-card .member-logo {
@@ -68,45 +173,119 @@
 
 .member-card .member-logo img {
   max-width: 160px;
-  max-height: 72px;
+  max-height: 80px;
   object-fit: contain;
 }
 
 @media (max-width: 767.98px) {
   .member-card {
     flex-direction: column-reverse;
-    align-items: flex-start;
-    gap: 1rem;
+    text-align: center;
   }
 
   .member-card .member-logo {
-    width: auto;
-    text-align: left;
+    width: 100%;
   }
 }
 
-/* Publications: venue and year on the left. */
 .publication-card {
   display: flex;
   align-items: flex-start;
   gap: 1.5rem;
+  border: 1px solid #e0e0e0;
+  border-left: 4px solid #003399;
+  border-radius: 6px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1rem;
+  background: #fafbfc;
+}
+
+
+.publication-card.publication-dataset {
+  border-left-color: #c35a00;
 }
 
 .publication-card .publication-venue {
   flex-shrink: 0;
   width: 5.25rem;
+  text-align: center;
   padding-top: 0.15rem;
-  color: var(--opdi-muted);
-  font-size: 0.78rem;
+  color: #003399;
+  font-size: 0.8rem;
   line-height: 1.4;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
+}
+
+.publication-card.publication-dataset .publication-venue {
+  color: #c35a00;
+}
+
+.pill {
+  display: inline-block;
+  margin-bottom: 0.4rem;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.pill-paper {
+  background: #e6ecf7;
+  color: #003399;
+}
+
+.pill-dataset {
+  background: #f7eae0;
+  color: #c35a00;
+}
+
+.pill-lang {
+  background: #e6ecf7;
+  color: #003399;
+}
+
+.pill-licence {
+  background: #eceef0;
+  color: #5a6570;
+}
+
+.project-card {
+  border: 1px solid #e0e0e0;
+  border-left: 4px solid #003399;
+  border-radius: 6px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1rem;
+  background: #fafbfc;
+}
+
+
+.project-card.project-dependency {
+  border-left-color: #8a94a0;
+}
+
+.project-card .project-info p {
+  margin-bottom: 0.35rem;
+  color: #555;
+}
+
+.project-card .project-info p:last-child {
+  margin-bottom: 0;
+}
+
+.project-card .project-info strong a {
+  color: #333;
+  font-size: 1.05rem;
+}
+
+.project-card .project-info .pill + .pill {
+  margin-left: 0.3rem;
 }
 
 .publication-card .publication-venue strong {
-  color: var(--opdi-ink);
   font-size: 1.05rem;
-  font-weight: 600;
 }
 
 .publication-card .publication-info {
@@ -114,8 +293,23 @@
   min-width: 0;
 }
 
+.publication-card .publication-info p {
+  margin-bottom: 0.35rem;
+  color: #555;
+}
+
+.publication-card .publication-info p:last-child {
+  margin-bottom: 0;
+}
+
+.publication-card .publication-info strong a {
+  color: #333;
+  font-size: 1.05rem;
+}
+
 .publication-card .publication-info em {
   font-size: 0.9rem;
+  color: #666;
 }
 
 @media (max-width: 767.98px) {
@@ -126,6 +320,7 @@
 
   .publication-card .publication-venue {
     width: 100%;
+    text-align: left;
   }
 
   .publication-card .publication-venue br {
@@ -137,42 +332,51 @@
   }
 }
 
-/* Small labels (paper, dataset, language, licence, upcoming): plain small
-   capitals, separated by a middle dot. */
-.pill {
-  display: inline-block;
-  margin-bottom: 0.4rem;
-  font-size: 0.72rem;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--opdi-muted);
+.challenge-card {
+  border: 1px solid #e0e0e0;
+  border-left: 4px solid #00857c;
+  border-radius: 6px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1rem;
+  background: #fafbfc;
 }
 
-.pill + .pill::before {
-  content: "·";
-  margin: 0 0.45rem 0 0.2rem;
-  color: var(--opdi-rule);
-}
 
-/* Challenges. */
 .challenge-card h3 {
-  margin-top: 0 !important;
+  margin-top: 0;
+  color: #00857c;
 }
 
-/* Announced but not yet launched: dashed border. */
+/* Announced but not yet launched: muted, dashed border signals "not filled in yet". */
 .challenge-card.challenge-upcoming {
   border-style: dashed;
+  border-left-style: solid;
+  border-left-color: #8a94a0;
+  background: #fbfbfc;
 }
 
 .challenge-card.challenge-upcoming h3 {
-  color: var(--opdi-muted);
+  color: #5a6570;
+}
+
+.pill-upcoming {
+  background: #eceef0;
+  color: #5a6570;
+}
+
+.challenge-card .callout {
+  border-left-color: #00857c !important;
+}
+
+.challenge-card .callout .callout-icon::before {
+  color: #00857c;
 }
 
 /* RMSE column: keep the value and its unit on one line ("kg/h" splits at the slash). */
 .challenge-card table td[style*="text-align: right"] {
   white-space: nowrap;
 }
+
 
 /* Phones: wide tables scroll inside the page instead of widening it. */
 @media (max-width: 767.98px) {

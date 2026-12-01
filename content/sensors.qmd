@@ -4,6 +4,8 @@ title: "OPDI Sensors"
 
 ```{r setup}
 #| include: false
+library(bslib)
+library(bsicons)
 library(knitr)
 library(leaflet)
 # Every figure on this page comes from a cache under data/. Rendering never
@@ -11,7 +13,6 @@ library(leaflet)
 #   Rscript R/update_sensor_cache.R
 # See README.md.
 source("../R/portal_config.R")
-source("../R/figures.R")
 source("../R/sensor_coverage.R")
 source("../R/flight_hours.R")
 cfg <- portal_cfg
@@ -28,15 +29,46 @@ sensor_val <- function(field) {
 }
 ```
 
+::: {layout-ncol=2}
 ```{r}
-opdi_figures(
-  "Sensors deployed" = sensor_val("total_sensors"),
-  "Airports covered" = sensor_val("total_airports"),
-  Countries = sensor_val("countries"),
-  "Observed flight hours/day" = if (is.null(fh)) "—" else
-    paste0("~", format(round(fh$flight_hours, -1), big.mark = ",", trim = TRUE))
+bslib::value_box(
+  title = "Sensors Deployed",
+  value = sensor_val("total_sensors"),
+  showcase = bs_icon("broadcast"),
+  theme = value_box_theme(bg = "#c35a00")
 )
 ```
+
+```{r}
+bslib::value_box(
+  title = "Airports Covered",
+  value = sensor_val("total_airports"),
+  showcase = bs_icon("geo-alt"),
+  theme = value_box_theme(bg = "#c35a00")
+)
+```
+:::
+
+::: {layout-ncol=2}
+```{r}
+bslib::value_box(
+  title = "Countries",
+  value = sensor_val("countries"),
+  showcase = bs_icon("globe2"),
+  theme = value_box_theme(bg = "#c35a00")
+)
+```
+
+```{r}
+bslib::value_box(
+  title = "Observed flight hours/day",
+  value = if (is.null(fh)) "—" else
+    paste0("~", format(round(fh$flight_hours, -1), big.mark = ",", trim = TRUE)),
+  showcase = bs_icon("bar-chart-line"),
+  theme = value_box_theme(bg = "#c35a00")
+)
+```
+:::
 
 ## Overview
 

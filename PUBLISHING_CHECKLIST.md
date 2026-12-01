@@ -119,7 +119,6 @@ published before every value is known.
 - [ ] `python tools/check_papers_index.py` reports `OK`.
 - [ ] `python -m pytest tools/tests` passes.
 - [ ] `node --test tools/tests/*.test.mjs` passes.
-- [ ] `Rscript tools/tests/test_figures.R` prints `ok`.
 - [ ] `quarto render` finishes without error.
 - [ ] The pages listed in `README.md`, "What to look at after rendering",
   have been looked at in a browser, at full width and on a phone.

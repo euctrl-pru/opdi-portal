@@ -4,19 +4,49 @@ title: "PRC Data Challenges"
 
 ```{r setup}
 #| include: false
+library(bslib)
+library(bsicons)
 source("../R/portal_config.R")
-source("../R/figures.R")
 cfg <- portal_cfg
 ```
 
+::: {layout-ncol=2}
 ```{r}
-lab <- function(x) paste0(x, " (", cfg$challenges$totals_label, ")")
-do.call(opdi_figures, setNames(
-  list(cfg$challenges$editions, cfg$challenges$total_teams,
-       cfg$challenges$total_countries, cfg$challenges$total_submissions),
-  c("Editions", lab("Participating teams"), lab("Countries"), lab("Submissions"))
-))
+bslib::value_box(
+  title = "Editions",
+  value = cfg$challenges$editions,
+  showcase = bs_icon("trophy"),
+  theme = value_box_theme(bg = "#00857c")
+)
 ```
+
+```{r}
+bslib::value_box(
+  title = paste0("Participating Teams (", cfg$challenges$totals_label, ")"),
+  value = cfg$challenges$total_teams,
+  showcase = bs_icon("people"),
+  theme = value_box_theme(bg = "#00857c")
+)
+```
+
+```{r}
+bslib::value_box(
+  title = paste0("Countries (", cfg$challenges$totals_label, ")"),
+  value = cfg$challenges$total_countries,
+  showcase = bs_icon("globe2"),
+  theme = value_box_theme(bg = "#00857c")
+)
+```
+
+```{r}
+bslib::value_box(
+  title = paste0("Submissions (", cfg$challenges$totals_label, ")"),
+  value = cfg$challenges$total_submissions,
+  showcase = bs_icon("upload"),
+  theme = value_box_theme(bg = "#00857c")
+)
+```
+:::
 
 The team, country and submission totals cover the 2024 and 2025 editions; the totals of the 2026 edition have not been published yet.
 
