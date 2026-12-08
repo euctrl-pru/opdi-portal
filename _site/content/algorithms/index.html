@@ -8,7 +8,7 @@
 
 <meta name="description" content="How each published OPDI item is computed: every event type, every measurement and every column group of the flight list, each with its own page.">
 
-<title>Algorithms – OPDI</title>
+<title>OPDI Algorithms – OPDI</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -31,23 +31,23 @@ ul.task-list li input[type="checkbox"] {
 <script src="../../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../../">
+<link href="../../assets/logos/opdi-mark.png" rel="icon" type="image/png">
 <script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="../../site_libs/quarto-html/popper.min.js"></script>
 <script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-0815c480559380816a4d1ea211a47e91.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-7d2035f95066914ca07d2204f1f547bc.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-43f3719592dba936979dd507688b4ba0.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
-<script src="../../site_libs/quarto-contrib/iconify-3.0.0/iconify-icon.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-3fbd9ed4b24f0e6cecef3e8d5884912f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
-  "location": "navbar",
+  "location": "sidebar",
   "copy-button": false,
   "collapse-after": 3,
-  "panel-placement": "end",
-  "type": "overlay",
+  "panel-placement": "start",
+  "type": "textbox",
   "limit": 50,
   "keyboard-shortcut": [
     "f",
@@ -69,12 +69,9 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-<style>
-  .navbar-logo {
-    max-height: 60px;
-  }
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap">
 <!-- Matomo -->
 <script>
   var _paq = window._paq = window._paq || [];
@@ -94,274 +91,38 @@ ul.task-list li input[type="checkbox"] {
 <link rel="stylesheet" href="../../assets/css/styles.css">
 </head>
 
-<body class="nav-sidebar floating nav-fixed quarto-light">
+<body class="nav-sidebar docked quarto-light">
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
-      <div class="navbar-container container-fluid">
-      <div class="navbar-brand-container mx-auto">
-    <a href="../../index.html" class="navbar-brand navbar-brand-logo">
-    <img src="../../assets/logos/eurocontrol-standard-rgb.png" alt="" class="navbar-logo">
-    </a>
-    <a class="navbar-brand" href="../../index.html">
-    <span class="navbar-title">Open Performance Data Initiative</span>
-    </a>
-  </div>
-            <div id="quarto-search" class="" title="Search"></div>
-          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
-  <span class="navbar-toggler-icon"></span>
-</button>
-          <div class="collapse navbar-collapse" id="navbarCollapse">
-            <ul class="navbar-nav navbar-nav-scroll ms-auto">
-  <li class="nav-item">
-    <a class="nav-link" href="https://ansperformance.eu/"> 
-<span class="menu-text">Home</span></a>
-  </li>  
-  <li class="nav-item dropdown ">
-    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-performance-areas" role="link" data-bs-toggle="dropdown" aria-expanded="false">
- <span class="menu-text">Performance areas</span>
-    </a>
-    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="nav-menu-performance-areas">    
-        <li>
-    <a class="dropdown-item" href="https://www.eurocontrol.int/Economics/BalancedScorecard.html">
- <span class="dropdown-text"><iconify-icon role="img" inline="" icon="fa6-solid:th" aria-label="Icon th from fa6-solid Iconify.design set." title="Icon th from fa6-solid Iconify.design set."></iconify-icon>&nbsp;Balanced scorecard</span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="https://ansperformance.eu/traffic/">
- <span class="dropdown-text"><iconify-icon role="img" inline="" icon="fa6-solid:plane-departure" aria-label="Icon plane-departure from fa6-solid Iconify.design set." title="Icon plane-departure from fa6-solid Iconify.design set."></iconify-icon>&nbsp;Traffic</span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="https://www.eurocontrol.int/Economics/DailyTrafficVariation-States.html">
- <span class="dropdown-text">&nbsp;&nbsp;&nbsp;&nbsp;<span style="font-weight: normal">Daily traffic dashboard</span></span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="https://www.eurocontrol.int/ServiceUnits/Dashboard/EnRouteMainDashboard.html">
- <span class="dropdown-text">&nbsp;&nbsp;&nbsp;<span style="font-weight: normal">Service units</span></span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="https://ansperformance.eu/traffic/statfor/">
- <span class="dropdown-text">&nbsp;&nbsp;&nbsp;<span style="font-weight: normal">Traffic forecast</span></span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="https://ansperformance.eu/traffic/punctuality/">
- <span class="dropdown-text"><iconify-icon role="img" inline="" icon="fa6-solid:calendar" aria-label="Icon calendar from fa6-solid Iconify.design set." title="Icon calendar from fa6-solid Iconify.design set."></iconify-icon>&nbsp;Punctuality</span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="https://www.eurocontrol.int/Economics/DailyPunctuality-States.html">
- <span class="dropdown-text">&nbsp;&nbsp;&nbsp;&nbsp;<span style="font-weight: normal">Daily punctuality dashboard</span></span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="https://ansperformance.eu/traffic/punctuality/#eurocontrol-area-network-view-1">
- <span class="dropdown-text">&nbsp;&nbsp;&nbsp;<span style="font-weight: normal">Network punctuality</span></span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="https://ansperformance.eu/traffic/punctuality/#state-view-1">
- <span class="dropdown-text">&nbsp;&nbsp;&nbsp;<span style="font-weight: normal">State &amp; airport punctuality</span></span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="https://ansperformance.eu/capacity/">
- <span class="dropdown-text"><iconify-icon role="img" inline="" icon="fa6-solid:clock" aria-label="Icon clock from fa6-solid Iconify.design set." title="Icon clock from fa6-solid Iconify.design set."></iconify-icon>&nbsp;En-route &amp; airport delays</span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="https://www.eurocontrol.int/Economics/DailyDelay-States.html">
- <span class="dropdown-text">&nbsp;&nbsp;&nbsp;&nbsp;<span style="font-weight: normal">Daily ATFM delays dashboard</span></span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="https://ansperformance.eu/capacity/atfm_ert/">
- <span class="dropdown-text">&nbsp;&nbsp;&nbsp;<span style="font-weight: normal">En-route ATFM delays</span></span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="https://ansperformance.eu/capacity/atfm_apt/">
- <span class="dropdown-text">&nbsp;&nbsp;&nbsp;<span style="font-weight: normal">Airport ATFM delays</span></span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="https://ansperformance.eu/capacity/tot_dly">
- <span class="dropdown-text">&nbsp;&nbsp;&nbsp;<span style="font-weight: normal">All-causes delays</span></span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="https://ansperformance.eu/efficiency/">
- <span class="dropdown-text"><iconify-icon role="img" inline="" icon="fa6-solid:leaf" aria-label="Icon leaf from fa6-solid Iconify.design set." title="Icon leaf from fa6-solid Iconify.design set."></iconify-icon>&nbsp;Efficiency &amp; environment</span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="https://ansperformance.eu/efficiency/emissions/">
- <span class="dropdown-text">&nbsp;&nbsp;&nbsp;<span style="font-weight: normal">CO<sub>2</sub> emissions</span></span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="https://ansperformance.eu/efficiency/hfe/">
- <span class="dropdown-text">&nbsp;&nbsp;&nbsp;<span style="font-weight: normal">Horizontal flight efficiency</span></span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="https://ansperformance.eu/efficiency/vfe/">
- <span class="dropdown-text">&nbsp;&nbsp;&nbsp;<span style="font-weight: normal">Vertical flight efficiency</span></span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="https://ansperformance.eu/efficiency/asma/">
- <span class="dropdown-text">&nbsp;&nbsp;&nbsp;<span style="font-weight: normal">Terminal holdings</span></span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="https://ansperformance.eu/efficiency/taxiout/">
- <span class="dropdown-text">&nbsp;&nbsp;&nbsp;<span style="font-weight: normal">Taxi-out</span></span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="https://ansperformance.eu/efficiency/taxiin/">
- <span class="dropdown-text">&nbsp;&nbsp;&nbsp;<span style="font-weight: normal">Taxi-in</span></span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="https://ansperformance.eu/economics/">
- <span class="dropdown-text"><iconify-icon role="img" inline="" icon="fa6-solid:euro-sign" aria-label="Icon euro-sign from fa6-solid Iconify.design set." title="Icon euro-sign from fa6-solid Iconify.design set."></iconify-icon>&nbsp;Economics</span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="https://ansperformance.eu/economics/ace-overview/">
- <span class="dropdown-text">&nbsp;&nbsp;&nbsp;<span style="font-weight: normal">ATM cost-effectiveness (ACE)</span></span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="https://www.eurocontrol.int/ServiceUnits/Dashboard/EnRouteUnitRates.html">
- <span class="dropdown-text">&nbsp;&nbsp;&nbsp;<span style="font-weight: normal">Unit rates and costs</span></span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="https://www.eurocontrol.int/ServiceUnits/Dashboard/EnRouteMainDashboard.html">
- <span class="dropdown-text">&nbsp;&nbsp;&nbsp;<span style="font-weight: normal">Service units</span></span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="https://ansperformance.eu/economics/finance/">
- <span class="dropdown-text">&nbsp;&nbsp;&nbsp;<span style="font-weight: normal">ANSPs financial dashboard</span></span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="https://ansperformance.eu/economics/cba/">
- <span class="dropdown-text">&nbsp;&nbsp;&nbsp;<span style="font-weight: normal">Standard Inputs for Economic Analyses</span></span></a>
-  </li>  
-    </ul>
-  </li>
-  <li class="nav-item dropdown ">
-    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-stakeholder-views" role="link" data-bs-toggle="dropdown" aria-expanded="false">
- <span class="menu-text">Stakeholder views</span>
-    </a>
-    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="nav-menu-stakeholder-views">    
-        <li>
-    <a class="dropdown-item" href="https://ansperformance.eu/dashboard/stakeholder/airport/">
- <span class="dropdown-text"><iconify-icon role="img" inline="" icon="fa6-solid:plane-arrival" aria-label="Icon plane-arrival from fa6-solid Iconify.design set." title="Icon plane-arrival from fa6-solid Iconify.design set."></iconify-icon>&nbsp;Airports</span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="https://ansperformance.eu/dashboard/stakeholder/ansp/">
- <span class="dropdown-text"><iconify-icon role="img" inline="" icon="fa6-solid:compass" aria-label="Icon compass from fa6-solid Iconify.design set." title="Icon compass from fa6-solid Iconify.design set."></iconify-icon>&nbsp;Air navigation service provider</span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="https://ansperformance.eu/dashboard/stakeholder/state/">
- <span class="dropdown-text"><iconify-icon role="img" inline="" icon="fa6-solid:globe" aria-label="Icon globe from fa6-solid Iconify.design set." title="Icon globe from fa6-solid Iconify.design set."></iconify-icon>&nbsp;States</span></a>
-  </li>  
-    </ul>
-  </li>
-  <li class="nav-item">
-    <a class="nav-link" href="https://ansperformance.eu/data/"> 
-<span class="menu-text">Data</span></a>
-  </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="https://ansperformance.eu/publications/"> 
-<span class="menu-text">Publications</span></a>
-  </li>  
-  <li class="nav-item dropdown ">
-    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-reference" role="link" data-bs-toggle="dropdown" aria-expanded="false">
- <span class="menu-text">Reference</span>
-    </a>
-    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="nav-menu-reference">    
-        <li>
-    <a class="dropdown-item" href="https://ansperformance.eu/definition/">
- <span class="dropdown-text"><iconify-icon role="img" inline="" icon="fa6-solid:marker" aria-label="Icon marker from fa6-solid Iconify.design set." title="Icon marker from fa6-solid Iconify.design set."></iconify-icon>&nbsp;Definitions</span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="https://ansperformance.eu/methodology/">
- <span class="dropdown-text"><iconify-icon role="img" inline="" icon="fa6-solid:wrench" aria-label="Icon wrench from fa6-solid Iconify.design set." title="Icon wrench from fa6-solid Iconify.design set."></iconify-icon>&nbsp;Methodology</span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="https://ansperformance.eu/acronym/">
- <span class="dropdown-text"><iconify-icon role="img" inline="" icon="fa6-solid:quote-left" aria-label="Icon quote-left from fa6-solid Iconify.design set." title="Icon quote-left from fa6-solid Iconify.design set."></iconify-icon>&nbsp;Acronyms</span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="https://ansperformance.eu/bibliography/">
- <span class="dropdown-text"><iconify-icon role="img" inline="" icon="fa6-solid:book" aria-label="Icon book from fa6-solid Iconify.design set." title="Icon book from fa6-solid Iconify.design set."></iconify-icon>&nbsp;Bibliography</span></a>
-  </li>  
-    </ul>
-  </li>
-  <li class="nav-item dropdown ">
-    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-links" role="link" data-bs-toggle="dropdown" aria-expanded="false">
- <span class="menu-text">Links</span>
-    </a>
-    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="nav-menu-links">    
-        <li>
-    <a class="dropdown-item" href="https://www.eurocontrol.int/">
- <span class="dropdown-text">EUROCONTROL <i class="fas fa-xs fa-external-link-alt"></i></span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="https://www.eurocontrol.int/prudata/dashboard/">
- <span class="dropdown-text">Single European Sky (SES) portal <i class="fas fa-xs fa-external-link-alt"></i></span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="https://www4.icao.int/ganpportal/">
- <span class="dropdown-text">ICAO GANP <i class="fas fa-xs fa-external-link-alt"></i></span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="https://ext.eurocontrol.int/connectivity_web/from">
- <span class="dropdown-text">Connectivity dashboard <i class="fas fa-xs fa-external-link-alt"></i></span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="https://ansperformance.eu/transformation/">
- <span class="dropdown-text">PRC Transformation Strategy</span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="https://opdi.aero">
- <span class="dropdown-text">PRC Open Performance Data Initiative</span></a>
-  </li>  
-    </ul>
-  </li>
-  <li class="nav-item dropdown ">
-    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-about" role="link" data-bs-toggle="dropdown" aria-expanded="false">
- <span class="menu-text">About</span>
-    </a>
-    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="nav-menu-about">    
-        <li>
-    <a class="dropdown-item" href="https://ansperformance.eu/about/prc/">
- <span class="dropdown-text">About the PRC</span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="https://ansperformance.eu/about/aiu/">
- <span class="dropdown-text">About the AIU</span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="https://ansperformance.eu/about/us/">
- <span class="dropdown-text">About the PRU</span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="https://ansperformance.eu/post/">
- <span class="dropdown-text">Release notes</span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="https://ansperformance.eu/about/disclaimer/">
- <span class="dropdown-text">Disclaimer</span></a>
-  </li>  
-    </ul>
-  </li>
-</ul>
-          </div> <!-- /navcollapse -->
-            <div class="quarto-navbar-tools">
-</div>
-      </div> <!-- /container-fluid -->
-    </nav>
   <nav class="quarto-secondary-nav">
     <div class="container-fluid d-flex">
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../content/data/index.html">OPDI Data</a></li><li class="breadcrumb-item"><a href="../../content/algorithms/index.html">Algorithms</a></li><li class="breadcrumb-item"><a href="../../content/algorithms/index.html">Overview</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../content/data/index.html">OPDI Data</a></li><li class="breadcrumb-item"><a href="../../content/algorithms/index.html">OPDI Algorithms</a></li><li class="breadcrumb-item"><a href="../../content/algorithms/index.html">Overview</a></li></ol></nav>
         <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
     </div>
   </nav>
 </header>
 <!-- content -->
-<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
 <!-- sidebar -->
-  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+      <a href="../../content/algorithms/index.html" class="sidebar-logo-link">
+      <img src="../../assets/logos/opdi-logo.png" alt="OPDI, Open Performance Data Initiative" class="sidebar-logo py-0 d-lg-inline d-none">
+      </a>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
     <div class="sidebar-menu-container"> 
     <ul class="list-unstyled mt-1">
         <li class="sidebar-item">
@@ -387,8 +148,14 @@ ul.task-list li input[type="checkbox"] {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../../content/data/preview.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Data preview</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../../content/data/access.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Access</span></a>
+ <span class="menu-text">Data Access</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -397,27 +164,44 @@ ul.task-list li input[type="checkbox"] {
  <span class="menu-text">Data dictionary</span></a>
   </div>
 </li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../../content/data/releases.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Releases</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../../content/data-preview.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Data preview</span></a>
-  </div>
-</li>
           <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
- <span class="menu-text">Algorithms</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false">
+ <span class="menu-text">Data quality</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false" aria-label="Toggle section">
             <i class="bi bi-chevron-right ms-2"></i>
           </a> 
       </div>
-      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth2 show">  
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../content/accuracy/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Overview</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../content/accuracy/limitations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Limitations</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../content/accuracy/airports.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Airports</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">OPDI Algorithms</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth2 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../content/algorithms/index.html" class="sidebar-item-text sidebar-link active">
@@ -432,13 +216,13 @@ ul.task-list li input[type="checkbox"] {
 </li>
           <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false">
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false">
  <span class="menu-text">Flight list</span></a>
-          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false" aria-label="Toggle section">
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false" aria-label="Toggle section">
             <i class="bi bi-chevron-right ms-2"></i>
           </a> 
       </div>
-      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth3 ">  
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth3 ">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../content/algorithms/tracks.html" class="sidebar-item-text sidebar-link">
@@ -485,13 +269,13 @@ ul.task-list li input[type="checkbox"] {
   </li>
           <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false">
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false">
  <span class="menu-text">Runway and stands</span></a>
-          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false" aria-label="Toggle section">
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false" aria-label="Toggle section">
             <i class="bi bi-chevron-right ms-2"></i>
           </a> 
       </div>
-      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth3 ">  
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth3 ">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../content/algorithms/take-off-landing.html" class="sidebar-item-text sidebar-link">
@@ -544,13 +328,13 @@ ul.task-list li input[type="checkbox"] {
   </li>
           <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false">
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false">
  <span class="menu-text">Vertical profile</span></a>
-          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false" aria-label="Toggle section">
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false" aria-label="Toggle section">
             <i class="bi bi-chevron-right ms-2"></i>
           </a> 
       </div>
-      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth3 ">  
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth3 ">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../content/algorithms/tops.html" class="sidebar-item-text sidebar-link">
@@ -579,13 +363,13 @@ ul.task-list li input[type="checkbox"] {
   </li>
           <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false">
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="false">
  <span class="menu-text">Airspace and terminal area</span></a>
-          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false" aria-label="Toggle section">
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="false" aria-label="Toggle section">
             <i class="bi bi-chevron-right ms-2"></i>
           </a> 
       </div>
-      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth3 ">  
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth3 ">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../content/algorithms/distance-rings.html" class="sidebar-item-text sidebar-link">
@@ -614,13 +398,13 @@ ul.task-list li input[type="checkbox"] {
   </li>
           <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="false">
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="false">
  <span class="menu-text">Measurements</span></a>
-          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="false" aria-label="Toggle section">
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="false" aria-label="Toggle section">
             <i class="bi bi-chevron-right ms-2"></i>
           </a> 
       </div>
-      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth3 ">  
+      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth3 ">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../content/algorithms/distance-flown.html" class="sidebar-item-text sidebar-link">
@@ -637,43 +421,14 @@ ul.task-list li input[type="checkbox"] {
   </li>
       </ul>
   </li>
-          <li class="sidebar-item sidebar-item-section">
-      <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="false">
- <span class="menu-text">Data quality</span></a>
-          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="false" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
-      </div>
-      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth2 ">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../../content/accuracy/index.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Overview</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../../content/limitations.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Limitations</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../../content/accuracy/airports.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Airports</span></a>
+  <a href="../../content/data/releases.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Releases</span></a>
   </div>
 </li>
       </ul>
   </li>
-      </ul>
-  </li>
-        <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../../content/data-challenges.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">PRC Data Challenges</span></a>
-  </div>
-</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" role="navigation" aria-expanded="false">
@@ -685,36 +440,42 @@ ul.task-list li input[type="checkbox"] {
       <ul id="quarto-sidebar-section-9" class="collapse list-unstyled sidebar-section depth1 ">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../../content/sensors.html" class="sidebar-item-text sidebar-link">
+  <a href="../../content/sensors/index.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Deployment</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../../content/sensors-impact.html" class="sidebar-item-text sidebar-link">
+  <a href="../../content/sensors/impact.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Impact</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../../content/sensors-expansion.html" class="sidebar-item-text sidebar-link">
+  <a href="../../content/sensors/expansion.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Where Next</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../../content/sensors-contribute.html" class="sidebar-item-text sidebar-link">
+  <a href="../../content/sensors/contribute.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Extend the Network</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../../content/sensors-data.html" class="sidebar-item-text sidebar-link">
+  <a href="../../content/sensors/data.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Access Sensor Data</span></a>
   </div>
 </li>
       </ul>
   </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../content/data-challenges.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">PRC Data Challenges</span></a>
+  </div>
+</li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../content/resources.html" class="sidebar-item-text sidebar-link">
@@ -757,16 +518,15 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#measurements" id="toc-measurements" class="nav-link" data-scroll-target="#measurements">Measurements</a></li>
   <li><a href="#labels-at-a-glance" id="toc-labels-at-a-glance" class="nav-link" data-scroll-target="#labels-at-a-glance">Availability and accuracy at a glance</a></li>
   <li><a href="#start-from-a-question" id="toc-start-from-a-question" class="nav-link" data-scroll-target="#start-from-a-question">Start from a question</a></li>
-  <li><a href="#acronyms_HEADER_LOA" id="toc-acronyms_HEADER_LOA" class="nav-link" data-scroll-target="#acronyms_HEADER_LOA">List of Acronyms</a></li>
   </ul>
 </nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../content/data/index.html">OPDI Data</a></li><li class="breadcrumb-item"><a href="../../content/algorithms/index.html">Algorithms</a></li><li class="breadcrumb-item"><a href="../../content/algorithms/index.html">Overview</a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../content/data/index.html">OPDI Data</a></li><li class="breadcrumb-item"><a href="../../content/algorithms/index.html">OPDI Algorithms</a></li><li class="breadcrumb-item"><a href="../../content/algorithms/index.html">Overview</a></li></ol></nav>
 <div class="quarto-title">
-<h1 class="title">Algorithms</h1>
+<h1 class="title">OPDI Algorithms</h1>
 </div>
 
 <div>
@@ -824,7 +584,7 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 <tr class="odd">
 <td>Limitations</td>
-<td>Its main limits, with a link to <a href="../../content/limitations.html">Limitations</a>.</td>
+<td>Its main limits, with a link to <a href="../../content/accuracy/limitations.html">Limitations</a>.</td>
 </tr>
 <tr class="even">
 <td>Availability and accuracy</td>
@@ -837,7 +597,7 @@ ul.task-list li input[type="checkbox"] {
 <section id="the-data-model" class="level2">
 <h2 class="anchored" data-anchor-id="the-data-model">The data model</h2>
 <p>OPDI describes a flight with three kinds of information.</p>
-<p><strong>Flight.</strong> One row of the flight list per track. It gives the flight’s identifier (<code>flight_id</code>), the aircraft address and call sign, the date of flight, the departure and destination airports, data about the aircraft from the OpenSky aircraft database, and the main milestones of the flight, such as the take-off and landing times and runways. A milestone column is empty when the event behind it was not detected.</p>
+<p><strong>Flight.</strong> One row of the flight list per flight: a track, or each flight of a track that holds several. It gives the flight’s identifier (<code>flight_id</code>), the aircraft address and call sign, the date of flight, the departure and destination airports, data about the aircraft from the OpenSky aircraft database, and the main milestones of the flight, such as the take-off and landing times and runways. A milestone column is empty when the event behind it was not detected.</p>
 <p><strong>Event.</strong> A moment in a flight, such as the take-off, the top of climb or the crossing of a flight level. Every event has:</p>
 <ul>
 <li>the flight it belongs to (<code>flight_id</code>);</li>
@@ -968,49 +728,49 @@ Figure&nbsp;1: Phases of a flight (boxes) and the moments between them (T labels
 <td><code>flight_id</code>, <code>icao24</code>, <code>flt_id</code>, <code>dof</code></td>
 <td>Which position reports make one flight, and its identifier.</td>
 <td>Network Manager flight records</td>
-<td><a href="../../content/limitations.html#lim-tracks">Tracks</a></td>
+<td><a href="../../content/accuracy/limitations.html#lim-tracks">Tracks</a></td>
 </tr>
 <tr class="even">
 <td><a href="../../content/algorithms/cleaning.html">Cleaning of position reports</a></td>
 <td>none (applies to every item)</td>
 <td>Repeated, impossible and isolated values are emptied before anything is computed.</td>
 <td>Not an item of its own</td>
-<td><a href="../../content/limitations.html#lim-tracks">Tracks</a></td>
+<td><a href="../../content/accuracy/limitations.html#lim-tracks">Tracks</a></td>
 </tr>
 <tr class="odd">
 <td><a href="../../content/algorithms/airports.html">Departure and destination airports</a></td>
 <td><code>adep</code>, <code>ades</code>, <code>adep_p</code>, <code>ades_p</code>, <code>adep_source</code>, <code>ades_source</code></td>
 <td>The airports the flight left from and flew to, from the trajectory alone.</td>
 <td>Network Manager flight records</td>
-<td><a href="../../content/limitations.html#lim-airports">Airports</a></td>
+<td><a href="../../content/accuracy/limitations.html#lim-airports">Airports</a></td>
 </tr>
 <tr class="even">
 <td><a href="../../content/algorithms/aircraft.html">Aircraft details</a></td>
 <td><code>registration</code>, <code>model</code>, <code>typecode</code>, <code>icao_aircraft_class</code>, <code>icao_operator</code></td>
 <td>Looked up by aircraft address in the OpenSky aircraft database.</td>
 <td>Network Manager flight records (type)</td>
-<td><a href="../../content/limitations.html#lim-aircraft">Aircraft</a></td>
+<td><a href="../../content/accuracy/limitations.html#lim-aircraft">Aircraft</a></td>
 </tr>
 <tr class="odd">
 <td><a href="../../content/algorithms/first-last-seen.html">First seen and last seen</a></td>
 <td><code>first_seen</code>, <code>last_seen</code>, <code>track_duration_min</code></td>
 <td>First and last time the aircraft was heard.</td>
 <td>Not validated</td>
-<td><a href="../../content/limitations.html#lim-first-last-seen">First and last seen</a></td>
+<td><a href="../../content/accuracy/limitations.html#lim-first-last-seen">First and last seen</a></td>
 </tr>
 <tr class="even">
 <td><a href="../../content/algorithms/flight-list-milestones.html">Milestone columns</a></td>
 <td><code>atot</code>, <code>aldt</code>, <code>aobt</code>, <code>aibt</code>, <code>rwy_dep</code>, <code>rwy_dep_bearing_deg</code>, <code>rwy_arr</code>, <code>rwy_arr_bearing_deg</code>, <code>stnd_dep</code>, <code>stnd_arr</code>, <code>c40_arr</code>, <code>c50_arr</code>, <code>c60_arr</code>, <code>c100_arr</code>, <code>c110_arr</code>, <code>c120_arr</code>, <code>c40_dep</code>, <code>c50_dep</code>, <code>c60_dep</code>, <code>c100_dep</code>, <code>c110_dep</code>, <code>c120_dep</code></td>
 <td>The main events of the flight on its row.</td>
 <td>Airport operator records</td>
-<td><a href="../../content/limitations.html#lim-flight-list-milestones">Milestone columns</a></td>
+<td><a href="../../content/accuracy/limitations.html#lim-flight-list-milestones">Milestone columns</a></td>
 </tr>
 <tr class="odd">
 <td><a href="../../content/algorithms/movements.html">Counting movements</a></td>
 <td><code>superseded_dep</code>, <code>superseded_arr</code>, <code>movement_dep</code>, <code>movement_arr</code></td>
 <td>Which rows count as a departure or an arrival.</td>
 <td>Not validated</td>
-<td><a href="../../content/limitations.html#lim-flight-list-milestones">Milestone columns</a></td>
+<td><a href="../../content/accuracy/limitations.html#lim-flight-list-milestones">Milestone columns</a></td>
 </tr>
 <tr class="even">
 <td>Versions</td>
@@ -1042,63 +802,63 @@ Figure&nbsp;1: Phases of a flight (boxes) and the moments between them (T labels
 <td>Actual take-off time: the wheels leave the runway.</td>
 <td><a href="../../content/algorithms/take-off-landing.html">Take-off and landing times</a></td>
 <td>Airport operator records</td>
-<td><a href="../../content/limitations.html#lim-take-off-landing">Take-off and landing</a></td>
+<td><a href="../../content/accuracy/limitations.html#lim-take-off-landing">Take-off and landing</a></td>
 </tr>
 <tr class="even">
 <td><code>ALDT</code></td>
 <td>Actual landing time: the wheels touch the runway.</td>
 <td><a href="../../content/algorithms/take-off-landing.html">Take-off and landing times</a></td>
 <td>Airport operator records</td>
-<td><a href="../../content/limitations.html#lim-take-off-landing">Take-off and landing</a></td>
+<td><a href="../../content/accuracy/limitations.html#lim-take-off-landing">Take-off and landing</a></td>
 </tr>
 <tr class="odd">
 <td><code>line-up</code></td>
 <td>A departing aircraft enters the runway.</td>
 <td><a href="../../content/algorithms/line-up-take-off-roll.html">Line-up and take-off roll</a></td>
 <td>Not validated (time to the recorded take-off)</td>
-<td><a href="../../content/limitations.html#lim-runway">Runway events</a></td>
+<td><a href="../../content/accuracy/limitations.html#lim-runway">Runway events</a></td>
 </tr>
 <tr class="even">
 <td><code>take-off-roll</code></td>
 <td>The aircraft starts its take-off run.</td>
 <td><a href="../../content/algorithms/line-up-take-off-roll.html">Line-up and take-off roll</a></td>
 <td>Not validated (time to the recorded take-off)</td>
-<td><a href="../../content/limitations.html#lim-runway">Runway events</a></td>
+<td><a href="../../content/accuracy/limitations.html#lim-runway">Runway events</a></td>
 </tr>
 <tr class="odd">
 <td><code>xing-runway-threshold</code></td>
 <td>A landing aircraft passes over the runway threshold.</td>
 <td><a href="../../content/algorithms/xing-runway-threshold.html">Runway threshold crossing</a></td>
 <td>Recorded landing time</td>
-<td><a href="../../content/limitations.html#lim-runway">Runway events</a></td>
+<td><a href="../../content/accuracy/limitations.html#lim-runway">Runway events</a></td>
 </tr>
 <tr class="even">
 <td><code>runway-vacated</code></td>
 <td>An arriving aircraft leaves the runway.</td>
 <td><a href="../../content/algorithms/runway-vacated.html">Runway vacated</a></td>
 <td>Not validated (time from the recorded landing)</td>
-<td><a href="../../content/limitations.html#lim-runway">Runway events</a></td>
+<td><a href="../../content/accuracy/limitations.html#lim-runway">Runway events</a></td>
 </tr>
 <tr class="odd">
 <td><code>go-around</code></td>
 <td>An approach given up and flown again.</td>
 <td><a href="../../content/algorithms/go-around.html">Go-around</a></td>
 <td>Not validated</td>
-<td><a href="../../content/limitations.html#lim-runway">Runway events</a></td>
+<td><a href="../../content/accuracy/limitations.html#lim-runway">Runway events</a></td>
 </tr>
 <tr class="even">
 <td><code>runway-crossing-entry</code></td>
 <td>A taxiing aircraft enters a runway to cross it.</td>
 <td><a href="../../content/algorithms/runway-crossings.html">Runway crossings</a></td>
 <td>Not validated</td>
-<td><a href="../../content/limitations.html#lim-runway">Runway events</a></td>
+<td><a href="../../content/accuracy/limitations.html#lim-runway">Runway events</a></td>
 </tr>
 <tr class="odd">
 <td><code>runway-crossing-vacated</code></td>
 <td>The same aircraft leaves the runway on the other side.</td>
 <td><a href="../../content/algorithms/runway-crossings.html">Runway crossings</a></td>
 <td>Not validated</td>
-<td><a href="../../content/limitations.html#lim-runway">Runway events</a></td>
+<td><a href="../../content/accuracy/limitations.html#lim-runway">Runway events</a></td>
 </tr>
 </tbody>
 </table>
@@ -1121,28 +881,28 @@ Figure&nbsp;1: Phases of a flight (boxes) and the moments between them (T labels
 <td>Actual off-block time: the aircraft leaves its stand.</td>
 <td><a href="../../content/algorithms/block-times.html">Off-block and in-block times</a></td>
 <td>Airport operator records</td>
-<td><a href="../../content/limitations.html#lim-block-times">Block times</a></td>
+<td><a href="../../content/accuracy/limitations.html#lim-block-times">Block times</a></td>
 </tr>
 <tr class="even">
 <td><code>AIBT</code></td>
 <td>Actual in-block time: the aircraft stops at its stand.</td>
 <td><a href="../../content/algorithms/block-times.html">Off-block and in-block times</a></td>
 <td>Airport operator records</td>
-<td><a href="../../content/limitations.html#lim-block-times">Block times</a></td>
+<td><a href="../../content/accuracy/limitations.html#lim-block-times">Block times</a></td>
 </tr>
 <tr class="odd">
 <td><code>entry-{element}</code></td>
 <td>The aircraft enters a taxiway, apron, stand (<code>parking_position</code>), threshold area, hangar or de-icing pad (<code>deicing_pad</code>).</td>
 <td><a href="../../content/algorithms/surface-events.html">Airport surface events</a></td>
 <td>Stands: recorded block times</td>
-<td><a href="../../content/limitations.html#lim-surface">Airport surface</a></td>
+<td><a href="../../content/accuracy/limitations.html#lim-surface">Airport surface</a></td>
 </tr>
 <tr class="even">
 <td><code>exit-{element}</code></td>
 <td>The aircraft leaves that area.</td>
 <td><a href="../../content/algorithms/surface-events.html">Airport surface events</a></td>
 <td>Stands: recorded block times</td>
-<td><a href="../../content/limitations.html#lim-surface">Airport surface</a></td>
+<td><a href="../../content/accuracy/limitations.html#lim-surface">Airport surface</a></td>
 </tr>
 </tbody>
 </table>
@@ -1165,63 +925,63 @@ Figure&nbsp;1: Phases of a flight (boxes) and the moments between them (T labels
 <td>End of the climb to cruise.</td>
 <td><a href="../../content/algorithms/tops.html">Top of climb and top of descent</a></td>
 <td>Not validated</td>
-<td><a href="../../content/limitations.html#lim-vertical">Vertical profile</a></td>
+<td><a href="../../content/accuracy/limitations.html#lim-vertical">Vertical profile</a></td>
 </tr>
 <tr class="even">
 <td><code>top-of-descent</code></td>
 <td>Start of the final descent.</td>
 <td><a href="../../content/algorithms/tops.html">Top of climb and top of descent</a></td>
 <td>Not validated</td>
-<td><a href="../../content/limitations.html#lim-vertical">Vertical profile</a></td>
+<td><a href="../../content/accuracy/limitations.html#lim-vertical">Vertical profile</a></td>
 </tr>
 <tr class="odd">
 <td><code>level-start</code></td>
 <td>Start of a period of level flight, cruise included.</td>
 <td><a href="../../content/algorithms/level-segments.html">Level segments</a></td>
 <td>Not validated</td>
-<td><a href="../../content/limitations.html#lim-vertical">Vertical profile</a></td>
+<td><a href="../../content/accuracy/limitations.html#lim-vertical">Vertical profile</a></td>
 </tr>
 <tr class="even">
 <td><code>level-end</code></td>
 <td>End of that period.</td>
 <td><a href="../../content/algorithms/level-segments.html">Level segments</a></td>
 <td>Not validated</td>
-<td><a href="../../content/limitations.html#lim-vertical">Vertical profile</a></td>
+<td><a href="../../content/accuracy/limitations.html#lim-vertical">Vertical profile</a></td>
 </tr>
 <tr class="odd">
 <td><code>level-off-climb-start</code></td>
 <td>Start of a level-off during the climb.</td>
 <td><a href="../../content/algorithms/level-offs.html">Level-offs</a></td>
 <td>Not validated</td>
-<td><a href="../../content/limitations.html#lim-vertical">Vertical profile</a></td>
+<td><a href="../../content/accuracy/limitations.html#lim-vertical">Vertical profile</a></td>
 </tr>
 <tr class="even">
 <td><code>level-off-climb-end</code></td>
 <td>End of that level-off.</td>
 <td><a href="../../content/algorithms/level-offs.html">Level-offs</a></td>
 <td>Not validated</td>
-<td><a href="../../content/limitations.html#lim-vertical">Vertical profile</a></td>
+<td><a href="../../content/accuracy/limitations.html#lim-vertical">Vertical profile</a></td>
 </tr>
 <tr class="odd">
 <td><code>level-off-descent-start</code></td>
 <td>Start of a level-off during the descent.</td>
 <td><a href="../../content/algorithms/level-offs.html">Level-offs</a></td>
 <td>Not validated</td>
-<td><a href="../../content/limitations.html#lim-vertical">Vertical profile</a></td>
+<td><a href="../../content/accuracy/limitations.html#lim-vertical">Vertical profile</a></td>
 </tr>
 <tr class="even">
 <td><code>level-off-descent-end</code></td>
 <td>End of that level-off.</td>
 <td><a href="../../content/algorithms/level-offs.html">Level-offs</a></td>
 <td>Not validated</td>
-<td><a href="../../content/limitations.html#lim-vertical">Vertical profile</a></td>
+<td><a href="../../content/accuracy/limitations.html#lim-vertical">Vertical profile</a></td>
 </tr>
 <tr class="odd">
 <td><code>xing-fl{level}</code></td>
 <td>A crossing of flight level 50, 70, 100 or 245 (<code>xing-fl50</code> to <code>xing-fl245</code>).</td>
 <td><a href="../../content/algorithms/flight-level-crossings.html">Flight-level crossings</a></td>
 <td>Not validated</td>
-<td><a href="../../content/limitations.html#lim-vertical">Vertical profile</a></td>
+<td><a href="../../content/accuracy/limitations.html#lim-vertical">Vertical profile</a></td>
 </tr>
 </tbody>
 </table>
@@ -1244,49 +1004,49 @@ Figure&nbsp;1: Phases of a flight (boxes) and the moments between them (T labels
 <td>A crossing of a circle of 40, 50, 60, 100, 110 or 120 NM around the departure or destination airport.</td>
 <td><a href="../../content/algorithms/distance-rings.html">Distance circle crossings</a></td>
 <td>Airport operator records (40 and 100 NM)</td>
-<td><a href="../../content/limitations.html#lim-rings">Distance circles</a></td>
+<td><a href="../../content/accuracy/limitations.html#lim-rings">Distance circles</a></td>
 </tr>
 <tr class="even">
 <td><code>xing-fir</code></td>
 <td>A passage from one flight information region to another.</td>
 <td><a href="../../content/algorithms/fir-crossings.html">FIR crossings</a></td>
 <td>Exact region boundaries</td>
-<td><a href="../../content/limitations.html#lim-fir">FIR crossings</a></td>
+<td><a href="../../content/accuracy/limitations.html#lim-fir">FIR crossings</a></td>
 </tr>
 <tr class="odd">
 <td><code>holding-start</code></td>
 <td>First report of a holding pattern.</td>
 <td><a href="../../content/algorithms/holding.html">Holding patterns</a></td>
 <td>Hand-corrected labels</td>
-<td><a href="../../content/limitations.html#lim-holding">Holding</a></td>
+<td><a href="../../content/accuracy/limitations.html#lim-holding">Holding</a></td>
 </tr>
 <tr class="even">
 <td><code>holding-end</code></td>
 <td>Last report of the holding pattern.</td>
 <td><a href="../../content/algorithms/holding.html">Holding patterns</a></td>
 <td>Hand-corrected labels</td>
-<td><a href="../../content/limitations.html#lim-holding">Holding</a></td>
+<td><a href="../../content/accuracy/limitations.html#lim-holding">Holding</a></td>
 </tr>
 <tr class="odd">
 <td><code>pms-leg-entry</code></td>
 <td>Start of a point merge sequencing leg.</td>
 <td><a href="../../content/algorithms/point-merge.html">Point merge</a></td>
 <td>Not validated</td>
-<td><a href="../../content/limitations.html#lim-point-merge">Point merge</a></td>
+<td><a href="../../content/accuracy/limitations.html#lim-point-merge">Point merge</a></td>
 </tr>
 <tr class="even">
 <td><code>pms-leg-exit</code></td>
 <td>End of the leg, towards the merge point.</td>
 <td><a href="../../content/algorithms/point-merge.html">Point merge</a></td>
 <td>Not validated</td>
-<td><a href="../../content/limitations.html#lim-point-merge">Point merge</a></td>
+<td><a href="../../content/accuracy/limitations.html#lim-point-merge">Point merge</a></td>
 </tr>
 <tr class="odd">
 <td><code>pms-merge-point</code></td>
 <td>Closest passage of a merge point.</td>
 <td><a href="../../content/algorithms/point-merge.html">Point merge</a></td>
 <td>Not validated</td>
-<td><a href="../../content/limitations.html#lim-point-merge">Point merge</a></td>
+<td><a href="../../content/accuracy/limitations.html#lim-point-merge">Point merge</a></td>
 </tr>
 </tbody>
 </table>
@@ -1309,14 +1069,14 @@ Figure&nbsp;1: Phases of a flight (boxes) and the moments between them (T labels
 <td>First time the aircraft of the track was heard.</td>
 <td><a href="../../content/algorithms/first-last-seen.html">First seen and last seen</a></td>
 <td>Not validated</td>
-<td><a href="../../content/limitations.html#lim-first-last-seen">First and last seen</a></td>
+<td><a href="../../content/accuracy/limitations.html#lim-first-last-seen">First and last seen</a></td>
 </tr>
 <tr class="even">
 <td><code>last_seen</code></td>
 <td>Last time it was heard.</td>
 <td><a href="../../content/algorithms/first-last-seen.html">First seen and last seen</a></td>
 <td>Not validated</td>
-<td><a href="../../content/limitations.html#lim-first-last-seen">First and last seen</a></td>
+<td><a href="../../content/accuracy/limitations.html#lim-first-last-seen">First and last seen</a></td>
 </tr>
 </tbody>
 </table>
@@ -1341,56 +1101,56 @@ Figure&nbsp;1: Phases of a flight (boxes) and the moments between them (T labels
 <td>Distance flown from the start of the track to the event.</td>
 <td><a href="../../content/algorithms/distance-flown.html">Distance flown</a></td>
 <td>Network Manager route length</td>
-<td><a href="../../content/limitations.html#lim-measurements">Measurements</a></td>
+<td><a href="../../content/accuracy/limitations.html#lim-measurements">Measurements</a></td>
 </tr>
 <tr class="even">
 <td><code>time_passed_s</code></td>
 <td>Time from <code>first_seen</code> to the event.</td>
 <td><a href="../../content/algorithms/time-passed.html">Time passed</a></td>
 <td>Exact by definition</td>
-<td><a href="../../content/limitations.html#lim-measurements">Measurements</a></td>
+<td><a href="../../content/accuracy/limitations.html#lim-measurements">Measurements</a></td>
 </tr>
 <tr class="odd">
 <td><code>holding_duration_s</code></td>
 <td>Time in a holding pattern (on <code>holding-end</code>).</td>
 <td><a href="../../content/algorithms/holding.html">Holding patterns</a></td>
 <td>Not validated</td>
-<td><a href="../../content/limitations.html#lim-holding">Holding</a></td>
+<td><a href="../../content/accuracy/limitations.html#lim-holding">Holding</a></td>
 </tr>
 <tr class="even">
 <td><code>holding_distance_nm</code></td>
 <td>Distance flown in it.</td>
 <td><a href="../../content/algorithms/holding.html">Holding patterns</a></td>
 <td>Not validated</td>
-<td><a href="../../content/limitations.html#lim-holding">Holding</a></td>
+<td><a href="../../content/accuracy/limitations.html#lim-holding">Holding</a></td>
 </tr>
 <tr class="odd">
 <td><code>holding_circuits</code></td>
 <td>Number of loops flown.</td>
 <td><a href="../../content/algorithms/holding.html">Holding patterns</a></td>
 <td>Not validated</td>
-<td><a href="../../content/limitations.html#lim-holding">Holding</a></td>
+<td><a href="../../content/accuracy/limitations.html#lim-holding">Holding</a></td>
 </tr>
 <tr class="even">
 <td><code>pms_leg_time_s</code></td>
 <td>Time on a point merge leg (on <code>pms-leg-exit</code>).</td>
 <td><a href="../../content/algorithms/point-merge.html">Point merge</a></td>
 <td>Not validated</td>
-<td><a href="../../content/limitations.html#lim-point-merge">Point merge</a></td>
+<td><a href="../../content/accuracy/limitations.html#lim-point-merge">Point merge</a></td>
 </tr>
 <tr class="odd">
 <td><code>pms_leg_distance_nm</code></td>
 <td>Distance flown along the leg.</td>
 <td><a href="../../content/algorithms/point-merge.html">Point merge</a></td>
 <td>Not validated</td>
-<td><a href="../../content/limitations.html#lim-point-merge">Point merge</a></td>
+<td><a href="../../content/accuracy/limitations.html#lim-point-merge">Point merge</a></td>
 </tr>
 <tr class="even">
 <td><code>pms_direct_to_distance_nm</code></td>
 <td>Distance to the merge point when the aircraft left the leg.</td>
 <td><a href="../../content/algorithms/point-merge.html">Point merge</a></td>
 <td>Not validated</td>
-<td><a href="../../content/limitations.html#lim-point-merge">Point merge</a></td>
+<td><a href="../../content/accuracy/limitations.html#lim-point-merge">Point merge</a></td>
 </tr>
 </tbody>
 </table>
@@ -2211,11 +1971,6 @@ Figure&nbsp;1: Phases of a flight (boxes) and the moments between them (T labels
 
 
 </section>
-<section id="acronyms_HEADER_LOA" class="level1 loa">
-<h1 class="loa">List of Acronyms</h1>
-<dl>
-</dl>
-</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -2618,6 +2373,36 @@ Figure&nbsp;1: Phases of a flight (boxes) and the moments between them (T labels
   });
   </script>
 </div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>OPDI is an initiative of the independent EUROCONTROL <a href="https://ansperformance.eu/about/prc/">Performance Review Commission</a>, in collaboration with the <a href="https://opensky-network.org/">OpenSky Network</a>.</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+      <ul class="footer-items list-unstyled">
+    <li class="nav-item">
+    <a class="nav-link" href="https://ansperformance.eu/">
+<p>ansperformance.eu</p>
+</a>
+  </li>  
+    <li class="nav-item">
+    <a class="nav-link" href="../../content/disclaimer.html">
+<p>Disclaimer</p>
+</a>
+  </li>  
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/euctrl-pru/opdi">
+      <i class="bi bi-github" role="img" aria-label="OPDI on GitHub">
+</i> 
+    </a>
+  </li>  
+</ul>
+    </div>
+  </div>
+</footer>
 
 
 
