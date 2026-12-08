@@ -2,8 +2,8 @@
 
 | Column | Type | Unit | Description |
 |---|---|---|---|
-| `distance_flown_nm` | double | NM | Distance flown from the start of the track to this event, along the received positions, in nautical miles (NM, 1 NM = 1,852 m). On a track that holds several flights it counts from the start of the track, not of the flight. Rounded to 3 decimals. |
-| `time_passed_s` | double | s | Time from the first position of the track to this event, in seconds. On a track that holds several flights it counts from the start of the track, not of the flight. |
+| `distance_flown_nm` | double | NM | Distance flown from the start of the track to this event, along the received positions, in nautical miles (NM, 1 NM = 1,852 m). Rounded to 3 decimals. |
+| `time_passed_s` | double | s | Time from the first position of the track to this event, in seconds. |
 | `holding_duration_s` | double | s | Time spent in a holding pattern, in seconds. A holding pattern is a loop flown while the aircraft waits for permission to continue. It is set only on holding-end events and is NULL on every other event. |
 | `holding_distance_nm` | double | NM | Distance flown in the holding pattern, in nautical miles (NM). It is set only on holding-end events and is NULL on every other event. Rounded to 3 decimals. |
 | `holding_circuits` | double | count | Number of loops flown in the holding pattern: the total turn divided by 360 degrees, to one decimal. It is set only on holding-end events and is NULL on every other event. |

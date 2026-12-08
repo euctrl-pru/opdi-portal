@@ -87,7 +87,7 @@ second-level headings, in this order:
 
 `Based on` names the tool or method the algorithm comes from, with a
 link, only where the code or its docstrings record it; otherwise "Developed
-for OPDI". `Limitations` links to the item's section of `content/limitations.qmd` (identifiers `#lim-<family>`), which has the
+for OPDI". `Limitations` links to the item's section of `content/accuracy/limitations.qmd` (identifiers `#lim-<family>`), which has the
 sub-headings "When it is missing", "When it can be wrong" and "What not to
 conclude from it".
 
@@ -130,7 +130,7 @@ for the off-block tables and the divided tracks) and run it.
 
 - **coverage**: `content/algorithms/index.qmd` must name, as inline code,
   every event type of `EVENT_TYPES` and every flight list column and
-  measurement of `assets/data/dictionary.csv`; `content/limitations.qmd`
+  measurement of `assets/data/dictionary.csv`; `content/accuracy/limitations.qmd`
   every event type.
 - **identifiers**: no page shows a track identifier (16 hexadecimal
   characters, an underscore and digits), except the invented example
@@ -226,12 +226,19 @@ returns `measure(...)` rows but draws nothing; `--only <page>_numbers` runs it.
 ## Data dictionary
 
 `gen_data_dictionary.py --opdi ../opdi/src` reads `src/opdi/output/schema.py`
-from the pipeline repository and writes `content/data/_generated/*_columns.md`
+from the pipeline repository (github.com/euctrl-pru/opdi) and writes `content/data/_generated/*_columns.md`
 (tables with the headings Column, Type, Unit, Description) and
 `assets/data/dictionary.csv`. Include a table in a page with
 `{{< include _generated/flight_list_columns.md >}}`. Add `--check` to only
 report whether the files are out of date. Run it again whenever the
-pipeline's published columns change.
+pipeline's published columns or their descriptions change.
+
+`--opdi` is the `src` folder of your clone of that repository; the examples
+assume `../opdi`. Pull its `main` first (`git pull`): the descriptions are
+edited there, not here, and an old clone gives old descriptions or has no
+schema file at all. After the descriptions change, the comments of the Trino
+tables need updating too: see `python -m opdi.sql.apply_comments` in the
+opdi readme.
 
 ## Validation summary
 

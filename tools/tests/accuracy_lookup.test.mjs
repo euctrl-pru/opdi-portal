@@ -113,7 +113,7 @@ test("renderAirport LTFM shows both ranks and limitation links", () => {
   const h = L.renderAirport(ap, "LTFM");
   assert.ok(h.includes("Europe") && h.includes("rank 1") && h.includes("16"), h.slice(0, 600));
   assert.ok(h.includes("rank 1 in Europe · rank 16 worldwide"));
-  assert.ok(h.includes('href="../limitations.html#lim-take-off-landing"'));
+  assert.ok(h.includes('href="limitations.html#lim-take-off-landing"'));
   assert.ok(h.includes('href="#ground-reception"'));
   clean(h);
 });
@@ -178,8 +178,8 @@ test("a null compared count is not written", () => {
 
 test("items link to their limitations", () => {
   const h = L.renderAirport(p, "LFPG");
-  assert.ok(h.includes('href="../limitations.html#lim-block-times"'));
-  assert.ok(L.renderOverallItem(overall, "ATOT").includes('href="../limitations.html#lim-take-off-landing"'));
+  assert.ok(h.includes('href="limitations.html#lim-block-times"'));
+  assert.ok(L.renderOverallItem(overall, "ATOT").includes('href="limitations.html#lim-take-off-landing"'));
 });
 
 test("under All, airports without a reference are grouped by availability apart", () => {

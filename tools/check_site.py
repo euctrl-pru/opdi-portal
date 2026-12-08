@@ -119,7 +119,7 @@ FIGURES_CSV = Path("assets/algorithms/item_figures.csv")
 
 #: Pages that must name every published item.
 ALGORITHMS_INDEX = Path("content/algorithms/index.qmd")
-LIMITATIONS_PAGE = Path("content/limitations.qmd")
+LIMITATIONS_PAGE = Path("content/accuracy/limitations.qmd")
 
 #: A track identifier (16 hexadecimal characters, an underscore, digits).
 TRACK_ID = re.compile(r"\b[0-9a-f]{16}_\d{4,}\b")
@@ -714,7 +714,7 @@ def page_key(root: Path, page: Path) -> str:
 def check_registered_numbers(root: Path) -> list[Failure]:
     """Numbers in the prose of the accuracy pages and in .measured spans.
 
-    On a page under content/accuracy/, every number the page itself writes
+    On a page under content/accuracy/ (except Limitations), every number the page itself writes
     (not those of the tables it includes, which the generator writes) must
     be a row of PAGE_NUMBERS_CSV for that page. On any page, every number in
     a [...]{.measured} span must be too.
@@ -723,7 +723,10 @@ def check_registered_numbers(root: Path) -> list[Failure]:
     rows = read_measures(root, PAGE_NUMBERS_CSV)
     accuracy = (root / ACCURACY_DIR).resolve()
     for page in pages(root):
-        whole = accuracy in page.resolve().parents
+        # Limitations sits under content/accuracy/ but only its .measured
+        # spans are registered, like any other page outside the folder.
+        whole = (accuracy in page.resolve().parents
+                 and page.resolve() != (root / LIMITATIONS_PAGE).resolve())
         key = page_key(root, page)
         allowed = None
         for line, source, number in expanded_body(page):

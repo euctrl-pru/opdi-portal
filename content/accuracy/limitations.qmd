@@ -2,7 +2,8 @@
 title: "Limitations"
 description: "When the OPDI data, and each published item, are missing or can be wrong, what not to conclude from them, and where they are reliable."
 aliases:
-  - data/limitations.html
+  - ../data/limitations.html
+  - ../limitations.html
 toc-depth: 2
 ---
 
@@ -10,12 +11,9 @@ OPDI is built from the position reports that the OpenSky Network's receivers
 pick up: where no receiver hears an aircraft, nothing can be computed, and
 most limits come from that. A found event can still be wrong; a missing one
 says nothing about what the aircraft did
-([found is not the same as correct](accuracy/index.qmd#two-measures-availability-and-accuracy)).
-
-- How each item is computed: [OPDI Algorithms](algorithms/index.qmd).
-- How often it exists and how close it is to the records: [Data quality](accuracy/index.qmd).
-- Each item's figures at the 100 busiest airports in Europe and worldwide: [Airports](accuracy/airports.qmd#lookup).
-- The shares and times below are over the [three days measured](accuracy/index.qmd#the-three-days).
+([found is not the same as correct](index.qmd#two-measures-availability-and-accuracy)).
+The shares and times on this page are over three days taken together:
+10, 14 and 17 June 2026.
 
 ## Summary
 
@@ -53,26 +51,26 @@ near the ground.
 - Cruise events are found almost everywhere, runway events at fewer
   airports, stand events at fewer still. A missing block time, runway event
   or surface event mostly means the surface was not heard, not that nothing
-  happened ([airports where ground events are nearly absent](accuracy/airports.qmd#ground-reception)).
+  happened ([airports where ground events are nearly absent](airports.qmd#ground-reception)).
 - Aircraft without ADS-B, or not broadcasting it, are not in the data.
 - ADS-C reports, sent by satellite mainly over the oceans, are not used,
   so the ocean gaps stay.
 - Counts from OPDI (flights per airport, movements per runway) are lower
   bounds, not totals. The share of an airport's traffic OPDI sees varies by
-  airport and by day ([OPDI Sensors: where next](sensors-expansion.qmd)
+  airport and by day ([OPDI Sensors: where next](../sensors/expansion.qmd)
   measures it over European airports in 2025).
 
 ### Flights are tracks
 
 OPDI uses no flight plans. A **flight** is a **track**: the position reports
-of one aircraft that belong together ([Track identity](algorithms/tracks.qmd)),
+of one aircraft that belong together ([Track identity](../algorithms/tracks.qmd)),
 from where reception starts to where it ends. A track that holds several
 flights is divided, and the flight list has one row per flight.
 
 - Every track has a row in the flight list, with no minimum duration.
   Departure and destination airports come from the track and are empty when
   it begins or ends away from an airport; a track with no airport has both
-  empty ([Departure and destination airports](algorithms/airports.qmd)).
+  empty ([Departure and destination airports](../algorithms/airports.qmd)).
   A very short track is often a piece of a flight whose other pieces are
   on other rows (see the next items).
   Small airfields and heliports are not candidate airports: their flights
@@ -83,7 +81,7 @@ flights is divided, and the flight list has one row per flight.
 - A track with a landing followed at least five minutes later by a take-off
   holds several flights: [0.5 %]{.measured} of the tracks,
   [874 to 937]{.measured} a day. Each flight has its own row
-  ([how a track is divided](algorithms/tracks.qmd#flights-of-a-track)). A
+  ([how a track is divided](../algorithms/tracks.qmd#flights-of-a-track)). A
   touch-and-go, a go-around and a rejected take-off do not divide a track.
 - Placeholder addresses sent by some transponders (`000000`, `000001`,
   `ffffff`) can merge several aircraft into one track, which is not
@@ -92,7 +90,7 @@ flights is divided, and the flight list has one row per flight.
 ### Day of a flight
 
 A flight belongs to the day it was first seen, in UTC, with all its events
-in that day's files ([Data](data/index.qmd#which-day-a-flight-belongs-to)).
+in that day's files ([Data](../data/index.qmd#which-day-a-flight-belongs-to)).
 
 - To count the events or landings that **happened** on a day, read its files
   and the day before's, and filter on `event_time`.
@@ -106,7 +104,7 @@ in that day's files ([Data](data/index.qmd#which-day-a-flight-belongs-to)).
 - **Records only in Europe.** The items are compared with the airport
   operator records and Network Manager flight records that EUROCONTROL holds,
   which cover the European area; many airport records are to the whole
-  minute ([what OPDI is compared with](accuracy/index.qmd#what-opdi-is-compared-with)).
+  minute ([what OPDI is compared with](index.qmd#what-opdi-is-compared-with)).
   Outside Europe only how often an item exists can be measured, not whether
   it is right, and several items have no reference anywhere.
 - **Open sources.** Airports and runways come from OurAirports, airport
@@ -151,7 +149,7 @@ in that day's files ([Data](data/index.qmd#which-day-a-flight-belongs-to)).
 
 - The number of rows is not the number of flights flown: a flight heard in
   pieces has several rows. Count with the
-  [movement columns](algorithms/movements.qmd).
+  [movement columns](../algorithms/movements.qmd).
 - A `flight_id` ending in `-L<number>` is one flight of a track that holds
   several. To join flights to tracks, remove that ending.
 - `flt_id` is the call sign broadcast most often, which may differ from the
@@ -171,7 +169,7 @@ in that day's files ([Data](data/index.qmd#which-day-a-flight-belongs-to)).
 - At a few busy European airports OPDI names the airport as destination of
   only a small share of the recorded arrivals, because the OpenSky data hold
   no reports near the ground there
-  ([where no take-off or landing time exists](accuracy/airports.qmd#no-times)).
+  ([where no take-off or landing time exists](airports.qmd#no-times)).
 
 ### When it can be wrong
 
@@ -263,7 +261,7 @@ the airport.
   altitude at the airport gets no take-off time.
 - Some busy European airports have no take-off or landing time at all on the
   three days measured: the OpenSky data hold no reports near the ground there
-  ([where no take-off or landing time exists](accuracy/airports.qmd#no-times)).
+  ([where no take-off or landing time exists](airports.qmd#no-times)).
 
 ### When it can be wrong
 
@@ -278,7 +276,7 @@ the airport.
 - At a few airports the runway named, or the take-off time, mostly disagrees
   with the records; at Malta the records disagree with the aircraft's own
   track
-  ([where an item is unreliable](accuracy/airports.qmd#unreliable)).
+  ([where an item is unreliable](airports.qmd#unreliable)).
 - With no ground report at the airport, height is measured above the
   published elevation, so low or high pressure moves the 15 ft crossing
   (`info.height_reference` = `elevation`).
@@ -332,7 +330,7 @@ the airport.
   [15 %]{.measured} of the departures in the airport records.
 - At [38]{.measured} of the 100 busiest European airports almost no aircraft
   is received on the ground
-  ([where ground events are nearly absent](accuracy/airports.qmd#ground-reception)).
+  ([where ground events are nearly absent](airports.qmd#ground-reception)).
 - At the airports whose stands are received, [38 %]{.measured} of the
   departures are received before off-block, against [73 %]{.measured} of the
   arrivals after in-block: the transponder is switched on during or after
@@ -480,7 +478,8 @@ the airport.
 
 ### When it is missing
 
-- Only arrivals at the airports in the reference table are examined.
+- Only arrivals at the airports in the
+  [reference table](../resources.qmd#ref-opdi-pms) are examined.
 - A leg cut by a reception gap, or shorter than 90 s, is missed.
 
 ### When it can be wrong

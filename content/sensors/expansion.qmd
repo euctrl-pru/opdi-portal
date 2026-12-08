@@ -1,5 +1,7 @@
 ---
 title: "Where Next"
+aliases:
+  - ../sensors-expansion.html
 ---
 
 ```{r setup}
@@ -8,9 +10,9 @@ library(knitr)
 library(DT)
 # Read-only: every figure comes from a cache under data/. Refresh with
 #   Rscript R/update_sensor_cache.R
-source("../R/portal_config.R")
-source("../R/sensor_coverage.R")
-source("../R/airport_capture.R")
+source("../../R/portal_config.R")
+source("../../R/sensor_coverage.R")
+source("../../R/airport_capture.R")
 
 sc <- get_sensor_coverage()
 ```
@@ -31,7 +33,7 @@ observe?*
 [airport traffic statistics](https://www.eurocontrol.int/performance/data/download/csv/airport_traffic_2025.csv)
 for 2025 — one row per airport per day, giving the number of departures
 (`FLT_DEP_1`) and arrivals (`FLT_ARR_1`) recorded that day. Against it we place
-the [OPDI flight list of an earlier release](data/releases.qmd#flight-list-files), twelve monthly Parquet files in
+the [OPDI flight list of an earlier release](../data/releases.qmd#flight-list-files), twelve monthly Parquet files in
 which each row is one flight reconstructed from crowd-sourced \acr{ADS-B}
 trajectories, carrying a departure aerodrome (`adep`) and an arrival aerodrome
 (`ades`).
@@ -62,9 +64,9 @@ used here, lays an [H3](https://h3geo.org/) grid of 30 NM radius around every
 aerodrome, keeps the state vectors below 4,000 ft, and assigns the airport
 whose reference point is closest to the start or end of the track. Full
 details are on
-[Releases](data/releases.qmd#departure-and-destination-airports).
+[Releases](../data/releases.qmd#departure-and-destination-airports).
 The current method can also leave an airport
-undecided: see [Departure and destination airports](algorithms/airports.qmd).
+undecided: see [Departure and destination airports](../algorithms/airports.qmd).
 
 Two consequences follow directly, and both move the capture rate:
 
@@ -181,7 +183,7 @@ if (!is.null(cap) && !is.null(sc$sensors)) {
                "By contrast the longer-established Swedish and Lithuanian sites reach 94%% or more. ",
                "A low capture rate at an airport that hosts an OPDI sensor therefore reflects when the ",
                "sensor came online, not its current contribution — the 40 NM analysis on the ",
-               "[Impact](sensors-impact.qmd) page measures that."),
+               "[Impact](impact.qmd) page measures that."),
         cap$year,
         paste(sprintf("%s %.0f%%", worst$airport, worst$capture_rate), collapse = ", ")),
       "\n:::\n", sep = "")
@@ -236,5 +238,5 @@ if (!is.null(cap)) {
 ---
 
 Interested in hosting a sensor, or in the raw data these receivers produce? See
-[Extend the Network](sensors-contribute.qmd) and
-[Access Sensor Data](sensors-data.qmd).
+[Extend the Network](contribute.qmd) and
+[Access Sensor Data](data.qmd).

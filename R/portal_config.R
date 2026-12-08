@@ -144,15 +144,15 @@ portal_cfg <- list(
     # Set to TRUE once the two names above are the real ones. While FALSE, the
     # Access page says that they are placeholders.
     trino_names_final = FALSE,
-    # Address of the Trino file browser. Leave empty while it is not known:
+    # Address of the File Browser (the last few months of daily files). Leave empty while it is not known:
     # the pages then say "to be announced".
-    browser_url = "",
+    browser_url = "https://opensky-network.org/prc/opdi#opdi/v2.0.0/",
     # Public address of the published folder (the folder that holds
     # flight_list/ and flight_events/). Leave empty while it is not known.
     download_url = "",
-    # Where researchers ask the OpenSky Network for access to its historical
-    # database, the Trino instance.
-    opensky_access_url = "https://opensky-network.org/data/impala"
+    # How to get access to the OpenSky Network's historical database, the
+    # Trino instance: the "Getting started" section of its Trino guide.
+    opensky_access_url = "https://openskynetwork.github.io/opensky-api/trino.html#getting-started"
   ),
 
   # ---------------------------------------------------------------------------

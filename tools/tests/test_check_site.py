@@ -294,7 +294,7 @@ def accuracy_site(site, prose):
     (site / "assets" / "pages" / "accuracy_numbers.csv").write_text(
         "page,measure_id,label,value,n,source_file\n"
         "accuracy/index,atot_ref,recorded take-offs with an ATOT,80.8,,x.csv\n"
-        "limitations,adep_missing,flights without adep,24.2,,x.csv\n")
+        "accuracy/limitations,adep_missing,flights without adep,24.2,,x.csv\n")
     (site / "content" / "accuracy" / "_generated" / "t.md").write_text("| a |\n|---|\n| 12.5 % |\n")
     (site / "content" / "accuracy" / "index.qmd").write_text(
         f"---\ntitle: Accuracy\n---\n\n{prose}\n\n{{{{< include _generated/t.md >}}}}\n")
@@ -314,7 +314,7 @@ def test_measured_span_must_be_registered(site):
     page = site / "content" / "about.qmd"
     page.write_text(page.read_text() + "\nA threshold of 30 minutes is not checked.\n")
     assert kinds(site) == []
-    (site / "content" / "limitations.qmd").write_text(
+    (site / "content" / "accuracy" / "limitations.qmd").write_text(
         "---\ntitle: Limitations\n---\n\nAbout [24.2 %]{.measured} of flights, [7.7 %]{.measured} of others.\n")
     failures = [f for f in check_site.run_checks(site) if f.kind == "numbers"]
     assert len(failures) == 1 and "7.7" in str(failures[0])
@@ -332,7 +332,7 @@ def test_quality_pages_sit_under_data():
         'section: "OPDI Algorithms"',
         'section: "Data quality"',
         "content/accuracy/index.qmd",
-        "content/limitations.qmd",
+        "content/accuracy/limitations.qmd",
         "content/accuracy/airports.qmd",
     ):
         assert item in menu, item

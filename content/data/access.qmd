@@ -17,20 +17,25 @@ Tables and files of the OPDI data, and how to query or read them. Columns:
 
 | Route | Use it to | Address |
 |---|---|---|
-| [Trino](#trino) | Run SQL on the files, nothing to download. Suits most questions: the flights of one airport, one flight, counts over many days. | On request ([Getting access](#getting-access)) |
-| Trino file browser | Browse and download the daily files in a web page. | `r rel$link_or_tba(cfg$access$browser_url)` |
-| Download | Read the daily files with any Parquet tool. Suits repeated reads of the same days, or tools without a database connection. | `r rel$link_or_tba(cfg$access$download_url)` |
+| [Trino SQL](#trino) | Run SQL on the files, nothing to download. Suits most questions: the flights of one airport, one flight, counts over many days. | On request ([Getting access](#getting-access)) |
+| File Browser | Browse and download the daily files of the last few months in a web page. | `r rel$link_or_tba(cfg$access$browser_url)` |
 
-## Trino {#trino}
+The File Browser holds only the files of the last few months. Unlimited open
+downloads cannot be sustained, sadly, now that automated scrapers fetch
+whatever is put online in bulk.
 
-**Trino** is a database engine that runs SQL directly on files in the cloud.
+## Trino SQL {#trino}
+
+**Trino** is a database engine that runs SQL directly on files in the cloud;
+its documentation explains
+[what Trino is and what it is used for](https://trino.io/docs/current/overview.html).
 
 ### Getting access
 
 The tables are on the OpenSky Network's Trino instance, which also holds its
 own historical database. Researchers and institutions get access on request:
 see its
-`r rel$link_or_tba(cfg$access$opensky_access_url, "page on access to its historical database")`.
+`r rel$link_or_tba(cfg$access$opensky_access_url, "getting-started guide for its Trino database")`.
 
 ### Catalog and schema
 
@@ -50,9 +55,8 @@ The examples use short table names.
 
 | Name | Kind | One row per | Columns |
 |---|---|---|---|
-| `flight_list` | table | flight | the [flight list columns](dictionary.qmd#flight-list) |
-| `flight_events` | table | event | the [event columns](dictionary.qmd#flight-events), the [measurement columns](dictionary.qmd#measurements) and the flight list columns |
-| `flight_index` | table | flight | the [flight index columns](dictionary.qmd#flight-index-and-catalogue): which daily file holds a flight |
+| `opdi_flight_list2` | table | flight | the [flight list columns](dictionary.qmd#flight-list) |
+| `opdi_flight_events2` | table | event | the [event columns](dictionary.qmd#flight-events), the [measurement columns](dictionary.qmd#measurements) and the flight list columns |
 
 **Filter on `dof` (the date of flight) whenever you can.** Each daily file
 holds one date, so Trino skips the files of other days.
@@ -64,7 +68,7 @@ Paris Charles de Gaulle (`LFPG`):
 
 ```sql
 SELECT flight_id, flt_id, typecode, first_seen, atot, aldt, last_seen
-FROM flight_list
+FROM opdi_flight_list2
 WHERE dof = DATE '2026-06-14'
   AND adep = 'EGLL'
   AND ades = 'LFPG'
@@ -78,32 +82,26 @@ landing was not detected.
 
 ### Where the files are
 
-The files are in one published folder, at the public download address above
-or in the file browser.
+The files are in the folder `published/` of the release, which the File
+Browser shows for the last few months.
 
 ```
-<published folder>/
-    flight_list/flight_list_YYYYMMDD.parquet      one file per day
-    flight_events/flight_events_YYYYMMDD.parquet  one file per day
-    index/flight_index_YYYYMM.parquet             one file per month
-    catalogue.parquet                             one row per published day
+published/
+    flight_list/flight_list_YYYYMMDD.parquet      one file per day, e.g. flight_list_20260614.parquet
+    flight_events/flight_events_YYYYMMDD.parquet  one file per day, e.g. flight_events_20260614.parquet
 ```
 
 A worldwide day is about 15 MB of flight list and about 220 MB of flight
-events. To find a known flight, read the month's flight index first: its
-column `file` names the flight list file, and the events file of the same day
-holds its events.
+events.
 
 ## Tips
 
 - An empty value (NULL) means "not detected" or "not known", never zero.
-  Count with `movement_dep` and `movement_arr`, which say whether a flight
-  list row counts as a departure or an arrival (see
-  [Take-off and landing](../algorithms/take-off-landing.qmd)).
 - Times are in UTC. Altitudes are in feet, distances in nautical miles
   (NM, 1 NM = 1,852 m) and durations in seconds, as the column names say.
-- The flight list is sorted by departure airport and first-seen time, and the
-  flight events by flight and time. A filter on these columns reads the least
-  data.
+- The flight list is sorted by departure airport (`adep`, flights without one
+  first) and first-seen time (`first_seen`), and the flight events by flight
+  (`flight_id`) and time (`event_time`). A filter on these columns reads the
+  least data.
 - Filter or select first: to read `info`, filter on `type` so that only those
   rows are parsed, and read only the columns and event types you need.

@@ -21,7 +21,7 @@ Every page has the same eight sections:
 | Based on | The tool or method it comes from, or "Developed for OPDI". |
 | What is published | The event types or columns, and the fields of `info`. |
 | Use cases | A few things the item can be used for. |
-| Limitations | Its main limits, with a link to [Limitations](../limitations.qmd). |
+| Limitations | Its main limits, with a link to [Limitations](../accuracy/limitations.qmd). |
 | Availability and accuracy | How often it exists, and how close it is to the records, with a link to [Data quality](../accuracy/index.qmd). |
 
 [Processing steps](processing-steps.qmd) shows the whole chain from the
@@ -124,13 +124,13 @@ crossing. All event types are listed in the
 
 | Item | Columns | In one line | Compared with | Limits |
 |---|---|---|---|---|
-| [Tracks and flight identity](tracks.qmd) | `flight_id`, `icao24`, `flt_id`, `dof` | Which position reports make one flight, and its identifier. | Network Manager flight records | [Tracks](../limitations.qmd#lim-tracks) |
-| [Cleaning of position reports](cleaning.qmd) | none (applies to every item) | Repeated, impossible and isolated values are emptied before anything is computed. | Not an item of its own | [Tracks](../limitations.qmd#lim-tracks) |
-| [Departure and destination airports](airports.qmd) | `adep`, `ades`, `adep_p`, `ades_p`, `adep_source`, `ades_source` | The airports the flight left from and flew to, from the trajectory alone. | Network Manager flight records | [Airports](../limitations.qmd#lim-airports) |
-| [Aircraft details](aircraft.qmd) | `registration`, `model`, `typecode`, `icao_aircraft_class`, `icao_operator` | Looked up by aircraft address in the OpenSky aircraft database. | Network Manager flight records (type) | [Aircraft](../limitations.qmd#lim-aircraft) |
-| [First seen and last seen](first-last-seen.qmd) | `first_seen`, `last_seen`, `track_duration_min` | First and last time the aircraft was heard. | Not validated | [First and last seen](../limitations.qmd#lim-first-last-seen) |
-| [Milestone columns](flight-list-milestones.qmd) | `atot`, `aldt`, `aobt`, `aibt`, `rwy_dep`, `rwy_dep_bearing_deg`, `rwy_arr`, `rwy_arr_bearing_deg`, `stnd_dep`, `stnd_arr`, `c40_arr`, `c50_arr`, `c60_arr`, `c100_arr`, `c110_arr`, `c120_arr`, `c40_dep`, `c50_dep`, `c60_dep`, `c100_dep`, `c110_dep`, `c120_dep` | The main events of the flight on its row. | Airport operator records | [Milestone columns](../limitations.qmd#lim-flight-list-milestones) |
-| [Counting movements](movements.qmd) | `superseded_dep`, `superseded_arr`, `movement_dep`, `movement_arr` | Which rows count as a departure or an arrival. | Not validated | [Milestone columns](../limitations.qmd#lim-flight-list-milestones) |
+| [Tracks and flight identity](tracks.qmd) | `flight_id`, `icao24`, `flt_id`, `dof` | Which position reports make one flight, and its identifier. | Network Manager flight records | [Tracks](../accuracy/limitations.qmd#lim-tracks) |
+| [Cleaning of position reports](cleaning.qmd) | none (applies to every item) | Repeated, impossible and isolated values are emptied before anything is computed. | Not an item of its own | [Tracks](../accuracy/limitations.qmd#lim-tracks) |
+| [Departure and destination airports](airports.qmd) | `adep`, `ades`, `adep_p`, `ades_p`, `adep_source`, `ades_source` | The airports the flight left from and flew to, from the trajectory alone. | Network Manager flight records | [Airports](../accuracy/limitations.qmd#lim-airports) |
+| [Aircraft details](aircraft.qmd) | `registration`, `model`, `typecode`, `icao_aircraft_class`, `icao_operator` | Looked up by aircraft address in the OpenSky aircraft database. | Network Manager flight records (type) | [Aircraft](../accuracy/limitations.qmd#lim-aircraft) |
+| [First seen and last seen](first-last-seen.qmd) | `first_seen`, `last_seen`, `track_duration_min` | First and last time the aircraft was heard. | Not validated | [First and last seen](../accuracy/limitations.qmd#lim-first-last-seen) |
+| [Milestone columns](flight-list-milestones.qmd) | `atot`, `aldt`, `aobt`, `aibt`, `rwy_dep`, `rwy_dep_bearing_deg`, `rwy_arr`, `rwy_arr_bearing_deg`, `stnd_dep`, `stnd_arr`, `c40_arr`, `c50_arr`, `c60_arr`, `c100_arr`, `c110_arr`, `c120_arr`, `c40_dep`, `c50_dep`, `c60_dep`, `c100_dep`, `c110_dep`, `c120_dep` | The main events of the flight on its row. | Airport operator records | [Milestone columns](../accuracy/limitations.qmd#lim-flight-list-milestones) |
+| [Counting movements](movements.qmd) | `superseded_dep`, `superseded_arr`, `movement_dep`, `movement_arr` | Which rows count as a departure or an arrival. | Not validated | [Milestone columns](../accuracy/limitations.qmd#lim-flight-list-milestones) |
 | Versions | `version`, `release` | The version of the method and the name of the release; no algorithm. See the [Data dictionary](../data/dictionary.qmd#versions). | | |
 
 ## Flight events
@@ -139,57 +139,57 @@ crossing. All event types are listed in the
 
 | Event type | In one line | Algorithm | Compared with | Limits |
 |---|---|---|---|---|
-| `ATOT` | Actual take-off time: the wheels leave the runway. | [Take-off and landing times](take-off-landing.qmd) | Airport operator records | [Take-off and landing](../limitations.qmd#lim-take-off-landing) |
-| `ALDT` | Actual landing time: the wheels touch the runway. | [Take-off and landing times](take-off-landing.qmd) | Airport operator records | [Take-off and landing](../limitations.qmd#lim-take-off-landing) |
-| `line-up` | A departing aircraft enters the runway. | [Line-up and take-off roll](line-up-take-off-roll.qmd) | Not validated (time to the recorded take-off) | [Runway events](../limitations.qmd#lim-runway) |
-| `take-off-roll` | The aircraft starts its take-off run. | [Line-up and take-off roll](line-up-take-off-roll.qmd) | Not validated (time to the recorded take-off) | [Runway events](../limitations.qmd#lim-runway) |
-| `xing-runway-threshold` | A landing aircraft passes over the runway threshold. | [Runway threshold crossing](xing-runway-threshold.qmd) | Recorded landing time | [Runway events](../limitations.qmd#lim-runway) |
-| `runway-vacated` | An arriving aircraft leaves the runway. | [Runway vacated](runway-vacated.qmd) | Not validated (time from the recorded landing) | [Runway events](../limitations.qmd#lim-runway) |
-| `go-around` | An approach given up and flown again. | [Go-around](go-around.qmd) | Not validated | [Runway events](../limitations.qmd#lim-runway) |
-| `runway-crossing-entry` | A taxiing aircraft enters a runway to cross it. | [Runway crossings](runway-crossings.qmd) | Not validated | [Runway events](../limitations.qmd#lim-runway) |
-| `runway-crossing-vacated` | The same aircraft leaves the runway on the other side. | [Runway crossings](runway-crossings.qmd) | Not validated | [Runway events](../limitations.qmd#lim-runway) |
+| `ATOT` | Actual take-off time: the wheels leave the runway. | [Take-off and landing times](take-off-landing.qmd) | Airport operator records | [Take-off and landing](../accuracy/limitations.qmd#lim-take-off-landing) |
+| `ALDT` | Actual landing time: the wheels touch the runway. | [Take-off and landing times](take-off-landing.qmd) | Airport operator records | [Take-off and landing](../accuracy/limitations.qmd#lim-take-off-landing) |
+| `line-up` | A departing aircraft enters the runway. | [Line-up and take-off roll](line-up-take-off-roll.qmd) | Not validated (time to the recorded take-off) | [Runway events](../accuracy/limitations.qmd#lim-runway) |
+| `take-off-roll` | The aircraft starts its take-off run. | [Line-up and take-off roll](line-up-take-off-roll.qmd) | Not validated (time to the recorded take-off) | [Runway events](../accuracy/limitations.qmd#lim-runway) |
+| `xing-runway-threshold` | A landing aircraft passes over the runway threshold. | [Runway threshold crossing](xing-runway-threshold.qmd) | Recorded landing time | [Runway events](../accuracy/limitations.qmd#lim-runway) |
+| `runway-vacated` | An arriving aircraft leaves the runway. | [Runway vacated](runway-vacated.qmd) | Not validated (time from the recorded landing) | [Runway events](../accuracy/limitations.qmd#lim-runway) |
+| `go-around` | An approach given up and flown again. | [Go-around](go-around.qmd) | Not validated | [Runway events](../accuracy/limitations.qmd#lim-runway) |
+| `runway-crossing-entry` | A taxiing aircraft enters a runway to cross it. | [Runway crossings](runway-crossings.qmd) | Not validated | [Runway events](../accuracy/limitations.qmd#lim-runway) |
+| `runway-crossing-vacated` | The same aircraft leaves the runway on the other side. | [Runway crossings](runway-crossings.qmd) | Not validated | [Runway events](../accuracy/limitations.qmd#lim-runway) |
 
 ### Stands and airport surface
 
 | Event type | In one line | Algorithm | Compared with | Limits |
 |---|---|---|---|---|
-| `AOBT` | Actual off-block time: the aircraft leaves its stand. | [Off-block and in-block times](block-times.qmd) | Airport operator records | [Block times](../limitations.qmd#lim-block-times) |
-| `AIBT` | Actual in-block time: the aircraft stops at its stand. | [Off-block and in-block times](block-times.qmd) | Airport operator records | [Block times](../limitations.qmd#lim-block-times) |
-| `entry-{element}` | The aircraft enters a taxiway, apron, stand (`parking_position`), threshold area, hangar or de-icing pad (`deicing_pad`). | [Airport surface events](surface-events.qmd) | Stands: recorded block times | [Airport surface](../limitations.qmd#lim-surface) |
-| `exit-{element}` | The aircraft leaves that area. | [Airport surface events](surface-events.qmd) | Stands: recorded block times | [Airport surface](../limitations.qmd#lim-surface) |
+| `AOBT` | Actual off-block time: the aircraft leaves its stand. | [Off-block and in-block times](block-times.qmd) | Airport operator records | [Block times](../accuracy/limitations.qmd#lim-block-times) |
+| `AIBT` | Actual in-block time: the aircraft stops at its stand. | [Off-block and in-block times](block-times.qmd) | Airport operator records | [Block times](../accuracy/limitations.qmd#lim-block-times) |
+| `entry-{element}` | The aircraft enters a taxiway, apron, stand (`parking_position`), threshold area, hangar or de-icing pad (`deicing_pad`). | [Airport surface events](surface-events.qmd) | Stands: recorded block times | [Airport surface](../accuracy/limitations.qmd#lim-surface) |
+| `exit-{element}` | The aircraft leaves that area. | [Airport surface events](surface-events.qmd) | Stands: recorded block times | [Airport surface](../accuracy/limitations.qmd#lim-surface) |
 
 ### Vertical profile
 
 | Event type | In one line | Algorithm | Compared with | Limits |
 |---|---|---|---|---|
-| `top-of-climb` | End of the climb to cruise. | [Top of climb and top of descent](tops.qmd) | Not validated | [Vertical profile](../limitations.qmd#lim-vertical) |
-| `top-of-descent` | Start of the final descent. | [Top of climb and top of descent](tops.qmd) | Not validated | [Vertical profile](../limitations.qmd#lim-vertical) |
-| `level-start` | Start of a period of level flight, cruise included. | [Level segments](level-segments.qmd) | Not validated | [Vertical profile](../limitations.qmd#lim-vertical) |
-| `level-end` | End of that period. | [Level segments](level-segments.qmd) | Not validated | [Vertical profile](../limitations.qmd#lim-vertical) |
-| `level-off-climb-start` | Start of a level-off during the climb. | [Level-offs](level-offs.qmd) | Not validated | [Vertical profile](../limitations.qmd#lim-vertical) |
-| `level-off-climb-end` | End of that level-off. | [Level-offs](level-offs.qmd) | Not validated | [Vertical profile](../limitations.qmd#lim-vertical) |
-| `level-off-descent-start` | Start of a level-off during the descent. | [Level-offs](level-offs.qmd) | Not validated | [Vertical profile](../limitations.qmd#lim-vertical) |
-| `level-off-descent-end` | End of that level-off. | [Level-offs](level-offs.qmd) | Not validated | [Vertical profile](../limitations.qmd#lim-vertical) |
-| `xing-fl{level}` | A crossing of flight level 50, 70, 100 or 245 (`xing-fl50` to `xing-fl245`). | [Flight-level crossings](flight-level-crossings.qmd) | Not validated | [Vertical profile](../limitations.qmd#lim-vertical) |
+| `top-of-climb` | End of the climb to cruise. | [Top of climb and top of descent](tops.qmd) | Not validated | [Vertical profile](../accuracy/limitations.qmd#lim-vertical) |
+| `top-of-descent` | Start of the final descent. | [Top of climb and top of descent](tops.qmd) | Not validated | [Vertical profile](../accuracy/limitations.qmd#lim-vertical) |
+| `level-start` | Start of a period of level flight, cruise included. | [Level segments](level-segments.qmd) | Not validated | [Vertical profile](../accuracy/limitations.qmd#lim-vertical) |
+| `level-end` | End of that period. | [Level segments](level-segments.qmd) | Not validated | [Vertical profile](../accuracy/limitations.qmd#lim-vertical) |
+| `level-off-climb-start` | Start of a level-off during the climb. | [Level-offs](level-offs.qmd) | Not validated | [Vertical profile](../accuracy/limitations.qmd#lim-vertical) |
+| `level-off-climb-end` | End of that level-off. | [Level-offs](level-offs.qmd) | Not validated | [Vertical profile](../accuracy/limitations.qmd#lim-vertical) |
+| `level-off-descent-start` | Start of a level-off during the descent. | [Level-offs](level-offs.qmd) | Not validated | [Vertical profile](../accuracy/limitations.qmd#lim-vertical) |
+| `level-off-descent-end` | End of that level-off. | [Level-offs](level-offs.qmd) | Not validated | [Vertical profile](../accuracy/limitations.qmd#lim-vertical) |
+| `xing-fl{level}` | A crossing of flight level 50, 70, 100 or 245 (`xing-fl50` to `xing-fl245`). | [Flight-level crossings](flight-level-crossings.qmd) | Not validated | [Vertical profile](../accuracy/limitations.qmd#lim-vertical) |
 
 ### Airspace and terminal area
 
 | Event type | In one line | Algorithm | Compared with | Limits |
 |---|---|---|---|---|
-| `xing-{radius}nm` | A crossing of a circle of 40, 50, 60, 100, 110 or 120 NM around the departure or destination airport. | [Distance circle crossings](distance-rings.qmd) | Airport operator records (40 and 100 NM) | [Distance circles](../limitations.qmd#lim-rings) |
-| `xing-fir` | A passage from one flight information region to another. | [FIR crossings](fir-crossings.qmd) | Exact region boundaries | [FIR crossings](../limitations.qmd#lim-fir) |
-| `holding-start` | First report of a holding pattern. | [Holding patterns](holding.qmd) | Hand-corrected labels | [Holding](../limitations.qmd#lim-holding) |
-| `holding-end` | Last report of the holding pattern. | [Holding patterns](holding.qmd) | Hand-corrected labels | [Holding](../limitations.qmd#lim-holding) |
-| `pms-leg-entry` | Start of a point merge sequencing leg. | [Point merge](point-merge.qmd) | Not validated | [Point merge](../limitations.qmd#lim-point-merge) |
-| `pms-leg-exit` | End of the leg, towards the merge point. | [Point merge](point-merge.qmd) | Not validated | [Point merge](../limitations.qmd#lim-point-merge) |
-| `pms-merge-point` | Closest passage of a merge point. | [Point merge](point-merge.qmd) | Not validated | [Point merge](../limitations.qmd#lim-point-merge) |
+| `xing-{radius}nm` | A crossing of a circle of 40, 50, 60, 100, 110 or 120 NM around the departure or destination airport. | [Distance circle crossings](distance-rings.qmd) | Airport operator records (40 and 100 NM) | [Distance circles](../accuracy/limitations.qmd#lim-rings) |
+| `xing-fir` | A passage from one flight information region to another. | [FIR crossings](fir-crossings.qmd) | Exact region boundaries | [FIR crossings](../accuracy/limitations.qmd#lim-fir) |
+| `holding-start` | First report of a holding pattern. | [Holding patterns](holding.qmd) | Hand-corrected labels | [Holding](../accuracy/limitations.qmd#lim-holding) |
+| `holding-end` | Last report of the holding pattern. | [Holding patterns](holding.qmd) | Hand-corrected labels | [Holding](../accuracy/limitations.qmd#lim-holding) |
+| `pms-leg-entry` | Start of a point merge sequencing leg. | [Point merge](point-merge.qmd) | Not validated | [Point merge](../accuracy/limitations.qmd#lim-point-merge) |
+| `pms-leg-exit` | End of the leg, towards the merge point. | [Point merge](point-merge.qmd) | Not validated | [Point merge](../accuracy/limitations.qmd#lim-point-merge) |
+| `pms-merge-point` | Closest passage of a merge point. | [Point merge](point-merge.qmd) | Not validated | [Point merge](../accuracy/limitations.qmd#lim-point-merge) |
 
 ### Track limits
 
 | Event type | In one line | Algorithm | Compared with | Limits |
 |---|---|---|---|---|
-| `first_seen` | First time the aircraft of the track was heard. | [First seen and last seen](first-last-seen.qmd) | Not validated | [First and last seen](../limitations.qmd#lim-first-last-seen) |
-| `last_seen` | Last time it was heard. | [First seen and last seen](first-last-seen.qmd) | Not validated | [First and last seen](../limitations.qmd#lim-first-last-seen) |
+| `first_seen` | First time the aircraft of the track was heard. | [First seen and last seen](first-last-seen.qmd) | Not validated | [First and last seen](../accuracy/limitations.qmd#lim-first-last-seen) |
+| `last_seen` | Last time it was heard. | [First seen and last seen](first-last-seen.qmd) | Not validated | [First and last seen](../accuracy/limitations.qmd#lim-first-last-seen) |
 
 The plausibility checks remove, before
 publication, the events that the track clearly contradicts.
@@ -198,14 +198,14 @@ publication, the events that the track clearly contradicts.
 
 | Measurement | In one line | Algorithm | Compared with | Limits |
 |---|---|---|---|---|
-| `distance_flown_nm` | Distance flown from the start of the track to the event. | [Distance flown](distance-flown.qmd) | Network Manager route length | [Measurements](../limitations.qmd#lim-measurements) |
-| `time_passed_s` | Time from `first_seen` to the event. | [Time passed](time-passed.qmd) | Exact by definition | [Measurements](../limitations.qmd#lim-measurements) |
-| `holding_duration_s` | Time in a holding pattern (on `holding-end`). | [Holding patterns](holding.qmd) | Not validated | [Holding](../limitations.qmd#lim-holding) |
-| `holding_distance_nm` | Distance flown in it. | [Holding patterns](holding.qmd) | Not validated | [Holding](../limitations.qmd#lim-holding) |
-| `holding_circuits` | Number of loops flown. | [Holding patterns](holding.qmd) | Not validated | [Holding](../limitations.qmd#lim-holding) |
-| `pms_leg_time_s` | Time on a point merge leg (on `pms-leg-exit`). | [Point merge](point-merge.qmd) | Not validated | [Point merge](../limitations.qmd#lim-point-merge) |
-| `pms_leg_distance_nm` | Distance flown along the leg. | [Point merge](point-merge.qmd) | Not validated | [Point merge](../limitations.qmd#lim-point-merge) |
-| `pms_direct_to_distance_nm` | Distance to the merge point when the aircraft left the leg. | [Point merge](point-merge.qmd) | Not validated | [Point merge](../limitations.qmd#lim-point-merge) |
+| `distance_flown_nm` | Distance flown from the start of the track to the event. | [Distance flown](distance-flown.qmd) | Network Manager route length | [Measurements](../accuracy/limitations.qmd#lim-measurements) |
+| `time_passed_s` | Time from `first_seen` to the event. | [Time passed](time-passed.qmd) | Exact by definition | [Measurements](../accuracy/limitations.qmd#lim-measurements) |
+| `holding_duration_s` | Time in a holding pattern (on `holding-end`). | [Holding patterns](holding.qmd) | Not validated | [Holding](../accuracy/limitations.qmd#lim-holding) |
+| `holding_distance_nm` | Distance flown in it. | [Holding patterns](holding.qmd) | Not validated | [Holding](../accuracy/limitations.qmd#lim-holding) |
+| `holding_circuits` | Number of loops flown. | [Holding patterns](holding.qmd) | Not validated | [Holding](../accuracy/limitations.qmd#lim-holding) |
+| `pms_leg_time_s` | Time on a point merge leg (on `pms-leg-exit`). | [Point merge](point-merge.qmd) | Not validated | [Point merge](../accuracy/limitations.qmd#lim-point-merge) |
+| `pms_leg_distance_nm` | Distance flown along the leg. | [Point merge](point-merge.qmd) | Not validated | [Point merge](../accuracy/limitations.qmd#lim-point-merge) |
+| `pms_direct_to_distance_nm` | Distance to the merge point when the aircraft left the leg. | [Point merge](point-merge.qmd) | Not validated | [Point merge](../accuracy/limitations.qmd#lim-point-merge) |
 
 The availability and accuracy of each item, overall and per airport, with
 their labels, are on [Data quality](../accuracy/index.qmd).

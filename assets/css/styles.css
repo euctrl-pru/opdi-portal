@@ -71,6 +71,116 @@
   margin-top: 0;
 }
 
+/* Home: the four initiatives, two by two on a wide screen, one under the
+   other on a narrow one. */
+.pillar-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+@media (min-width: 1100px) {
+  .pillar-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Cards side by side share their rows (title, text, figure boxes, links),
+     so the coloured boxes and the links line up across a row. */
+  .pillar-grid > .pillar-card {
+    display: grid;
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+    align-items: start;
+  }
+
+  .pillar-grid > .pillar-card > p:last-child {
+    align-self: start;
+  }
+}
+
+/* One column: each card stacks its parts. Two columns: see the subgrid
+   rule above. Kept apart so the two never compete. */
+@media (max-width: 1099.98px) {
+  .pillar-grid .pillar-card {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.pillar-grid .pillar-card {
+  margin-bottom: 0;
+  background: #fff;
+  border-top: 1px solid #e6e9ee;
+  border-right: 1px solid #e6e9ee;
+  border-bottom: 1px solid #e6e9ee;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+  /* No container-type here: it implies layout containment, and a contained
+     card cannot take part in the subgrid that lines the cards up. */
+}
+
+.pillar-grid .pillar-card:hover {
+  box-shadow: 0 6px 18px rgba(16, 24, 40, 0.08);
+  transform: translateY(-1px);
+}
+
+/* The links sit at the foot of each card, level across a row. */
+.pillar-grid .pillar-card > p:last-child {
+  margin-bottom: 0;
+  padding-top: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.pillar-grid .pillar-card > p:last-child .btn {
+  margin: 0;
+}
+
+/* In a narrow card the figure boxes drop their icon and shrink their
+   number, so a value such as "01/2025 - now" stays on one line. */
+/* The card title carries the icon, so the figure boxes on the cards drop
+   theirs and give the label and number the full width. */
+.pillar-grid .bslib-value-box .value-box-showcase {
+  display: none;
+}
+
+.pillar-grid .bslib-value-box .value-box-grid {
+  display: block !important;
+}
+
+.pillar-grid .bslib-value-box .value-box-area {
+  padding: 0.8rem 0.9rem !important;
+}
+
+/* The number scales with the width of its box (bslib makes each box a
+   size container), so a value such as "01/2022–09/2026" stays on one line. */
+.pillar-grid .bslib-value-box .value-box-value {
+  font-size: min(1.6rem, calc((100cqi - 1.9rem) / 8.4));
+  white-space: nowrap;
+}
+
+/* Inside a card, one even space under the figure boxes. */
+.pillar-grid .pillar-card .bslib-value-box,
+.pillar-grid .pillar-card .quarto-layout-cell {
+  margin-bottom: 0;
+}
+
+.pillar-grid .pillar-card .quarto-layout-panel {
+  margin-bottom: 1rem;
+}
+
+/* Stacked on a phone, the two figure boxes keep a small gap. */
+.pillar-grid .pillar-card .quarto-layout-row {
+  row-gap: 0.6rem;
+}
+
+.pillar-grid .pillar-card .callout {
+  margin-top: 0;
+}
+
 /* Figure boxes in one row share one height. */
 .pillar-card .quarto-layout-row {
   align-items: stretch;
@@ -384,5 +494,174 @@
     display: block;
     max-width: 100%;
     overflow-x: auto;
+  }
+}
+
+/* Home: the OPDI mark beside the page title. The sidebar shows the full logo
+   on a wide screen; on a phone the sidebar is folded away, so the mark is
+   the logo there. */
+.home #title-block-header h1.title {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.home #title-block-header h1.title::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 3.4rem;
+  height: 3.4rem;
+  background: url("../logos/opdi-mark.png") center / contain no-repeat;
+}
+
+@media (max-width: 767.98px) {
+  .home #title-block-header h1.title::before {
+    width: 2.6rem;
+    height: 2.6rem;
+  }
+}
+
+/* Home: less space above the section headings. */
+.home #quarto-document-content h2 {
+  margin-top: 1.25rem;
+}
+
+/* Two narrow columns: slightly tighter links, so each card's links stay on
+   one line. */
+@media (min-width: 1100px) and (max-width: 1299.98px) {
+  .pillar-grid .pillar-card > p:last-child .btn-sm {
+    padding-left: 0.45rem;
+    padding-right: 0.45rem;
+    font-size: 0.8rem;
+  }
+
+  .pillar-grid .pillar-card > p:last-child {
+    gap: 0.3rem;
+  }
+}
+
+/* About: the PRC logo, set into the text on the right. */
+.about-prc-logo {
+  float: right;
+  width: 15rem;
+  max-width: 45%;
+  margin: 0.2rem 0 0.75rem 1.5rem;
+}
+
+.about-prc-logo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (max-width: 575.98px) {
+  .about-prc-logo {
+    float: none;
+    display: block;
+    width: 12rem;
+    max-width: 100%;
+    margin: 0 0 1rem;
+  }
+}
+
+
+/* Data overview: the four figures of the release, compact and two by two,
+   no wider than the text; one under the other on a phone. */
+.data-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  max-width: 46rem;
+  margin: 0.75rem 0 1.25rem;
+}
+
+@media (max-width: 575.98px) {
+  .data-stats {
+    grid-template-columns: 1fr;
+  }
+}
+
+.data-stats .bslib-value-box {
+  margin-bottom: 0 !important;
+}
+
+/* Icon on the left, the figure beside it. A flex row, not bslib's grid:
+   below 300px wide bslib moves the icon above the figure. */
+.data-stats .bslib-value-box .value-box-grid {
+  display: flex !important;
+  align-items: center;
+}
+
+.data-stats .bslib-value-box .value-box-showcase {
+  flex: 0 0 2.6rem;
+  padding: 0 0 0 0.8rem !important;
+  max-width: none;
+}
+
+.data-stats .bslib-value-box .value-box-showcase .bi,
+.data-stats .bslib-value-box .value-box-showcase svg {
+  width: 1.4rem !important;
+  height: 1.4rem !important;
+}
+
+.data-stats .bslib-value-box .value-box-area {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0.55rem 0.75rem 0.55rem 0.5rem !important;
+  justify-content: center;
+}
+
+.data-stats .bslib-value-box .card-body {
+  padding: 0 !important;
+}
+
+.data-stats .bslib-value-box .value-box-title {
+  font-size: 0.78rem;
+  margin-bottom: 0.05rem;
+}
+
+/* The number scales with its box, so "06/2026–now" stays on one line. */
+.data-stats .bslib-value-box .value-box-value {
+  font-size: min(1.35rem, calc((100cqi - 4rem) / 7));
+  white-space: nowrap;
+}
+
+/* Data dictionary: in the column tables, Column, Type and Unit take only the
+   width they need and Description takes the rest. Pandoc gives the four
+   columns equal widths, which leaves Column, Type and Unit mostly empty. */
+.dict-columns table {
+  table-layout: auto;
+  width: 100%;
+}
+
+.dict-columns col {
+  width: auto !important;
+}
+
+.dict-columns th:nth-child(-n+3),
+.dict-columns td:nth-child(-n+3) {
+  width: 1%;
+  white-space: nowrap;
+}
+
+/* On a phone a long column name may break, so Description keeps most of the
+   width. */
+@media (max-width: 767.98px) {
+  .dict-columns th:first-child,
+  .dict-columns td:first-child {
+    white-space: normal;
+    width: 28%;
+    overflow-wrap: anywhere;
+  }
+
+  .dict-columns td:first-child code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .dict-columns th,
+  .dict-columns td {
+    padding-left: 0.3rem;
+    padding-right: 0.3rem;
   }
 }

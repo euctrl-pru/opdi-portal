@@ -196,7 +196,7 @@ def test_limitation_anchor_covers_every_item_page():
     import re
     import gen_accuracy_tables as g
     assert set(g.ITEM_PAGE.values()) <= set(g.LIMITATION_ANCHOR)
-    ids = set(re.findall(r"\{#(lim-[a-z-]+)", (g.ROOT / "content/limitations.qmd").read_text(encoding="utf-8")))
+    ids = set(re.findall(r"\{#(lim-[a-z-]+)", (g.ROOT / "content/accuracy/limitations.qmd").read_text(encoding="utf-8")))
     assert set(g.LIMITATION_ANCHOR.values()) <= ids, set(g.LIMITATION_ANCHOR.values()) - ids
 
 
@@ -227,8 +227,8 @@ def test_airports_payload_merges_both_lists():
 def test_items_carry_limits():
     for scope in ("airports", "overall"):
         items = lookup(scope)["items"]
-        assert items["ATOT"]["limits"] == "../limitations.qmd#lim-take-off-landing", scope
-        assert all(it["limits"].startswith("../limitations.qmd#lim-") for it in items.values()), scope
+        assert items["ATOT"]["limits"] == "limitations.qmd#lim-take-off-landing", scope
+        assert all(it["limits"].startswith("limitations.qmd#lim-") for it in items.values()), scope
 
 
 AIRPORTS_JSON_BOUND = 1_491_316  # 1.2 x the 1,242,763 bytes of the first build

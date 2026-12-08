@@ -12,5 +12,5 @@
 | `release` | string |  | Name of the data release (v2.0.0). |
 | `flight_list_version` | string |  | Version of the flight list method used for the day. When several were used, they are listed separated by commas. |
 | `event_versions` | array<string> |  | Versions of the event methods found in the day's flight events file. |
-| `commit` | string |  | Identifier of the version of the OPDI software (the git commit) that published the day. |
+| `commit` | string |  | Identifier of the version of the OPDI software (the git commit) that published the day. 'unknown' when that version could not be determined. |
 | `published_at` | timestamp | UTC | Time when the day was published. |

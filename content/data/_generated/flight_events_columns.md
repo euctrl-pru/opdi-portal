@@ -2,8 +2,8 @@
 
 | Column | Type | Unit | Description |
 |---|---|---|---|
-| `event_id` | string |  | Identifier of the event, written <flight_id>-E<nnnn>: nnnn counts the events of the flight in time order, with at least four digits, so the ids of a flight sort in time order. An event whose flight is not in the flight list keeps the pipeline's own identifier. It identifies the event within one release. |
-| `flight_id` | string |  | Identifier of the flight the event belongs to. It matches flight_id in the flight list. On a track that holds several flights, an event belongs to the flight during which it happened. The taxi-in after a landing belongs to the arriving flight up to the in-block time. |
+| `event_id` | string |  | Identifier of the event, written <flight_id>-E<nnnn>: nnnn counts the events of the flight in time order, with at least four digits, so the ids of a flight sort in time order. It identifies the event within one release. |
+| `flight_id` | string |  | Identifier of the flight the event belongs to. It matches flight_id in the flight list. |
 | `type` | string |  | Event type, for example ATOT, level-start or xing-40nm. The data dictionary lists every type. |
 | `event_time` | timestamp | UTC | Time at which the event happened. |
 | `longitude` | double | degrees | Longitude of the aircraft at the event, in degrees (WGS 84, positive east). Rounded to 5 decimals. |

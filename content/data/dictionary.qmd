@@ -30,20 +30,20 @@ from the software's own list of published columns, so they always match the file
 
 One row per flight. The file of a day holds the flights first seen on that
 day (UTC). A **flight** here is a **track**: the position reports of one aircraft
-that belong together. A track that holds several flights has one row for
-each (see
-[Tracks and flight identity](../algorithms/tracks.qmd#flights-of-a-track)).
+that belong together (how a track is formed:
+[Tracks and flight identity](../algorithms/tracks.qmd#how-it-is-computed)).
 
+::: {.dict-columns}
 {{< include _generated/flight_list_columns.md >}}
+:::
 
 ### How the airports were found {#airport-source}
 
 `adep_source` and `ades_source` say how the departure and destination airport
-were found, with one of four values; [Departure and destination
+were found, with one of three values; [Departure and destination
 airports](../algorithms/airports.qmd) explains each case.
 
 - `aerodrome`: An airport was named from the trajectory: from the first position (departure) or the descent near an airport (destination).
-- `out_of_area`: Departure only: the track began in the air near the edge of the area covered, so the flight came from outside it. Not used when the area covered is the whole world.
 - `undetermined`: No airport could be named.
 - `runway_event`: The airport was taken from a take-off or landing detected on a runway, replacing the value found from the trajectory.
 
@@ -58,7 +58,9 @@ event, in three parts:
    (`flight_id` appears once, among the event columns; the flight's `version`
    is `flight_version`, see [Versions](#versions)).
 
+::: {.dict-columns}
 {{< include _generated/flight_events_columns.md >}}
+:::
 
 Every published event has a time. Events the aircraft's own track clearly
 contradicts, such as an in-block time while it is still flying, are not
@@ -70,25 +72,12 @@ A **measurement** is a number attached to an event, stored as a column of the
 flight events file and empty where it does not apply (see [Empty measurement
 columns](#empty-measurements)).
 
+::: {.dict-columns}
 {{< include _generated/measurement_columns.md >}}
+:::
 
 Computed as in [Distance flown](../algorithms/distance-flown.qmd),
 [Time passed](../algorithms/time-passed.qmd), [Holding patterns](../algorithms/holding.qmd) and [Point merge](../algorithms/point-merge.qmd).
-
-## Flight index and catalogue {#flight-index-and-catalogue}
-
-### Flight index
-
-One file per month, `index/flight_index_YYYYMM.parquet`, with one row per
-flight of the month. It tells which daily file holds a flight.
-
-{{< include _generated/flight_index_columns.md >}}
-
-### Catalogue
-
-One file, `catalogue.parquet`, with one row per published day.
-
-{{< include _generated/catalogue_columns.md >}}
 
 ## Event types {#event-types}
 
@@ -244,9 +233,21 @@ Its `info` holds `apt_icao`, `runway` and `runway_bearing_deg` (as above) and:
 
 ### Top of climb and top of descent
 
-- `d200_time`: Time of the top as first found, before moving.
-- `d200_altitude_ft`: Altitude of the top as first found, in feet.
-- `relocated`: `true` when the top was moved, `false` otherwise.
+The top is found in two steps. First, the highest point the aircraft reaches
+within 200 NM of the departure airport (for the top of descent: of the
+destination airport). Then, if the aircraft flew level for more than 5 minutes
+at 90 % or more of that altitude before that point (after it, for the top of
+descent), that level flight is taken as the start of the cruise (the end, for
+the top of descent), and the top is moved there. The event gives the final
+top; the first three fields keep the top of the first step. See
+[Top of climb and top of descent](../algorithms/tops.qmd).
+
+- `d200_time`: Time of the top found in the first step, before any move.
+  "D200" (A200 for the top of descent) refers to the 200 NM circle.
+- `d200_altitude_ft`: Altitude of that top, in feet.
+- `relocated`: `true` when the second step moved the top, so the event's time
+  and altitude differ from `d200_time` and `d200_altitude_ft`; `false`
+  otherwise.
 - `analysis_radius_nm`: Radius of the analysis around the airport, in NM (200).
 - `method`: `pru`: the method of the EUROCONTROL Performance Review Unit.
 - `observed`: `false` when the track shows no altitude at least 3,000 ft below the top before it (top of climb) or after it (top of descent): the top is at the edge of reception.
@@ -301,8 +302,8 @@ Its `info` holds `apt_icao`, `runway` and `runway_bearing_deg` (as above) and:
 `pms-leg-entry` and `pms-leg-exit` carry the same fields:
 
 - `apt_icao`: ICAO code of the airport the system serves.
-- `pms_id`: Identifier of the point merge system.
-- `merge_point`: Name of the merge point.
+- `pms_id`: The point merge system, written as the airport's ICAO code and the runway group it serves, for example `ENGM-01E`, as in the [table of point merge systems](../resources.qmd#ref-opdi-pms).
+- `merge_point`: Name of the waypoint that is the merge point, for example `INSUV`.
 - `leg_seq`: Number of the leg flown on the flight (first = 1).
 - `direction`: Direction of flight along the arc: `cw` (clockwise) or `ccw` (counter-clockwise).
 - `leg_distance_nm`: Distance of the leg from the merge point, in NM.
@@ -372,17 +373,26 @@ The measurement columns have no version column of their own:
 - `icao24` (an aircraft's transponder): Six hexadecimal characters, for example `4ca123`.
 - `flt_id` (the call sign): As broadcast, for example `DLH123`.
 
+::: {.callout-note appearance="simple"}
+## Why some flights end in `-L1`, `-L2`
+
+A track is only cut when the aircraft is out of sight or changes call sign,
+not when it lands. An aircraft seen through a landing, a stop on the ground of
+at least 5 minutes and a new take-off, under the same call sign, gives one
+track with two flights, for example an out-and-back or a quick turnaround.
+OPDI splits such a track at each stop and numbers its flights `-L1`, `-L2`
+and so on. See [The flights of a track](../algorithms/tracks.qmd#flights-of-a-track).
+:::
+
 Joins:
 
 - **Flight events to flight list**: on `flight_id`. Usually not needed: see
   [Flight events](#flight-events).
-- **Flight index to flight list**: on `flight_id`; `file` names the daily
-  flight list file that holds the flight.
 - **Flights to tracks**: remove the ending `-L<number>` from `flight_id`.
 - **OpenSky Network data**: with `icao24`, the call sign and the time span from
   `first_seen` to `last_seen`, the position reports of a flight can be fetched
   from the OpenSky Network's historical database, for example with the tools
-  on its [data tools page](https://opensky-network.org/data/data-tools).
+  on its [data tools page](https://opensky-network.org/data/tools).
 
 A `flight_id` depends on the method that built the track, so identifiers of
 different releases do not match; see [Releases](releases.qmd). Join on `icao24`, call sign and time instead.
@@ -396,4 +406,4 @@ different releases do not match; see [Releases](releases.qmd). Join on `icao24`,
 | `pms_leg_time_s`, `pms_leg_distance_nm`, `pms_direct_to_distance_nm` | `pms-leg-exit` | every other event type, `pms-leg-entry` included |
 
 Why some events have no distance or time:
-[Measurements](../limitations.qmd#lim-measurements).
+[Measurements](../accuracy/limitations.qmd#lim-measurements).

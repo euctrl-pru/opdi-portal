@@ -41,6 +41,7 @@ refresh caches from the live sources.
 | `OPENSKY_CLIENT_ID`, `OPENSKY_CLIENT_SECRET` | sensor reception coverage (OpenSky REST) |
 | `OSN_USERNAME`, `OSN_KEY` | flight hours and airport impact (OpenSky S3 — a *different* credential pair) |
 | `OPDI_SENSORS_PH_URL` | PocketBase sensor register (world-readable; the default works) |
+| `OPDI_RELEASE_URL`, `OPDI_S3_ENDPOINT`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | the first day and the number of flights on the home page, read from `<release>/published/catalogue.parquet` at every render (`R/release_stats.R`). `OPDI_RELEASE_URL` is the release folder (`s3://bucket/opdi/v2.0.0`, or a local folder); leave `OPDI_S3_ENDPOINT` empty for AWS itself. Without them the last values stored in `data/release/catalogue.json` are shown, or those of `R/portal_config.R`. |
 
 `R/portal_config.R` loads `.env` on every source, so the scripts see these
 without any shell setup. An empty value in `.env` is ignored rather than
@@ -158,7 +159,7 @@ pages read it from there.
 | `previous_release` | The earlier release whose files stay available (`v0.0.2`). |
 | `release_coverage` | First and last day of release v2.0.0 (`end` empty means "to the latest published day"). |
 | `release_date`, `release_counts$flights` | Shown on the Roadmap and the home page once `current_release` is `"v2.0.0"`; empty values show as "to be announced". |
-| `access` | Trino catalog and schema, the Trino file browser address, the public download address and the OpenSky access page. Empty addresses show as "to be announced". |
+| `access` | Trino catalog and schema, the File Browser address, the public download address and the OpenSky access page. Empty addresses show as "to be announced". |
 | `refresh_label`, `coverage`, `counts` | The last refresh of release v0.0.2: its month, the period covered and the headline counts. |
 
 ### Switching the current release
@@ -187,8 +188,11 @@ commit it.
   (`quarto add rchaput/acronyms@master`).
 - Python 3 for the scripts under `tools/` (no packages needed for the checks;
   pandas and matplotlib for `draw_validation_figures.py`).
-- A checkout of the `opdi` repository beside this one, for the data
-  dictionary.
+- A checkout of the `opdi` repository (github.com/euctrl-pru/opdi), on an
+  up-to-date `main` (`git pull`), for the data dictionary. The commands below
+  assume it is at `../opdi`; if your clone is elsewhere, pass its `src` folder
+  to `--opdi` instead. An old clone has no `src/opdi/output/schema.py` and the
+  script stops with a message saying so.
 
 ### Steps
 
@@ -239,15 +243,17 @@ These pages have not yet been rendered; check them by eye in `_site/`:
 - `content/concepts.html` and `content/methodology.html`, now short pages
   that point into the Methods section.
 - `content/roadmap.html`, `content/resources.html`, `content/data-challenges.html`
-  (the 2026 edition), `content/about.html`, `content/data-preview.html`,
-  `content/sensors-expansion.html`.
+  (the 2026 edition), `content/about.html`, `content/data/preview.html`,
+  `content/sensors/expansion.html`.
 - The old addresses still open the right page: `/data.html`,
   `/content/data.html`, `/flight-list-data.html`, `/flight-event-data.html`,
   `/measurement-data.html`, `/methodology.html`, `/concepts.html`,
   `/content/accuracy/europe.html`, `/content/accuracy/world.html`,
   `/content/data/limitations.html`, `/content/data/v0.0.2.html`,
   `/content/algorithms/plausibility-checks.html`,
-  `/content/methods/plausibility-checks.html`.
+  `/content/methods/plausibility-checks.html`, `/content/limitations.html`,
+  `/content/data-preview.html`, `/content/sensors.html` and
+  `/content/sensors-*.html`.
 
 ### The community page
 
@@ -279,5 +285,4 @@ merge.
 Release v0.0.2 is no longer extended. Should its files be refreshed once
 more, update in `R/portal_config.R` the coverage dates, `refresh_label` and
 the headline counts, render, and check the home page,
-`content/data/releases.qmd` (section "Release v0.0.2") and
-`content/data-preview.qmd`.
+`content/data/releases.qmd` (section "Release v0.0.2").

@@ -1,7 +1,7 @@
 ---
 title: Open Performance Data Initiative
-filters:
-  - acronyms
+toc: false
+body-classes: home
 ---
 
 ```{r setup}
@@ -10,25 +10,27 @@ library(bslib)
 library(bsicons)
 source("R/portal_config.R")
 source("R/sensor_coverage.R")
+source("R/release_stats.R")
 cfg <- portal_cfg
 labs <- portal_labels
 rel <- portal_release
 v2_current <- rel$is_current(cfg)
 
-# The period shown on the Data card: that of the release presented as current.
-period_value <- if (v2_current) {
-  end <- cfg$release_coverage$end
-  if (is.na(end)) {
-    paste(format(cfg$release_coverage$start, "%m/%Y"), "- now")
-  } else {
-    labs$short_month_range(cfg$release_coverage$start, end)
-  }
+# The Data card: the first day and the number of flights are read from the
+# release's catalogue on S3 when the page is rendered (R/release_stats.R).
+# Without the catalogue, the values of R/portal_config.R are shown.
+release_st <- release_stats()
+if (!is.null(release_st)) {
+  period_value <- release_period_label(release_st$first_day)
+  flights_value <- release_flights_label(release_st$flights)
+} else if (v2_current) {
+  period_value <- paste0(format(cfg$release_coverage$start, "%m/%Y"), "\u2013now")
+  flights_value <- rel$value_or_tba(cfg$release_counts$flights)
 } else {
-  labs$short_month_range(cfg$coverage$start, cfg$coverage$end)
+  period_value <- gsub(" - ", "\u2013",
+                       labs$short_month_range(cfg$coverage$start, cfg$coverage$end), fixed = TRUE)
+  flights_value <- cfg$counts$flights
 }
-
-# The number of flights shown on the Data card.
-flights_value <- if (v2_current) rel$value_or_tba(cfg$release_counts$flights) else cfg$counts$flights
 
 # Sensor counts come from the PocketBase register (cached), so the homepage
 # and the Sensors page always agree. Falls back to portal_config.R.
@@ -43,34 +45,24 @@ which makes results hard to reproduce and to build on. The **\acr{OPDI}**, an
 initiative of the \acr{PRC} in collaboration with the
 [\acr{OSN}](https://opensky-network.org/), takes a different route: it builds a
 picture of air traffic from crowd-sourced \acr{ADS-B} signals, and
-publishes the data, the methods and the tools **openly and free to use**.
-
-It works on three fronts:
-
-- **Open data.** A public dataset of flights, events and measurements, with
-  every step of the derivation documented.
-- **Open methods.** The PRC Data Challenges invite researchers worldwide to
-  develop and validate new analytical approaches in the open.
-- **Open coverage.** Aviation can only be measured if it is observed, so we
-  place \acr{ADS-B} receivers where crowd-sourced coverage is thin.
-
-The initiative is the work of a **community** of individuals — researchers,
-engineers and analysts — from institutions, universities, air navigation service providers
-and the wider open-data world. Everything they build — papers, datasets, source
-code — is **published openly** as **resources** anyone can use.
+publishes the data, the methods and the tools **openly and free to use**. It
+also extends **coverage** where receivers are scarce, and develops **new
+methods** in the open through data challenges.
 
 ## The initiative at a glance
+
+::::: {.pillar-grid .column-page-right}
 
 ::: {.pillar-card .pillar-data}
 
 ### {{< iconify fa6-solid database >}} OPDI Data
 
-Open flight performance data — flight lists, events, and measurements derived from \acr{ADS-B} data.
+Flight performance data derived from \acr{ADS-B}: **worldwide, a flight list and a file of flight events for every day**.
 
 ::: {layout-ncol=2}
 ```{r}
 bslib::value_box(
-  title = "Flights",
+  title = "Worldwide flights",
   value = flights_value,
   showcase = bs_icon("airplane"),
   theme = value_box_theme(bg = "#003399")
@@ -87,13 +79,41 @@ bslib::value_box(
 ```
 :::
 
-::: {.callout-note appearance="simple" style="border-left-color: #003399;"}
-Worldwide, a flight list and a file of flight events for every day.
+[Explore data &rarr;](content/data/preview.qmd){.btn .btn-sm style="background-color:#003399;color:white;border:none;"}
+[Algorithms &rarr;](content/algorithms/index.qmd){.btn .btn-sm .btn-outline-secondary}
+[Download &rarr;](content/data/access.qmd){.btn .btn-sm .btn-outline-secondary}
+
 :::
 
-[Explore the data &rarr;](content/data/index.qmd){.btn .btn-sm style="background-color:#003399;color:white;border:none;"}
-[How it is computed &rarr;](content/algorithms/index.qmd){.btn .btn-sm .btn-outline-secondary}
-[Release information &rarr;](content/data/releases.qmd){.btn .btn-sm .btn-outline-secondary}
+::: {.pillar-card .pillar-sensors}
+
+### {{< iconify fa6-solid satellite-dish >}} OPDI Sensors
+
+New receivers, placed with the [OpenSky Network](https://opensky-network.org/) mostly **at airports, to improve coverage on the ground** where it is thin.
+
+::: {layout-ncol=2}
+```{r}
+bslib::value_box(
+  title = "Sensors",
+  value = sensor_val("total_sensors"),
+  showcase = bs_icon("broadcast"),
+  theme = value_box_theme(bg = "#c35a00")
+)
+```
+
+```{r}
+bslib::value_box(
+  title = "Airports",
+  value = sensor_val("total_airports"),
+  showcase = bs_icon("geo-alt"),
+  theme = value_box_theme(bg = "#c35a00")
+)
+```
+:::
+
+[Learn more &rarr;](content/sensors/index.qmd){.btn .btn-sm style="background-color:#c35a00;color:white;border:none;"}
+[Extend the network &rarr;](content/sensors/contribute.qmd){.btn .btn-sm .btn-outline-secondary}
+[Sensor data &rarr;](content/sensors/data.qmd){.btn .btn-sm .btn-outline-secondary}
 
 :::
 
@@ -101,7 +121,7 @@ Worldwide, a flight list and a file of flight events for every day.
 
 ### {{< iconify fa6-solid trophy >}} PRC Data Challenges
 
-Engaging data scientists worldwide to develop transparent, reproducible methods for aviation performance analysis.
+Data scientists worldwide develop **transparent, reproducible methods** for aviation performance analysis.
 
 ::: {layout-ncol=2}
 ```{r}
@@ -127,43 +147,11 @@ bslib::value_box(
 
 :::
 
-::: {.pillar-card .pillar-sensors}
-
-### {{< iconify fa6-solid satellite-dish >}} OPDI Sensors
-
-Extending the [OpenSky Network (OSN)](https://opensky-network.org/) crowd-sourced receiver network to improve ground-based and low-altitude \acr{ADS-B} coverage around airports, especially where existing coverage is limited.
-
-::: {layout-ncol=2}
-```{r}
-bslib::value_box(
-  title = "Sensors",
-  value = sensor_val("total_sensors"),
-  showcase = bs_icon("broadcast"),
-  theme = value_box_theme(bg = "#c35a00")
-)
-```
-
-```{r}
-bslib::value_box(
-  title = "Airports",
-  value = sensor_val("total_airports"),
-  showcase = bs_icon("geo-alt"),
-  theme = value_box_theme(bg = "#c35a00")
-)
-```
-:::
-
-[Learn more &rarr;](content/sensors.qmd){.btn .btn-sm style="background-color:#c35a00;color:white;border:none;"}
-[Extend the network &rarr;](content/sensors-contribute.qmd){.btn .btn-sm .btn-outline-secondary}
-[Access sensor data &rarr;](content/sensors-data.qmd){.btn .btn-sm .btn-outline-secondary}
-
-:::
-
 ::: {.pillar-card .pillar-resources}
 
 ### {{< iconify fa6-solid book-open >}} Resources
 
-Peer-reviewed papers, open datasets, and the open-source software behind the \acr{OPDI}.
+The **papers, datasets and open-source software** behind the \acr{OPDI}, free for anyone to use.
 
 ::: {layout-ncol=2}
 ```{r}
@@ -188,3 +176,21 @@ bslib::value_box(
 [Browse resources &rarr;](content/resources.qmd){.btn .btn-sm style="background-color:#37536b;color:white;border:none;"}
 
 :::
+
+:::::
+
+## How it works
+
+The initiative works on three fronts:
+
+- **Open data.** A public dataset of flights, events and measurements, with
+  every step of the derivation documented.
+- **Open methods.** The PRC Data Challenges invite researchers worldwide to
+  develop and validate new analytical approaches in the open.
+- **Open coverage.** Aviation can only be measured if it is observed, so we
+  place \acr{ADS-B} receivers where crowd-sourced coverage is thin.
+
+The initiative is the work of a **community** of individuals — researchers,
+engineers and analysts — from institutions, universities, air navigation service providers
+and the wider open-data world. Everything they build — papers, datasets, source
+code — is **published openly** as **resources** anyone can use.

@@ -1,18 +1,19 @@
 ---
 title: "Data quality: availability and accuracy"
-description: "How often each OPDI item exists and how close it is to airport and Network Manager records: every item, the three days measured, and what it means for a study."
+description: "How often each OPDI item exists and how close it is to airport and Network Manager records: every item, the items that cannot be checked yet, and what it means for a study."
 ---
 
 How often does each OPDI item exist, and when it does, how close is it to
 an independent record? The figures come from three days processed worldwide
-with the current methods.
+with the current methods (Wednesday 10 June, Sunday 14 June and Wednesday 17
+June 2026), taken together.
 
 Look up an item: [Every item](#every-item) · Look up an airport:
 [Airports](airports.qmd#lookup)
 
 **Pages in this section**
 
-- [Limitations](../limitations.qmd): when an item is missing or can be wrong.
+- [Limitations](limitations.qmd): when an item is missing or can be wrong.
 
 See also [OPDI Algorithms](../algorithms/index.qmd): how each item is computed.
 
@@ -76,11 +77,11 @@ movements is less certain than one built on thousands, whatever the label.
   48.6 % of the off-block times and
   72.1 % of the in-block times are within 60 s. An off-block time needs
   the aircraft to be received on its stand before it leaves
-  ([why it is often missing](../limitations.qmd#lim-block-times)).
+  ([why it is often missing](limitations.qmd#lim-block-times)).
 - **Departure and destination airports, runways and aircraft type** agree
   with the records in most cases where they exist; the destination airport
   is missing more often than the departure airport
-  ([why](../limitations.qmd#lim-airports)).
+  ([why](limitations.qmd#lim-airports)).
 - **Distance circle crossings** at 40 and 100 NM are close to the records:
   most of them within a few seconds.
 - **Events in the air with no reference** (tops of climb and descent, level
@@ -129,39 +130,47 @@ belongs to the previous day (for example a landing just after midnight)
 counts as not found, so availability against a reference is slightly low at
 each day's ends.
 
-## The three days
+## Items that cannot be checked yet {#no-reference}
 
-Wednesday 10 June, Sunday 14 June and Wednesday 17 June 2026, processed
-worldwide from the OpenSky archive with the current pipeline settings.
-Three days rather than one give smaller airports enough movements to be
-scored; the figures cover the three days together, and airport records exist
-for all three.
-
-## Items with no reference
-
-These items are published without any comparison. The table gives how many
-there are on each day and what a reference would have to be.
-
-{{< include _generated/overall_no_reference.md >}}
-
-## From one day to the next
-
-Of the 209 day-to-day measures (each share and median of each item, on
-each day), 193 move by less than 5 points (or, for a time, less than 10 s)
-between the days. The table gives the shares of the items that have a
-reference.
+For some items no independent record is available, so only how often they
+exist is known, not how close they are to the truth. They are still
+published: they suit comparisons between airports, days or airlines computed
+the same way.
 
 ::: {.callout-note collapse="true"}
-## Day-to-day table of the items with a reference
+## The items with no reference, and the reference each would need
 
-{{< include _generated/overall_stability.md >}}
+- **Go-arounds** ([`go-around`](../algorithms/go-around.qmd)): records of
+  go-arounds from the airport or air traffic control.
+- **Runway crossings** ([`runway-crossing-entry`, `runway-crossing-vacated`](../algorithms/runway-crossings.qmd)):
+  records of runway crossings from the airport or air traffic control.
+- **Airport surface** ([entry and exit of `apron`, `taxiway`, `threshold`,
+  `deicing_pad`, `hangar`](../algorithms/surface-events.qmd)): records of the
+  taxi route, or surface movement radar.
+- **Vertical profile** ([`top-of-climb`, `top-of-descent`](../algorithms/tops.qmd),
+  [`level-start`, `level-end`](../algorithms/level-segments.qmd), the four
+  [`level-off-*`](../algorithms/level-offs.qmd) events,
+  [`xing-fl50`, `xing-fl70`, `xing-fl100`, `xing-fl245`](../algorithms/flight-level-crossings.qmd)):
+  a measured vertical profile of the flight.
+- **Distance circles other than 40 and 100 NM**
+  ([`xing-50nm`, `xing-60nm`, `xing-110nm`, `xing-120nm`, and `c50`, `c60`,
+  `c110`, `c120` in the flight list](../algorithms/distance-rings.qmd)):
+  crossing times of these circles; the airport records give only the 40 and
+  100 NM circles.
+- **FIR crossings** ([`xing-fir`](../algorithms/fir-crossings.qmd)): records
+  of the times each flight entered each flight information region.
+- **Holding** ([`holding-start`, `holding-end` and the three `holding_*`
+  measurements](../algorithms/holding.qmd)): records of holds from air
+  traffic control.
+- **Point merge** ([`pms-leg-entry`, `pms-leg-exit`, `pms-merge-point` and the
+  three `pms_*` measurements](../algorithms/point-merge.qmd)): records of the
+  instructions given to each arrival.
 :::
 
-The shares that do move are the availability of the distance circle
-crossings at 100 NM and beyond, higher on the Sunday than on the two
-Wednesdays:
-
-{{< include _generated/overall_unstable.md >}}
+**Can you help?** If you hold records like these, for any airport or
+airspace, we would like to use them to check these items and publish how
+accurate they are. Please contact the Performance Review Unit at
+[pru-support@eurocontrol.int](mailto:pru-support@eurocontrol.int).
 
 ## What this means for your study
 

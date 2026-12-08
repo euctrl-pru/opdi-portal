@@ -432,7 +432,7 @@ ITEM_GROUPS = {
 }
 
 
-#: Algorithm page -> id of its section on content/limitations.qmd.
+#: Algorithm page -> id of its section on content/accuracy/limitations.qmd.
 LIMITATION_ANCHOR = {
     "tracks": "lim-tracks", "cleaning": "lim-tracks",
     "airports": "lim-airports",
@@ -472,7 +472,7 @@ def _n(text, digits: int | None = None):
 def _item_entries(names) -> dict:
     return {item: {"name": ITEM_NAME[item], "page": f"../algorithms/{ITEM_PAGE[item]}.qmd",
                    "group": item_group(ITEM_PAGE[item]),
-                   "limits": f"../limitations.qmd#{LIMITATION_ANCHOR[ITEM_PAGE[item]]}"} for item in names}
+                   "limits": f"limitations.qmd#{LIMITATION_ANCHOR[ITEM_PAGE[item]]}"} for item in names}
 
 
 def _lookup_base(scope: str, items) -> dict:
@@ -603,7 +603,7 @@ RULES = (
 
 def numbers(items: list[dict], spread: list[dict], eu: dict, world: dict) -> list[list]:
     out = []
-    for page in ("accuracy/index", "accuracy/airports", "limitations"):
+    for page in ("accuracy/index", "accuracy/airports", "accuracy/limitations"):
         out += [[page, mid, label, value, "", "rule"] for mid, label, value in RULES]
     pooled = {(r["item"], r["reference"]): r for r in items if r["days"] == POOLED}
     first = pooled[("flight list: FIRST_SEEN", "no reference")]
@@ -625,7 +625,7 @@ def numbers(items: list[dict], spread: list[dict], eu: dict, world: dict) -> lis
             v = transform(v)
         out.append([page, mid, label, round(v, 1), "", src_items])
 
-    for page in ("accuracy/index", "limitations"):
+    for page in ("accuracy/index", "accuracy/limitations"):
         add(page, "atot_ref", "recorded take-offs with an ATOT, %", "ATOT", "airport records", "availability_ref_pct")
         add(page, "atot_w60", "ATOT within 60 s, %", "ATOT", "airport records", "within_60s_pct")
         add(page, "aldt_ref", "recorded landings with an ALDT, %", "ALDT", "airport records", "availability_ref_pct")
@@ -636,7 +636,7 @@ def numbers(items: list[dict], spread: list[dict], eu: dict, world: dict) -> lis
         add(page, "aibt_ref", "recorded in-blocks with an AIBT, %", "AIBT", "airport records",
             "availability_ref_pct")
         add(page, "aibt_w60", "AIBT within 60 s, %", "AIBT", "airport records", "within_60s_pct")
-    lim = "limitations"
+    lim = "accuracy/limitations"
     add(lim, "adep_missing", "flights without adep, %", "flight list: ADEP", "Network Manager",
         "availability_own_pct", lambda v: 100 - v)
     add(lim, "ades_missing", "flights without ades, %", "flight list: ADES", "Network Manager",
@@ -655,7 +655,7 @@ def numbers(items: list[dict], spread: list[dict], eu: dict, world: dict) -> lis
 
     src_eu = str(ACC / "airport_accuracy_europe.csv")
     for key in ("airports", "with_records", "without_records", "ground", "no_times"):
-        for page in ("accuracy/airports", "limitations", "accuracy/index"):
+        for page in ("accuracy/airports", "accuracy/limitations", "accuracy/index"):
             out.append([page, f"eu_{key}", f"European airports: {key}", eu[key], "", src_eu])
     for anchor, c in eu["stats"].items():
         for lab, n in c.items():
@@ -674,7 +674,7 @@ CAUSES_DAY = "2026-06-14"
 
 def off_block_numbers(first_seen: list[dict], causes: list[dict], divided: list[dict]) -> list[list]:
     """Numbers of the off-block tables and of tracks_divided.csv, for the Limitations page."""
-    lim = "limitations"
+    lim = "accuracy/limitations"
     out = []
     src = str(ACC / "offblock_first_seen_on.csv")
     pooled = {r["first_seen_on"]: r for r in first_seen if r["day"] == "3 days"}
