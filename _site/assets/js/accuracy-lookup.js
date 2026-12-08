@@ -77,10 +77,25 @@
     }
   }
 
+  // The rule of each label, shown when the pointer rests on it.
+  var LABEL_RULES = {
+    "high": "Availability: at least 80 %",
+    "partial": "Availability: 50 % to under 80 %",
+    "low": "Availability: under 50 %",
+    "good": "Accuracy: at least 80 % of the compared values agree",
+    "fair": "Accuracy: 50 % to under 80 % of the compared values agree",
+    "limited": "Accuracy: under 50 % of the compared values agree",
+    "too few compared": "The reference has at least 30 movements, but fewer than 30 OPDI values " +
+      "could be compared: the item is mostly missing, read its availability",
+    "no reference": "No reference, or fewer than 30 reference movements"
+  };
+
   function badge(label, empty) {
     var word = label || empty;
     if (!word) return "";
-    return '<span class="acc-badge ' + labelClass(label) + '">' + esc(word) + "</span>";
+    var rule = LABEL_RULES[word];
+    return '<span class="acc-badge ' + labelClass(label) + '"' +
+      (rule ? ' title="' + esc(rule) + '" tabindex="0"' : "") + ">" + esc(word) + "</span>";
   }
 
   function bar(pct, label) {
@@ -114,6 +129,17 @@
 
   function referenceName(payload, idx) {
     return (payload.references || [])[idx] || "";
+  }
+
+  // How a reference is named on the page. The payload keeps the keys of the
+  // staged tables ("airport records", "Network Manager").
+  var REFERENCE_LABELS = {
+    "airport records": "EUROCONTROL APDF airport data",
+    "Network Manager": "Network Manager data"
+  };
+
+  function referenceLabel(ref) {
+    return REFERENCE_LABELS[ref] || ref;
   }
 
   function limitsLink(it) {
@@ -221,12 +247,12 @@
   // ----------------------------------------------------------- airport card
 
   function referenceNote(a) {
-    if (a.where === "airport records") return "Compared with airport records";
+    if (a.where === "airport records") return "Compared with EUROCONTROL APDF airport data";
     if (a.where === "outside Europe") {
-      return "No airport records: departure and destination airports compared with Network Manager " +
+      return "No APDF airport data: departure and destination airports compared with Network Manager " +
         "(flights to and from Europe only); other items availability only";
     }
-    return "Compared with Network Manager only";
+    return "No APDF airport data: compared with Network Manager data";
   }
 
   // The sections the callouts link to list the European airports only.
@@ -282,7 +308,7 @@
     if (isNum(row[R.median])) parts.push("median " + fmtSecs(row[R.median]));
     if (isNum(row[R.compared])) parts.push(plural(row[R.compared], "compared", "compared"));
     var out = '<p class="acc-acc">' + badge(label, "not rated") + " " + parts.join(" · ") + "</p>";
-    out += '<p class="acc-muted acc-small">Against ' + esc(ref) + ": found for " + fmtPct(row[R.refPct]) +
+    out += '<p class="acc-muted acc-small">Against ' + esc(referenceLabel(ref)) + ": found for " + fmtPct(row[R.refPct]) +
       (isNum(row[R.refMov]) ? " of " + plural(row[R.refMov], "recorded movement", "recorded movements") : "") +
       ".</p>";
     return out;
@@ -363,6 +389,136 @@
     return out + "</article>";
   }
 
+  // ------------------------------------------------------------ global card
+
+  // One overall row of an item in the layout of an airport row (R), so the
+  // global card can use the airport card's tiles. The APDF comparison is
+  // taken where there is one, then Network Manager, then no reference.
+  function globalRow(payload, key, byItem) {
+    var rows = (byItem || payload.overall || {})[key] || [];
+    if (!rows.length) return null;
+    var pick = null;
+    ["airport records", "Network Manager", "no reference"].some(function (want) {
+      pick = rows.filter(function (r) { return referenceName(payload, r[O.ref]) === want; })[0] || null;
+      return pick !== null;
+    });
+    var r = pick || rows[0];
+    var out = [];
+    out[R.ownPct] = r[O.ownPct]; out[R.ownLabel] = r[O.ownLabel]; out[R.eligible] = r[O.eligible];
+    out[R.ref] = r[O.ref]; out[R.refMov] = r[O.refMov]; out[R.refPct] = r[O.refPct];
+    out[R.refLabel] = r[O.refLabel]; out[R.compared] = r[O.compared]; out[R.accText] = r[O.accText];
+    out[R.median] = r[O.median]; out[R.accLabel] = r[O.accLabel];
+    return out;
+  }
+
+  // The regions of the overall page: Europe first (the default), then Global,
+  // then the other continents and the countries. Without regions in the
+  // payload only Global is offered.
+  function regionList(payload) {
+    var regions = payload.regions || [];
+    var europe = regions.filter(function (g) { return g.key === "continent:Europe"; });
+    var rest = regions.filter(function (g) { return g.key !== "continent:Europe"; });
+    return europe.concat([{ key: "global", type: "global", name: "Global" }], rest);
+  }
+
+  function findRegion(payload, key) {
+    return regionList(payload).filter(function (g) { return g.key === key; })[0] || null;
+  }
+
+  function defaultRegion(payload) {
+    return findRegion(payload, "continent:Europe") ? "continent:Europe" : "global";
+  }
+
+  function renderGlobal(payload, regionKey) {
+    var region = findRegion(payload, regionKey || defaultRegion(payload)) || findRegion(payload, defaultRegion(payload));
+    var byItem = region.type === "global" ? payload.overall : region.rows;
+    var hasRef = Object.keys(byItem || {}).some(function (k) {
+      return (byItem[k] || []).some(function (r) { return referenceName(payload, r[O.ref]) !== "no reference"; });
+    });
+    var title = region.type === "global" ? "Global" : region.name;
+    var scope = region.type === "global" ? "All airports worldwide"
+      : region.type === "continent" ? "All airports of the continent" : "All airports of the country";
+    var out = '<article class="acc-card acc-airport acc-global">';
+    out += '<header class="acc-card-head"><h3 class="acc-card-title">' + esc(title) + "</h3>" +
+      '<p class="acc-meta">' + esc(scope) + " · the days measured, taken together</p>" +
+      '<p class="acc-refnote">' + (hasRef
+        ? "Compared with EUROCONTROL APDF airport data where they exist, otherwise with Network Manager data"
+        : "No EUROCONTROL APDF airport data or Network Manager data here: availability only") +
+      "</p></header>";
+
+    CARD_ROWS.forEach(function (cr) {
+      var tiles = cr[1].map(function (an) {
+        var m = mainBy(payload, an);
+        return m ? tile(payload, m, globalRow(payload, m.item, byItem)) : "";
+      }).join("");
+      if (tiles) {
+        out += '<section class="acc-group"><h4 class="acc-group-title">' + esc(cr[0]) + "</h4>" +
+          '<div class="acc-tiles">' + tiles + "</div></section>";
+      }
+    });
+
+    var mainItems = (payload.main || []).map(function (m) { return m.item; });
+    var groups = [];
+    var byGroup = {};
+    var n = 0;
+    Object.keys(payload.items || {}).forEach(function (k) {
+      var row = globalRow(payload, k, byItem);
+      if (mainItems.indexOf(k) >= 0 || !row) return;
+      var g = payload.items[k].group || "Other";
+      if (!byGroup[g]) { byGroup[g] = []; groups.push(g); }
+      byGroup[g].push(compactRow(payload, k, row));
+      n++;
+    });
+    if (n) {
+      out += '<details class="acc-others"><summary>Every other item (' + n + ")</summary>";
+      groups.forEach(function (g) {
+        out += '<h5 class="acc-others-group">' + esc(g) + '</h5><ul class="acc-compact">' +
+          byGroup[g].join("") + "</ul>";
+      });
+      out += "</details>";
+    }
+    return out + "</article>";
+  }
+
+  // The overall page: a region selector and the card of the chosen region.
+  function buildOverall(el, payload) {
+    var id = "acc-lookup-" + (++uid);
+    var regions = regionList(payload);
+    var groups = [["", regions.filter(function (g) { return g.type !== "country"; })],
+                  ["Countries", regions.filter(function (g) { return g.type === "country"; })]];
+    var options = groups.map(function (gr) {
+      if (!gr[1].length) return "";
+      var opts = gr[1].map(function (g) {
+        return '<option value="' + esc(g.key) + '">' + esc(g.name) + "</option>";
+      }).join("");
+      return gr[0] ? '<optgroup label="' + esc(gr[0]) + '">' + opts + "</optgroup>" : opts;
+    }).join("");
+    el.innerHTML = '<div class="acc-region"><label for="' + id + '-r">Show</label> ' +
+      '<select id="' + id + '-r" class="form-select acc-region-select">' + options + "</select></div>" +
+      '<div class="acc-view" aria-live="polite"></div>';
+    var select = el.querySelector("select");
+    var view = el.querySelector(".acc-view");
+
+    function show(key, remember) {
+      if (!findRegion(payload, key)) key = defaultRegion(payload);
+      select.value = key;
+      view.innerHTML = renderGlobal(payload, key);
+      if (remember && window.history && history.replaceState) {
+        history.replaceState(null, "", "#region-" + encodeURIComponent(key));
+      }
+    }
+
+    function fromHash() {
+      var h = String(location.hash || "");
+      var key = /^#region-/.test(h) ? decodeURIComponent(h.slice(8)) : (h === "#global" ? "global" : "");
+      return key;
+    }
+
+    select.addEventListener("change", function () { show(select.value, true); });
+    window.addEventListener("hashchange", function () { var k = fromHash(); if (k) show(k, false); });
+    show(fromHash() || defaultRegion(payload), false);
+  }
+
   // -------------------------------------------------------------- item view
 
   function renderItem(payload, itemOrAnchor, opts) {
@@ -437,53 +593,6 @@
     return out + "</article>";
   }
 
-  // ----------------------------------------------------------- overall view
-
-  function renderOverallItem(payload, item) {
-    var m = mainBy(payload, item);
-    var key = m ? m.item : item;
-    var it = (payload.items || {})[key];
-    var rows = (payload.overall || {})[key] || [];
-    if (!it && !rows.length) return '<p class="acc-muted">No item ' + esc(item) + " on this page.</p>";
-    var out = '<article class="acc-card acc-overall"><header class="acc-card-head">' +
-      '<h3 class="acc-card-title">' + code(m ? m.name : it.name) + "</h3>";
-    var links = [];
-    if (it && it.page) links.push('<a href="' + pageHref(it.page) + '">How this item is computed</a>');
-    if (it && it.limits) links.push(limitsLink(it));
-    if (m) {
-      links.push("<a href=\"airports.html#" + esc(m.anchor) + "\">Per airport</a>");
-    }
-    if (links.length) out += '<p class="acc-meta">' + links.join(" · ") + "</p>";
-    out += "</header>";
-
-    rows.forEach(function (r) {
-      var ref = referenceName(payload, r[O.ref]);
-      var noRef = ref === "no reference" || r[O.accLabel] === "no reference";
-      function dd(term, value) {
-        return '<div class="acc-field"><dt>' + esc(term) + "</dt><dd>" + value + "</dd></div>";
-      }
-      out += '<section class="acc-refblock"><h4 class="acc-group-title">' +
-        (noRef ? "No reference: availability only" : "Against " + esc(ref)) + '</h4><dl class="acc-fields">';
-      out += dd("Values per day", fmtCount(r[O.perDay]));
-      out += dd("Flights that could carry it", fmtCount(r[O.eligible]));
-      out += dd("Availability among these flights", fmtPct(r[O.ownPct]) + " " + badge(r[O.ownLabel]));
-      if (!noRef) {
-        out += dd("Compared with", r[O.comparedWith] ? esc(r[O.comparedWith]) : DASH);
-        out += dd("Movements in the reference", fmtCount(r[O.refMov]));
-        out += dd("Found for these movements", fmtPct(r[O.refPct]) + " " + badge(r[O.refLabel]));
-        out += dd("Values compared", fmtCount(r[O.compared]));
-        out += dd("Accuracy", badge(r[O.accLabel], "not rated") + (r[O.accText] ? " " + esc(r[O.accText]) : ""));
-        out += dd("Median difference", fmtSecs(r[O.median]));
-        out += dd("90th percentile of the difference", fmtSecs(r[O.p90]));
-      }
-      out += "</dl></section>";
-    });
-    return out + "</article>";
-  }
-
-  // ---------------------------------------------------------------- routing
-
-  // The view a URL hash asks for, or null. Never throws.
   function routeHash(payload, hash) {
     var h;
     try { h = decodeURIComponent(String(hash || "").replace(/^#/, "")); }
@@ -498,7 +607,7 @@
     if (h.indexOf("item-") === 0) {
       var k = h.slice(5);
       var items = payload.items || {};
-      if (items[k] || (overall && (payload.overall || {})[k])) return { view: "item", key: k };
+      if (items[k]) return { view: "item", key: k };
       var mk = mainBy(payload, k);
       return mk ? { view: "item", key: mk.item } : null;
     }
@@ -545,6 +654,7 @@
   }
 
   function build(el, payload) {
+    if (payload.scope === "overall") return buildOverall(el, payload);
     var id = "acc-lookup-" + (++uid);
     var overall = payload.scope === "overall";
     var merged = payload.scope === "airports";
@@ -596,8 +706,7 @@
 
     function render(route) {
       if (route.view === "airport") return renderAirport(payload, route.key);
-      return overall ? renderOverallItem(payload, route.key)
-                     : renderItem(payload, route.key, { list: listFilter });
+      return renderItem(payload, route.key, { list: listFilter });
     }
 
     function show(hash) {
@@ -690,7 +799,7 @@
     esc: esc, fold: fold, search: search,
     fmtPct: fmtPct, fmtCount: fmtCount, fmtSecs: fmtSecs, labelClass: labelClass,
     renderAirport: renderAirport, renderItem: renderItem,
-    renderOverallItem: renderOverallItem, renderError: renderError,
+    renderGlobal: renderGlobal, regionList: regionList, renderError: renderError,
     routeHash: routeHash, nextIndex: nextIndex, inputLabel: inputLabel, mount: mount
   };
 

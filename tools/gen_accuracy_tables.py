@@ -51,7 +51,7 @@ NUMBERS_CSV = Path("assets/pages/accuracy_numbers.csv")
 ALGORITHMS_LABELS = Path("content/algorithms/_generated/labels.md")
 NUMBER_COLUMNS = ("page", "measure_id", "label", "value", "n", "source_file")
 
-POOLED = "all three days"
+POOLED = "all three days"  # replaced by the label found in the table, see pooled_label()
 DAYS = ("2026-06-10", "2026-06-14", "2026-06-17")
 DAY_NAMES = {"2026-06-10": "10 June", "2026-06-14": "14 June", "2026-06-17": "17 June"}
 
@@ -155,7 +155,7 @@ NEEDED = {
     "level-segments": "a measured vertical profile of the flight",
     "level-offs": "a measured vertical profile of the flight",
     "flight-level-crossings": "a measured vertical profile of the flight",
-    "distance-rings": "crossing times of this circle; the airport records give only the 40 and 100 NM circles",
+    "distance-rings": "crossing times of this circle; the APDF data give only the 40 and 100 NM circles",
     "fir-crossings": "records of the times each flight entered each FIR",
     "holding": "records of holds from air traffic control",
     "point-merge": "records of the instructions given to each arrival",
@@ -188,6 +188,14 @@ PAGE_ANCHORS = {
 # Reading and formatting
 # ---------------------------------------------------------------------------
 
+
+
+def pooled_label(rows: list[dict], default: str = "all three days") -> str:
+    """The ``days`` value of the rows over the whole period ("all three days",
+    "all 31 days", ...): the one value that is not a date."""
+    import re as _re
+    labels = sorted({r["days"] for r in rows if not _re.fullmatch(r"\d{4}-\d{2}-\d{2}", r["days"])})
+    return labels[0] if len(labels) == 1 else default
 
 def read(root: Path, name: str) -> list[dict]:
     with (root / ACC / name).open(encoding="utf-8", newline="") as handle:
@@ -283,21 +291,21 @@ def overall_tables(items: list[dict], spread: list[dict]) -> dict[str, str]:
             s = sp.get((r["item"], r["reference"], measure))
             if s is None:
                 continue
-            rows.append([link(r["item"]), r["reference"], words]
+            rows.append([link(r["item"]), ref_label(r["reference"]), words]
                         + [pct(s[d]) for d in DAYS]
                         + [f"{num(s['spread']):.1f} points", "yes" if s["stable"] == "True" else "no"])
     stability = table(["Item", "Reference", "Share"] + [DAY_NAMES[d] for d in DAYS]
                       + ["Largest minus smallest", "Stable"],
                       rows, "Day to day: the shares of the items with a reference on each day.")
 
-    rows = [[link(s["item"]), s["reference"] if s["reference"] != "no reference" else "none",
+    rows = [[link(s["item"]), ref_label(s["reference"]) if s["reference"] != "no reference" else "none",
              "available among OPDI's flights"] + [pct(s[d]) for d in DAYS]
             + [f"{num(s['spread']):.1f} points"]
             for s in spread if s["stable"] != "True"]
     unstable = table(["Item", "Reference", "Share"] + [DAY_NAMES[d] for d in DAYS] + ["Largest minus smallest"],
                      rows, "The shares that move by 5 points or more from one day to another.")
     rows = [[link(r["item"], ""), r["availability_own_label"],
-             r["reference"] if r["reference"] != "no reference" else "none",
+             ref_label(r["reference"]) if r["reference"] != "no reference" else "none",
              r["availability_ref_label"], r["accuracy_label"]] for r in pooled]
     labels = table(["Item", "Availability among OPDI's flights", "Reference",
                     "Availability against the reference", "Accuracy"], rows,
@@ -417,6 +425,16 @@ def world_facts(rows: list[dict]) -> dict:
 LABELS = {"availability": ["high", "partial", "low"],
           "accuracy": ["good", "fair", "limited", "too few compared", "no reference"]}
 REFERENCES = ["airport records", "Network Manager", "no reference"]
+
+#: How a reference is named in the generated tables; the keys are those of
+#: the staged tables (assets/accuracy/README.md).
+REFERENCE_LABELS = {"airport records": "EUROCONTROL APDF airport data",
+                    "Network Manager": "Network Manager data"}
+
+
+def ref_label(ref: str) -> str:
+    """The name of a reference as the pages write it."""
+    return REFERENCE_LABELS.get(ref, ref)
 LOOKUP_JSON = "assets/pages/accuracy_lookup_{scope}.json"
 
 #: Sections of the Algorithms sidebar in _quarto.yml: page -> section title.
@@ -546,22 +564,49 @@ def airports_payload(eu_rows: list[dict], world_rows: list[dict], airports_csv: 
     return payload
 
 
-def overall_payload(items: list[dict]) -> dict:
-    """The lookup payload of the overall page: the pooled rows of every item, one per reference."""
-    pooled = [r for r in items if r["days"] == POOLED]
-    overall = {}
+def _overall_rows(rows: list[dict]) -> dict:
+    """Per item: its rows in the layout the lookup reads, one per reference."""
+    out = {}
     for item, _, _ in ITEMS:
-        rows = sorted((r for r in pooled if r["item"] == item), key=lambda r: REFERENCES.index(r["reference"]))
-        if not rows:
+        mine = sorted((r for r in rows if r["item"] == item), key=lambda r: REFERENCES.index(r["reference"]))
+        if not mine:
             continue
-        overall[item] = [[
-            REFERENCES.index(r["reference"]), _n(r["values_per_day"]), _n(r["flights_eligible"]),
+        out[item] = [[
+            REFERENCES.index(r["reference"]), _n(r.get("values_per_day", "")), _n(r["flights_eligible"]),
             _n(r["availability_own_pct"], 1), r["availability_own_label"], r["compared_with"],
             _n(r["reference_movements"]), _n(r["availability_ref_pct"], 1), r["availability_ref_label"],
             _n(r["compared"]), accuracy_text(r), _n(r["median_abs_diff_s"]), _n(r["p90_abs_diff_s"]),
-            r["accuracy_label"]] for r in rows]
+            r["accuracy_label"]] for r in mine]
+    return out
+
+
+def _regions(region_rows: list[dict]) -> list[dict]:
+    """The continents and countries of region_accuracy.csv, Europe first, then by name."""
+    groups = {}
+    for r in region_rows:
+        groups.setdefault((r["region_type"], r["region"]), []).append(r)
+    out = []
+    for (kind, code), rows in groups.items():
+        name = rows[0].get("region_name") or code
+        out.append({"key": f"{kind}:{code}", "type": kind, "name": name, "rows": _overall_rows(rows)})
+    order = {"continent": 0, "country": 1}
+    out.sort(key=lambda g: (order.get(g["type"], 2), g["name"] != "Europe", g["name"]))
+    return out
+
+
+def overall_payload(items: list[dict], region_rows: list[dict] | None = None) -> dict:
+    """The lookup payload of the overall page.
+
+    ``overall`` holds the pooled rows of every item worldwide, one per
+    reference; ``regions`` the same per continent and per country, from
+    region_accuracy.csv when it exists (tools/accuracy), with Europe shown
+    first and by default.
+    """
+    pooled = [r for r in items if r["days"] == POOLED]
+    overall = _overall_rows(pooled)
     payload = _lookup_base("overall", overall)
     payload["overall"] = overall
+    payload["regions"] = _regions(region_rows or [])
     return payload
 
 
@@ -727,6 +772,8 @@ def read_optional(root: Path, name: str) -> list[dict]:
 
 def build(root: Path) -> dict[Path, str]:
     items = read(root, "item_accuracy.csv")
+    global POOLED
+    POOLED = pooled_label(items)  # "all three days", "all 31 days", ...
     spread = read(root, "day_spread.csv")
     eu_rows = read(root, "airport_accuracy_europe.csv")
     world_rows = read(root, "airport_accuracy_world.csv")
@@ -747,7 +794,7 @@ def build(root: Path) -> dict[Path, str]:
                                        read_optional(root, "tracks_divided.csv")))
     wanted[root / NUMBERS_CSV] = out.getvalue()
     payloads = {"airports": airports_payload(eu_rows, world_rows, airports),
-                "overall": overall_payload(items)}
+                "overall": overall_payload(items, read_optional(root, "region_accuracy.csv"))}
     for scope, payload in payloads.items():
         wanted[root / LOOKUP_JSON.format(scope=scope)] = dump_json(payload)
         wanted[root / OUT_DIR / f"{scope}_lookup.md"] = lookup_include(scope)

@@ -13,6 +13,7 @@ repository root.
 | `gen_data_dictionary.py` | Writes the column tables of the data dictionary from the pipeline's list of published columns. | Python 3, the `opdi` repository |
 | `draw_validation_figures.py` | Draws the validation charts of the methods pages from committed study results, and records the numbers each page quotes. | Python 3, pandas, matplotlib |
 | `gen_validation_summary.py` | Writes the table of the Validation summary page from the recorded numbers. | Python 3 |
+| `accuracy/` | Computes the tables of `assets/accuracy/` from the published OPDI files and the EUROCONTROL reference files, for any set of days (see "Accuracy calculation" below). | Python 3, DuckDB, pandas, pyarrow; the reference files |
 
 ## Before rendering the site
 
@@ -239,6 +240,55 @@ edited there, not here, and an old clone gives old descriptions or has no
 schema file at all. After the descriptions change, the comments of the Trino
 tables need updating too: see `python -m opdi.sql.apply_comments` in the
 opdi readme.
+
+## Accuracy calculation
+
+`python3 -m tools.accuracy` computes, for a set of days, how often each
+published item exists (availability) and how close it is to EUROCONTROL's
+reference data (accuracy), and writes the CSV files of `assets/accuracy/`
+with `_manifest.json`. It reads the published files, not the pipeline's
+tables, and needs only DuckDB, pandas and pyarrow.
+
+```bash
+python3 -m tools.accuracy fetch   --from 2026-08-01 --to 2026-08-31   # download into the store
+python3 -m tools.accuracy extract --from 2026-08-01 --to 2026-08-31   # one day at a time
+python3 -m tools.accuracy tables  --from 2026-08-01 --to 2026-08-31 --out assets/accuracy
+python3 -m tools.accuracy run     --from 2026-08-01 --to 2026-08-31   # all three
+```
+
+Every command takes `--days` (one or more days) or `--from` and `--to` (both
+included).
+
+- **fetch** downloads the flight list and flight events of each day from the
+  public bucket into the store (`data/opdi-store`, or `OPDI_STORE_DIR`). The
+  store only ever adds files; see `accuracy/store.py`.
+- **extract** turns each day into small tables under
+  `data/accuracy-work/<release>/<day>/`: the OPDI values matched with the
+  airport records and the Network Manager flights, and the counts of OPDI's
+  own flights per airport. A day already extracted from the same files is
+  skipped, so a month can be stopped and resumed; `--force` extracts again.
+  It takes a few seconds per day.
+- **tables** combines the extracts of the days. The rows of all days together
+  are labelled `all three days` for three days and `all N days` otherwise.
+  Besides the five files the pages read it writes `region_accuracy.csv`
+  (totals per continent and per country) and `airport_accuracy_all.csv`
+  (every airport with at least 30 movements). `_manifest.json` records the
+  days, the stored files used, the reference files with their SHA-256, the
+  OurAirports copy, the commit and the tool version.
+
+The reference files `apdf_<YYYYMM>.parquet` (airport operators' records) and
+`flights_<YYYYMM>.parquet` (Network Manager flights) are EUROCONTROL data. They
+stay in `OPDI_REFERENCE_DIR` (set in `.env`), outside this repository, and are
+written by `accuracy/extract_references.R`. A day whose month has no reference
+files is not extracted unless `--allow-no-reference` is given (availability
+only). Airport names, countries and runways come from OurAirports, downloaded
+once into `<store>/ourairports/<date>/`; `--refresh-ourairports` adds a newer
+copy. The countries' continents are `accuracy/country_continent.csv`.
+
+The calculation is a port of `benchmarks/airport_accuracy.py` in the `opdi`
+repository: `accuracy/scoring.py` is its pandas half, unchanged except where
+its comments say so, and `accuracy/extract.py` does its Spark half with
+DuckDB on the published files.
 
 ## Validation summary
 

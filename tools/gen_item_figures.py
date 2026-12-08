@@ -52,11 +52,11 @@ OUT_DIR = Path("content/algorithms/_generated")
 #: The three-day accuracy tables (10, 14 and 17 June 2026, worldwide, current
 #: settings); see assets/accuracy/README.md. Rows with days = "all three days".
 SOURCE = "assets/accuracy/item_accuracy.csv"
-POOLED = "all three days"
+POOLED = "all three days"  # replaced by the label found in the table, see pooled_label()
 DAYS_TEXT = "10, 14 and 17 June 2026"
 
-AIRPORT = "airport operator records (Europe)"
-NM = "Network Manager flight records (Europe)"
+AIRPORT = "EUROCONTROL APDF airport data (Europe)"
+NM = "Network Manager data (Europe)"
 OWN = "OPDI flight list"
 OWN_EVENTS = "OPDI flight events"
 REF_KEY = {AIRPORT: "airport records", NM: "Network Manager"}
@@ -98,6 +98,14 @@ class Fig:
     unit: str = "%"     # %, s, per day, or "" for a ratio
     labelled: bool = True   # show the label of the staged table beside it
 
+
+
+def pooled_label(rows: list[dict], default: str = "all three days") -> str:
+    """The ``days`` value of the rows over the whole period ("all three days",
+    "all 31 days", ...): the one value that is not a date."""
+    import re as _re
+    labels = sorted({r["days"] for r in rows if not _re.fullmatch(r"\d{4}-\d{2}-\d{2}", r["days"])})
+    return labels[0] if len(labels) == 1 else default
 
 def own(page, mid, label, item, events=False):
     """Share of OPDI's flights that could carry the item that do."""
@@ -173,9 +181,9 @@ FIGURES: tuple[Fig, ...] = (
     w60("take-off-landing", "aldt_acdm_w60", "ALDT from the runway pass (method acdm) within 60 s", "ALDT (acdm)"),
     w60("take-off-landing", "aldt_legacy_w60", "ALDT from the runway window (method legacy) within 60 s",
         "ALDT (legacy)"),
-    w60("take-off-landing", "atot_nm_w60", "ATOT within 60 s of Network Manager, at airports without records",
+    w60("take-off-landing", "atot_nm_w60", "ATOT within 60 s of Network Manager, at airports without APDF data",
         "ATOT", NM),
-    w60("take-off-landing", "aldt_nm_w60", "ALDT within 60 s of Network Manager, at airports without records",
+    w60("take-off-landing", "aldt_nm_w60", "ALDT within 60 s of Network Manager, at airports without APDF data",
         "ALDT", NM),
     equal("take-off-landing", "atot_runway", "Take-off runway equal to the record", "ATOT runway (info.runway)"),
     equal("take-off-landing", "aldt_runway", "Landing runway equal to the record", "ALDT runway (info.runway)"),
@@ -322,6 +330,8 @@ def airport_line(page: str) -> str:
 
 def build(root: Path) -> tuple[str, dict[str, str]]:
     rows = read_rows(root, SOURCE)
+    global POOLED
+    POOLED = pooled_label(rows)  # "all three days", "all 31 days", ...
     out = io.StringIO()
     writer = csv.writer(out, lineterminator="\n")
     writer.writerow(CSV_COLUMNS)

@@ -243,7 +243,7 @@ These pages have not yet been rendered; check them by eye in `_site/`:
 - `content/concepts.html` and `content/methodology.html`, now short pages
   that point into the Methods section.
 - `content/roadmap.html`, `content/resources.html`, `content/data-challenges.html`
-  (the 2026 edition), `content/about.html`, `content/data/preview.html`,
+  (the 2026 edition), `content/about.html`, `content/data/explore.html`,
   `content/sensors/expansion.html`.
 - The old addresses still open the right page: `/data.html`,
   `/content/data.html`, `/flight-list-data.html`, `/flight-event-data.html`,
@@ -252,7 +252,7 @@ These pages have not yet been rendered; check them by eye in `_site/`:
   `/content/data/limitations.html`, `/content/data/v0.0.2.html`,
   `/content/algorithms/plausibility-checks.html`,
   `/content/methods/plausibility-checks.html`, `/content/limitations.html`,
-  `/content/data-preview.html`, `/content/sensors.html` and
+  `/content/data-preview.html`, `/content/data/preview.html`, `/content/sensors.html` and
   `/content/sensors-*.html`.
 
 ### The community page

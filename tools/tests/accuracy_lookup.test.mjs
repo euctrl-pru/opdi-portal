@@ -94,10 +94,9 @@ test("renderItem off-block", () => {
   assert.equal(L.renderItem(p, "AOBT"), h);
 });
 
-test("renderOverallItem ATOT", () => {
-  const h = L.renderOverallItem(overall, "ATOT");
+test("global card: the take-off tile", () => {
+  const h = L.renderGlobal(overall, "global");
   assert.ok(h.includes("93.2 % within 60 s"));
-  assert.ok(h.includes("airports.html#take-off"));
   clean(h);
 });
 
@@ -179,7 +178,7 @@ test("a null compared count is not written", () => {
 test("items link to their limitations", () => {
   const h = L.renderAirport(p, "LFPG");
   assert.ok(h.includes('href="limitations.html#lim-block-times"'));
-  assert.ok(L.renderOverallItem(overall, "ATOT").includes('href="limitations.html#lim-take-off-landing"'));
+  assert.ok(L.renderGlobal(overall, "global").includes('href="limitations.html#lim-take-off-landing"'));
 });
 
 test("under All, airports without a reference are grouped by availability apart", () => {
@@ -191,7 +190,7 @@ test("under All, airports without a reference are grouped by availability apart"
   assert.ok(!compared.includes("#airport-KATL") && notCompared.includes("#airport-KATL"));
   assert.ok(compared.includes("#airport-LFPG"));
   assert.ok(!compared.includes(">no reference<"));
-  assert.ok(/acc-badge acc-good">high</.test(notCompared));
+  assert.ok(/acc-badge acc-good"[^>]*>high</.test(notCompared));
   clean(h);
   // European top 100 keeps the accuracy groups only; Worldwide top 100 splits like All.
   assert.ok(!L.renderItem(ap, "take-off", { list: "europe" }).includes("Not compared"));
@@ -237,4 +236,64 @@ test("ground warning is linked only for an airport on the European list", () => 
 test("renderError points to the right section for each scope", () => {
   assert.ok(L.renderError("x.json", "airports").includes('href="#all-items">Every other item</a>'));
   assert.ok(L.renderError("x.json", "overall").includes('href="#all-items">Downloads</a>'));
+});
+
+test("labels carry their rule as a tooltip", () => {
+  const h = L.renderGlobal(overall, "global");
+  assert.ok(/acc-badge acc-good" title="Accuracy: at least 80 %[^"]*" tabindex="0">good</.test(h), h.slice(0, 600));
+});
+
+test("a tile with APDF airport data is shown against APDF, not Network Manager", () => {
+  const h = L.renderGlobal(overall, "global");
+  const takeOff = h.slice(h.indexOf("Take-off time"), h.indexOf("Landing time"));
+  assert.ok(takeOff.includes("Against EUROCONTROL APDF airport data"), takeOff);
+  assert.ok(!takeOff.includes("Against Network Manager"));
+  assert.ok(!h.includes("Against airport records"));
+});
+
+test("an item without APDF data is still shown against Network Manager", () => {
+  const h = L.renderGlobal(overall, "global");
+  const airports = h.slice(h.indexOf("Departure airport"));
+  assert.ok(airports.includes("Against Network Manager data"), airports.slice(0, 600));
+});
+
+test("the global card uses the airport card's tiles, with APDF where it exists", () => {
+  const h = L.renderGlobal(overall, "global");
+  assert.ok(h.includes(">Global<") && h.includes("All airports worldwide"));
+  assert.ok(h.includes('class="acc-tile"'));
+  for (const g of ["Runway times", "Block times", "Runways", "Stands", "Airports"]) assert.ok(h.includes(g), g);
+  assert.ok(h.includes("Against EUROCONTROL APDF airport data"));
+  assert.ok(h.includes("93.2 % within 60 s"), "take-off tile shows the APDF figure");
+  assert.ok(h.includes("Every other item ("));
+  assert.ok(h.includes("Against Network Manager data") || h.includes("Network Manager"), "airports compared with NM");
+  clean(h);
+});
+
+test("without regions in the payload only Global is offered, and shown", () => {
+  const bare = { ...overall, regions: [] };
+  assert.deepEqual(L.regionList(bare).map((g) => g.key), ["global"]);
+  assert.ok(L.renderGlobal(bare).includes(">Global<"));
+});
+
+test("regions: Europe first and by default, then Global, continents, countries", () => {
+  const atot = overall.overall["ATOT"];
+  const noRef = [[2, 100, 1000, 40.0, "low", "", null, null, "", null, "", null, null, "no reference"]];
+  const withRegions = {
+    ...overall,
+    regions: [
+      { key: "continent:Asia", type: "continent", name: "Asia", rows: { ATOT: noRef } },
+      { key: "continent:Europe", type: "continent", name: "Europe", rows: { ATOT: atot } },
+      { key: "country:DE", type: "country", name: "Germany", rows: { ATOT: atot } },
+    ],
+  };
+  assert.deepEqual(L.regionList(withRegions).map((g) => g.key),
+    ["continent:Europe", "global", "continent:Asia", "country:DE"]);
+  const eu = L.renderGlobal(withRegions);
+  assert.ok(eu.includes(">Europe<") && eu.includes("All airports of the continent"));
+  assert.ok(eu.includes("Compared with EUROCONTROL APDF airport data"));
+  const asia = L.renderGlobal(withRegions, "continent:Asia");
+  assert.ok(asia.includes(">Asia<") && asia.includes("availability only"));
+  assert.ok(asia.includes("40.0 %"));
+  assert.ok(L.renderGlobal(withRegions, "country:DE").includes("All airports of the country"));
+  assert.ok(L.renderGlobal(withRegions, "no such region").includes(">Europe<"), "falls back to the default");
 });

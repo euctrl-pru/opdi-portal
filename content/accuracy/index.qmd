@@ -1,23 +1,39 @@
 ---
-title: "Data quality: availability and accuracy"
-description: "How often each OPDI item exists and how close it is to airport and Network Manager records: every item, the items that cannot be checked yet, and what it means for a study."
+title: "Global overview: availability and accuracy"
+description: "How often each OPDI item exists and how close it is to EUROCONTROL APDF airport data and Network Manager data: every item, the items that cannot be checked yet, and what it means for a study."
 ---
 
 How often does each OPDI item exist, and when it does, how close is it to
-an independent record? The figures come from three days processed worldwide
-with the current methods (Wednesday 10 June, Sunday 14 June and Wednesday 17
-June 2026), taken together.
+an independent record? The card below gives every item for all the airports
+of a region together, laid out like the cards of the
+[Airport overview](airports.qmd#lookup). It shows Europe; choose Global, another
+continent or a country above it. The figures come from three days
+processed worldwide with the current methods (Wednesday 10 June, Sunday 14
+June and Wednesday 17 June 2026), taken together.
 
-Look up an item: [Every item](#every-item) · Look up an airport:
-[Airports](airports.qmd#lookup)
+## By region {#every-item}
 
-**Pages in this section**
+{{< include _generated/overall_lookup.md >}}
 
-- [Limitations](limitations.qmd): when an item is missing or can be wrong.
+Where EUROCONTROL APDF airport data exist, an item is compared with them;
+Network Manager data are used where an airport sends no APDF data, and for
+the items APDF does not cover (departure and destination airport, aircraft
+type, route length). Hover over a label (high, good, ...) for its rule.
+Counts are given to four significant figures.
 
-See also [OPDI Algorithms](../algorithms/index.qmd): how each item is computed.
+::: {.callout-note collapse="true"}
+## Notes on the rows
 
-## Two measures: availability and accuracy
+- The rows with `info.method` show the two methods that produce the take-off
+  and landing times separately.
+- The runway and stand rows have no availability of their own among OPDI's
+  flights; read the row of the event that names them.
+:::
+
+[]{#two-measures-availability-and-accuracy}[]{#how-to-read-the-labels}
+
+::: {.callout-note collapse="true"}
+## How to read the figures: availability, accuracy and the labels
 
 They are kept apart and never merged into one figure: an item can be
 available and wrong, or rare and exact. **Found is not the same as correct.**
@@ -42,8 +58,6 @@ runway, stand or aircraft type, it is the share equal to the record. For the
 distance flown, it is the share within 10 % of the route length that Network
 Manager records.
 
-## How to read the labels
-
 Every share has a label beside it. The labels are words, so tables can be
 searched for them; they never replace the number.
 
@@ -62,11 +76,54 @@ searched for them; they never replace the number.
 
 A label is computed over the count beside it: a figure built on a few dozen
 movements is less certain than one built on thousands, whatever the label.
+:::
 
+[]{#what-opdi-is-compared-with}
+
+::: {.callout-note collapse="true"}
+## What OPDI is compared with: EUROCONTROL APDF airport data and Network Manager data
+
+- **EUROCONTROL APDF airport data.** APDF is the *Airport Operator Data
+  Flow* ([EUROCONTROL specification](../resources.qmd#ref-apdf)): airport
+  operators send EUROCONTROL their movements flight by flight, every month,
+  for the performance review and the Single European Sky performance
+  scheme. They give off-block, take-off, landing and in-block times, runway,
+  stand, and the times at which the flight crossed the 40 NM and 100 NM
+  circles around the airport. The busiest airports send them, and some
+  others; see
+  [Which airports](airports.qmd#which-airports). The times are recorded at
+  the airport itself, so where APDF data exist they are the reference for
+  times. Many airports round them to the whole minute, so differences under
+  about half a minute cannot be judged; labels use 60 s.
+- **Network Manager data.** EUROCONTROL's records of every flight in or
+  through European airspace: departure and destination airport, aircraft
+  type, route length, and a take-off and landing time. They are the
+  reference for the airports, the aircraft type and the route length
+  everywhere in Europe. Their take-off time is built from the off-block time
+  and a taxi time, so for take-off and landing times they are estimates
+  rather than recordings. They agree closely with the APDF data where both
+  exist, and they are used for these times at the European airports that send
+  no APDF data.
+- **No reference.** For many items nothing exists to compare with (no
+  record gives a top of climb or a holding pattern), and outside Europe
+  there are no APDF data at all; Network Manager knows only the flights to
+  and from Europe there. These items get availability among OPDI's own
+  flights only.
+
+Records are matched to the nearest OPDI flight within 6 hours by aircraft
+address (the transponder's 24-bit code), call sign and airport. Records
+without an address are not matched or counted. A record's runway is compared
+only when it is a runway of that airport. A movement whose flight
+belongs to the previous day (for example a landing just after midnight)
+counts as not found, so availability against a reference is slightly low at
+each day's ends.
+:::
+
+::: {.callout-note collapse="true"}
 ## In brief
 
 - **Take-off and landing times** are the most reliable times. At the
-  European airports that send airport records,
+  European airports that send EUROCONTROL APDF airport data,
   80.8 % of the recorded take-offs and
   81.7 % of the recorded landings have an OPDI time,
   and 93.2 % and 94.5 % of those times are
@@ -87,48 +144,7 @@ movements is less certain than one built on thousands, whatever the label.
 - **Events in the air with no reference** (tops of climb and descent, level
   segments, flight-level and FIR crossings, holds, point merge) are given
   with their availability only.
-
-## Every item
-
-{{< include _generated/overall_lookup.md >}}
-
-Counts are given to four significant figures.
-
-- `ATOT` and `ALDT` have two rows: against the airport records at the
-  airports that send them, and against Network Manager at the other
-  European airports.
-- The rows with `info.method` show the two methods that produce these times
-  separately.
-- The runway and stand rows have no availability of their own among OPDI's
-  flights; read the row of the event that names them.
-
-## What OPDI is compared with
-
-- **Airport records.** The movement records that airport operators send to
-  EUROCONTROL: off-block, take-off, landing and in-block times, runway, stand,
-  and the times at which the flight crossed the 40 NM and 100 NM circles
-  around the airport. Not every airport sends them (see
-  [Which airports](airports.qmd#which-airports)). Many round times to the
-  whole minute, so differences under about half a minute cannot be judged;
-  labels use 60 s.
-- **Network Manager records.** EUROCONTROL's records of every flight in or
-  through European airspace: departure and destination airport, aircraft
-  type, route length, and a take-off and landing time. Its take-off time is
-  the off-block time plus a taxi time, so its times are estimates. They are
-  used for times only at European airports that send no airport records.
-- **No reference.** For many items nothing exists to compare with (no
-  record gives a top of climb or a holding pattern), and outside Europe
-  there are no airport records at all; Network Manager knows only the flights
-  to and from Europe there. These items get availability among OPDI's own
-  flights only.
-
-Records are matched to the nearest OPDI flight within 6 hours by aircraft
-address (the transponder's 24-bit code), call sign and airport. Records
-without an address are not matched or counted. A record's runway is compared
-only when it is a runway of that airport. A movement whose flight
-belongs to the previous day (for example a landing just after midnight)
-counts as not found, so availability against a reference is slightly low at
-each day's ends.
+:::
 
 ## Items that cannot be checked yet {#no-reference}
 
@@ -155,7 +171,7 @@ the same way.
 - **Distance circles other than 40 and 100 NM**
   ([`xing-50nm`, `xing-60nm`, `xing-110nm`, `xing-120nm`, and `c50`, `c60`,
   `c110`, `c120` in the flight list](../algorithms/distance-rings.qmd)):
-  crossing times of these circles; the airport records give only the 40 and
+  crossing times of these circles; the APDF data give only the 40 and
   100 NM circles.
 - **FIR crossings** ([`xing-fir`](../algorithms/fir-crossings.qmd)): records
   of the times each flight entered each flight information region.
@@ -172,6 +188,7 @@ airspace, we would like to use them to check these items and publish how
 accurate they are. Please contact the Performance Review Unit at
 [pru-support@eurocontrol.int](mailto:pru-support@eurocontrol.int).
 
+::: {.callout-note collapse="true"}
 ## What this means for your study
 
 - **Taxi-out and taxi-in times** need a block time and a runway time of the
@@ -193,6 +210,7 @@ accurate they are. Please contact the Performance Review Unit at
 - **Events with no reference** suit comparisons between airports, days or
   airlines computed the same way, but no figure says how close they are to
   the truth.
+:::
 
 ## Downloads {#all-items}
 

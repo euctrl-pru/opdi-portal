@@ -129,7 +129,7 @@ published before every value is known.
   `/content/data/limitations.html`, `/content/data/v0.0.2.html`,
   `/content/algorithms/plausibility-checks.html`,
   `/content/methods/plausibility-checks.html`, `/content/limitations.html`,
-  `/content/data-preview.html`, `/content/sensors.html` and
+  `/content/data-preview.html`, `/content/data/preview.html`, `/content/sensors.html` and
   `/content/sensors-*.html`.
 
 ## 5. Merge

@@ -31,22 +31,22 @@
 | [`xing-fl70`](../algorithms/flight-level-crossings.qmd) | 170,800 | 165,600 | 176,000 | 59.3 % partial | a measured vertical profile of the flight |
 | [`xing-fl100`](../algorithms/flight-level-crossings.qmd) | 166,500 | 161,300 | 170,400 | 56.9 % partial | a measured vertical profile of the flight |
 | [`xing-fl245`](../algorithms/flight-level-crossings.qmd) | 139,600 | 138,600 | 141,100 | 46.6 % low | a measured vertical profile of the flight |
-| [`xing-50nm`, inbound](../algorithms/distance-rings.qmd) | 87,110 | 84,410 | 89,330 | 75.8 % partial | crossing times of this circle; the airport records give only the 40 and 100 NM circles |
-| [`xing-50nm`, outbound](../algorithms/distance-rings.qmd) | 93,480 | 89,680 | 95,240 | 73.9 % partial | crossing times of this circle; the airport records give only the 40 and 100 NM circles |
-| [`xing-60nm`, inbound](../algorithms/distance-rings.qmd) | 83,520 | 81,720 | 85,620 | 73.5 % partial | crossing times of this circle; the airport records give only the 40 and 100 NM circles |
-| [`xing-60nm`, outbound](../algorithms/distance-rings.qmd) | 89,360 | 86,660 | 91,110 | 71.5 % partial | crossing times of this circle; the airport records give only the 40 and 100 NM circles |
-| [`xing-110nm`, inbound](../algorithms/distance-rings.qmd) | 73,380 | 73,120 | 75,190 | 65.8 % partial | crossing times of this circle; the airport records give only the 40 and 100 NM circles |
-| [`xing-110nm`, outbound](../algorithms/distance-rings.qmd) | 77,640 | 76,960 | 79,180 | 63.3 % partial | crossing times of this circle; the airport records give only the 40 and 100 NM circles |
-| [`xing-120nm`, inbound](../algorithms/distance-rings.qmd) | 71,920 | 71,870 | 73,710 | 64.6 % partial | crossing times of this circle; the airport records give only the 40 and 100 NM circles |
-| [`xing-120nm`, outbound](../algorithms/distance-rings.qmd) | 75,900 | 75,420 | 77,560 | 62.0 % partial | crossing times of this circle; the airport records give only the 40 and 100 NM circles |
-| [`c50_arr` (flight list)](../algorithms/distance-rings.qmd) | 84,040 | 82,390 | 86,240 | 75.8 % partial | crossing times of this circle; the airport records give only the 40 and 100 NM circles |
-| [`c50_dep` (flight list)](../algorithms/distance-rings.qmd) | 90,340 | 87,510 | 92,170 | 73.9 % partial | crossing times of this circle; the airport records give only the 40 and 100 NM circles |
-| [`c60_arr` (flight list)](../algorithms/distance-rings.qmd) | 81,400 | 80,140 | 83,450 | 73.5 % partial | crossing times of this circle; the airport records give only the 40 and 100 NM circles |
-| [`c60_dep` (flight list)](../algorithms/distance-rings.qmd) | 87,240 | 85,010 | 88,910 | 71.5 % partial | crossing times of this circle; the airport records give only the 40 and 100 NM circles |
-| [`c110_arr` (flight list)](../algorithms/distance-rings.qmd) | 72,580 | 72,340 | 74,320 | 65.8 % partial | crossing times of this circle; the airport records give only the 40 and 100 NM circles |
-| [`c110_dep` (flight list)](../algorithms/distance-rings.qmd) | 76,900 | 76,220 | 78,360 | 63.3 % partial | crossing times of this circle; the airport records give only the 40 and 100 NM circles |
-| [`c120_arr` (flight list)](../algorithms/distance-rings.qmd) | 71,140 | 71,130 | 72,860 | 64.6 % partial | crossing times of this circle; the airport records give only the 40 and 100 NM circles |
-| [`c120_dep` (flight list)](../algorithms/distance-rings.qmd) | 75,220 | 74,740 | 76,780 | 62.0 % partial | crossing times of this circle; the airport records give only the 40 and 100 NM circles |
+| [`xing-50nm`, inbound](../algorithms/distance-rings.qmd) | 87,110 | 84,410 | 89,330 | 75.8 % partial | crossing times of this circle; the APDF data give only the 40 and 100 NM circles |
+| [`xing-50nm`, outbound](../algorithms/distance-rings.qmd) | 93,480 | 89,680 | 95,240 | 73.9 % partial | crossing times of this circle; the APDF data give only the 40 and 100 NM circles |
+| [`xing-60nm`, inbound](../algorithms/distance-rings.qmd) | 83,520 | 81,720 | 85,620 | 73.5 % partial | crossing times of this circle; the APDF data give only the 40 and 100 NM circles |
+| [`xing-60nm`, outbound](../algorithms/distance-rings.qmd) | 89,360 | 86,660 | 91,110 | 71.5 % partial | crossing times of this circle; the APDF data give only the 40 and 100 NM circles |
+| [`xing-110nm`, inbound](../algorithms/distance-rings.qmd) | 73,380 | 73,120 | 75,190 | 65.8 % partial | crossing times of this circle; the APDF data give only the 40 and 100 NM circles |
+| [`xing-110nm`, outbound](../algorithms/distance-rings.qmd) | 77,640 | 76,960 | 79,180 | 63.3 % partial | crossing times of this circle; the APDF data give only the 40 and 100 NM circles |
+| [`xing-120nm`, inbound](../algorithms/distance-rings.qmd) | 71,920 | 71,870 | 73,710 | 64.6 % partial | crossing times of this circle; the APDF data give only the 40 and 100 NM circles |
+| [`xing-120nm`, outbound](../algorithms/distance-rings.qmd) | 75,900 | 75,420 | 77,560 | 62.0 % partial | crossing times of this circle; the APDF data give only the 40 and 100 NM circles |
+| [`c50_arr` (flight list)](../algorithms/distance-rings.qmd) | 84,040 | 82,390 | 86,240 | 75.8 % partial | crossing times of this circle; the APDF data give only the 40 and 100 NM circles |
+| [`c50_dep` (flight list)](../algorithms/distance-rings.qmd) | 90,340 | 87,510 | 92,170 | 73.9 % partial | crossing times of this circle; the APDF data give only the 40 and 100 NM circles |
+| [`c60_arr` (flight list)](../algorithms/distance-rings.qmd) | 81,400 | 80,140 | 83,450 | 73.5 % partial | crossing times of this circle; the APDF data give only the 40 and 100 NM circles |
+| [`c60_dep` (flight list)](../algorithms/distance-rings.qmd) | 87,240 | 85,010 | 88,910 | 71.5 % partial | crossing times of this circle; the APDF data give only the 40 and 100 NM circles |
+| [`c110_arr` (flight list)](../algorithms/distance-rings.qmd) | 72,580 | 72,340 | 74,320 | 65.8 % partial | crossing times of this circle; the APDF data give only the 40 and 100 NM circles |
+| [`c110_dep` (flight list)](../algorithms/distance-rings.qmd) | 76,900 | 76,220 | 78,360 | 63.3 % partial | crossing times of this circle; the APDF data give only the 40 and 100 NM circles |
+| [`c120_arr` (flight list)](../algorithms/distance-rings.qmd) | 71,140 | 71,130 | 72,860 | 64.6 % partial | crossing times of this circle; the APDF data give only the 40 and 100 NM circles |
+| [`c120_dep` (flight list)](../algorithms/distance-rings.qmd) | 75,220 | 74,740 | 76,780 | 62.0 % partial | crossing times of this circle; the APDF data give only the 40 and 100 NM circles |
 | [`xing-fir`](../algorithms/fir-crossings.qmd) | 292,200 | 297,300 | 300,600 | 45.5 % low | records of the times each flight entered each FIR |
 | [`holding-start`](../algorithms/holding.qmd) | 1,206 | 734 | 1,071 | 0.7 % low | records of holds from air traffic control |
 | [`holding-end`](../algorithms/holding.qmd) | 1,206 | 734 | 1,071 | 0.7 % low | records of holds from air traffic control |

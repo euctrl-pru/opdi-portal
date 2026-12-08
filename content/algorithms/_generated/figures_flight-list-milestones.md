@@ -8,12 +8,12 @@
 | Arrivals with aibt | availability | 19.4 % | 333,200 | low | OPDI flight list |
 | Departures with stnd_dep | availability | 13.3 % | 365,500 | low | OPDI flight list |
 | Arrivals with c40_arr | availability | 79.1 % | 333,200 | partial | OPDI flight list |
-| atot within 60 s of the record | accuracy | 93.2 % | 46,340 | good | airport operator records (Europe) |
-| aobt within 60 s of the record | accuracy | 48.6 % | 20,090 | limited | airport operator records (Europe) |
-| rwy_dep equal to the recorded runway | accuracy | 99.0 % | 45,680 | good | airport operator records (Europe) |
-| rwy_arr equal to the recorded runway | accuracy | 98.6 % | 46,230 | good | airport operator records (Europe) |
-| stnd_dep equal to the recorded stand | accuracy | 58.7 % | 16,140 | fair | airport operator records (Europe) |
-| stnd_arr equal to the recorded stand | accuracy | 72.6 % | 14,930 | fair | airport operator records (Europe) |
+| atot within 60 s of the record | accuracy | 93.2 % | 46,340 | good | EUROCONTROL APDF airport data (Europe) |
+| aobt within 60 s of the record | accuracy | 48.6 % | 20,090 | limited | EUROCONTROL APDF airport data (Europe) |
+| rwy_dep equal to the recorded runway | accuracy | 99.0 % | 45,680 | good | EUROCONTROL APDF airport data (Europe) |
+| rwy_arr equal to the recorded runway | accuracy | 98.6 % | 46,230 | good | EUROCONTROL APDF airport data (Europe) |
+| stnd_dep equal to the recorded stand | accuracy | 58.7 % | 16,140 | fair | EUROCONTROL APDF airport data (Europe) |
+| stnd_arr equal to the recorded stand | accuracy | 72.6 % | 14,930 | fair | EUROCONTROL APDF airport data (Europe) |
 
 : Three days together (10, 14 and 17 June 2026). "Out of" is the number of flights, records or compared values the share is computed over, to four significant figures. {.striped}
 
