@@ -68,7 +68,8 @@ months_of <- function(args) {
 
 
 extract_one <- function(label, query, path) {
-  message("  ", label, " ...")
+  message("  ", label, ": querying the warehouse (this can take several minutes) ...")
+  t0 <- Sys.time()
   # collect(): these are lazy tables on the warehouse; write_parquet needs them in memory.
   df <- collect(query)
   if (nrow(df) == 0L) {
@@ -76,12 +77,14 @@ extract_one <- function(label, query, path) {
             "arrives in the second month after the month of operation.", immediate. = TRUE)
   }
   write_parquet(df, path)
-  message("    ", format(nrow(df), big.mark = ","), " rows -> ", path)
+  message("    ", format(nrow(df), big.mark = ","), " rows in ",
+          format(round(difftime(Sys.time(), t0, units = "mins"), 1)), " -> ", path)
   nrow(df)
 }
 
 
 main <- function(argv) {
+  message("extract_references.R: EUROCONTROL APDF and Network Manager extracts")
   force <- "--force" %in% argv
   months <- months_of(setdiff(argv, "--force"))
   out <- reference_dir()
@@ -106,7 +109,11 @@ main <- function(argv) {
       message("  both files exist; kept (use --force to replace them)")
       next
     }
-    if (is.null(conn)) conn <- db_connection(schema = "PRU_READ")
+    if (is.null(conn)) {
+      message("  connecting to the PRISME warehouse ...")
+      conn <- db_connection(schema = "PRU_READ")
+      message("  connected")
+    }
     if (todo[["apdf"]]) {
       extract_one("apdf_tidy", apdf_tidy(conn = conn, wef = wef, til = til), apdf_path)
     } else {
