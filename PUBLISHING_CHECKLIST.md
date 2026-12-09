@@ -61,11 +61,11 @@ published before every value is known.
   `euctrl-pru/opdi` first.
 - [ ] **API reference.** Resources links to `https://euctrl-pru.github.io/OPDI/`.
   Check that it is online and describes the current package.
-- [ ] **Release v0.0.2 downloads.** Open a few of the links on
-  `content/data/releases.qmd` (section "Release v0.0.2": first and last
+- [ ] **Release v1.4.0 downloads.** Open a few of the links on
+  `content/data/releases.qmd` (section "Release v1.4.0": first and last
   month, first and last ten-day file) to confirm the files are still served.
-- [ ] **Last ten-day file of release v0.0.2.** The download loop in the
-  section "Release v0.0.2" of `content/data/releases.qmd` generates the ten-day file names from
+- [ ] **Last ten-day file of release v1.4.0.** The download loop in the
+  section "Release v1.4.0" of `content/data/releases.qmd` generates the ten-day file names from
   `coverage` in `R/portal_config.R`. Check that the last file it generates,
   the one ending after 2026-09-30, exists on the server.
 
@@ -78,9 +78,9 @@ published before every value is known.
   `assets/accuracy/` (10, 14 and 17 June 2026). When those files are staged
   again, run `python tools/gen_accuracy_tables.py` and
   `python tools/gen_item_figures.py`, then read the prose of
-  `content/accuracy/airports.qmd` ("Patterns") again: it names airports.
+  `content/accuracy/index.qmd` ("Patterns") again: it names airports.
 - [ ] **Airports named on the accuracy pages.** Read these statements of
-  `content/accuracy/airports.qmd` again when the tables are staged again:
+  `content/accuracy/index.qmd` again when the tables are staged again:
   (1) ten of the 100 busiest European airports (`LGIR`, `LIRN`, `LICC`,
   `LATI`, `LTAC`, `LTBJ`, `GCTS`, `LEBB`, `LGKR`, `LUKK`) have no take-off or
   landing time on any of the three days, because the OpenSky data hold no
@@ -92,7 +92,7 @@ published before every value is known.
 ## 3. Decisions
 
 - [ ] **When to switch the current release.** `current_release` stays
-  `"v0.0.2"` until the files of release v2.0.0 have been produced for the
+  `"v1.4.0"` until the files of release v2.0.0 have been produced for the
   first period (from 1 January 2025) and can be reached. Then set
   `current_release = "v2.0.0"`, `release_coverage$end`, `release_date` and
   `release_counts$flights`, render, and look at the pages listed in

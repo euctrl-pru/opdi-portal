@@ -14,6 +14,7 @@ aliases:
 source("../../R/portal_config.R")
 source("../../R/release_stats.R")
 st <- release_stats()
+live <- function(key, text) htmltools::span(`data-release` = key, text)
 stat_box <- function(title, value, icon) {
   bslib::value_box(title = title, value = value,
                    showcase = bsicons::bs_icon(icon),
@@ -22,12 +23,20 @@ stat_box <- function(title, value, icon) {
 if (!is.null(st)) {
   htmltools::div(
     class = "data-stats",
-    stat_box("Timeframe", release_period_label(st$first_day), "calendar-range"),
-    stat_box("Worldwide flights", release_count_label(st$flights), "airplane"),
-    stat_box("Flight events", release_count_label(st$events), "geo-alt"),
-    stat_box("Measurements", release_count_label(st$events * MEASUREMENTS_PER_EVENT), "rulers")
+    # data-release: updated in the browser from the public catalogue (assets/js/release-live.js).
+    stat_box("Timeframe", live("period", release_period_label(st$first_day)), "calendar-range"),
+    stat_box("Worldwide flights", live("flights", release_count_label(st$flights)), "airplane"),
+    stat_box("Flight events", live("events", release_count_label(st$events)), "geo-alt"),
+    stat_box("Measurements", live("measurements", release_count_label(st$events * MEASUREMENTS_PER_EVENT)), "rulers")
   )
 }
+```
+
+```{r release-calendar}
+#| echo: false
+# Flights per published day, from the same catalogue (R/release_calendar.R).
+source("../../R/release_calendar.R")
+release_calendar(release_days())
 ```
 
 ## What is published
@@ -87,7 +96,7 @@ the ground at many airports; see [Limitations](../accuracy/limitations.qmd#ads-b
 |---|---|
 | [Data Access](access.qmd) | Where the data can be accessed and how. |
 | [Data dictionary](dictionary.qmd) | What every column, event type and `info` field means; how tables join. |
-| [Data quality](../accuracy/index.qmd) | An overview of the data quality, incl. availability and accuracy. Benchmarking is done using EUROCONTROL data. Per airport: [Airports](../accuracy/airports.qmd). |
+| [Data quality](../accuracy/index.qmd) | An overview of the data quality, incl. availability and accuracy. Benchmarking is done using EUROCONTROL data. Per region and per airport. |
 | [Limitations](../accuracy/limitations.qmd) | An overview of which limitations apply to the flight list, flight events and measurements. |
 | [Explore OPDI](explore.qmd) | Explore a sample of the OPDI data in five steps, without downloading it. |
 | [OPDI Algorithms](../algorithms/index.qmd) | How each item is computed. |

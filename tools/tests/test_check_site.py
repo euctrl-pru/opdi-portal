@@ -333,7 +333,6 @@ def test_quality_pages_sit_under_data():
         'section: "Data quality"',
         "content/accuracy/index.qmd",
         "content/accuracy/limitations.qmd",
-        "content/accuracy/airports.qmd",
     ):
         assert item in menu, item
     for gone in ("plausibility-checks", "v0.0.2.qmd", "data/limitations.qmd"):

@@ -91,8 +91,8 @@ def test_item_figure_labels_come_from_the_staged_table():
 
 def test_item_figures_link_to_the_airport_tables():
     import gen_item_figures as g
-    assert "airports.qmd#take-off" in g.airport_line("take-off-landing")
-    assert "airports.qmd#all-items" in g.airport_line("tops")
+    assert "accuracy/index.qmd#take-off" in g.airport_line("take-off-landing")
+    assert "accuracy/index.qmd#all-items" in g.airport_line("tops")
 
 
 def test_item_figures_are_up_to_date():
@@ -119,36 +119,48 @@ def lookup(scope):
     return json.loads((g.ROOT / f"assets/pages/accuracy_lookup_{scope}.json").read_text(encoding="utf-8"))
 
 
+def airport_rows(icao):
+    """The rows of one airport's card, from its own file."""
+    import json
+    import gen_accuracy_tables as g
+    path = g.ROOT / g.AIRPORT_JSON.format(icao=icao)
+    return json.loads(path.read_text(encoding="utf-8"))["rows"]
+
+
 def test_lookup_has_every_airport_and_main_item():
     import gen_accuracy_tables as g
     data = lookup("airports")
-    union = ({r["airport"] for r in g.read(g.ROOT, "airport_accuracy_europe.csv")}
-             | {r["airport"] for r in g.read(g.ROOT, "airport_accuracy_world.csv")})
-    assert {a["icao"] for a in data["airports"]} == union
-    for a in data["airports"]:
-        for m in data["main"]:
-            assert m["item"] in data["rows"][a["icao"]], (a["icao"], m["item"])
+    every = {r["airport"] for r in g.read_gz(g.ROOT, g.ALL_AIRPORTS)}
+    assert {a["icao"] for a in data["airports"]} == every
+    files = {p.stem for p in (g.ROOT / g.AIRPORT_JSON.format(icao="x")).parent.glob("*.json")}
+    assert files == every
+    for code in ("LFPG", "KATL", "LTFM", "EBBR"):
+        a = next(x for x in data["airports"] if x["icao"] == code)
+        rows = airport_rows(code)
+        for m, x in zip(data["main"], a["main"]):
+            assert (x is None) == (m["item"] not in rows), (code, m["item"])
 
 
 def test_lookup_rows_match_staged_csv():
-    rows = lookup("airports")["rows"]
-    assert rows["LFPG"]["ATOT"] == [95.6, "high", 2154, 0, 2046, 98.8, "high", 2022,
-                                    "94.5 % within 60 s", 34, "good"]
-    assert rows["LTFM"]["ATOT"][10] == "too few compared"
+    assert airport_rows("LFPG")["ATOT"] == [94.9, "high", 43832, 0, 42056, 96.7, "high", 40649,
+                                           "94.8 % within 60 s", 34, "good"]
+    assert airport_rows("LTFM")["ATOT"][10] == "fair"
 
 
 def test_lookup_flags_follow_the_tables():
     airports = {a["icao"]: a for a in lookup("airports")["airports"]}
     assert "ground" in airports["LTFM"]["flags"]
-    assert "no_times" in airports["LGIR"]["flags"]
+    assert "no_times" in airports["LTBJ"]["flags"]
     assert "take-off" in airports["LMML"]["limited"]
 
 
 def test_lookup_empty_cells_are_null():
-    for by_item in lookup("airports")["rows"].values():
-        for row in by_item.values():
+    import json
+    import gen_accuracy_tables as g
+    for path in sorted((g.ROOT / g.AIRPORT_JSON.format(icao="x")).parent.glob("*.json"))[::25]:
+        for row in json.loads(path.read_text(encoding="utf-8"))["rows"].values():
             for pos in (0, 2, 4, 5, 7, 9):
-                assert row[pos] is None or isinstance(row[pos], (int, float)), row
+                assert row[pos] is None or isinstance(row[pos], (int, float)), (path.name, row)
 
 
 def test_lookup_overall_has_every_item():
@@ -163,7 +175,9 @@ def test_lookup_files_stay_small():
     import gen_accuracy_tables as g
     for scope in ("overall",):
         size = (g.ROOT / f"assets/pages/accuracy_lookup_{scope}.json").stat().st_size
-        assert size < 880_664, (scope, size)
+        # 61 days give more regions and airports with enough movements than 3 did.
+        # + the cards of each region's busiest 10 to 500 airports; the server sends it compressed.
+        assert size < 3_500_000, (scope, size)
 
 
 def test_lookup_include_keeps_anchors():
@@ -187,6 +201,7 @@ def test_stale_generated_tables_are_reported(tmp_path):
     import gen_accuracy_tables as g
     for rel in ("assets/accuracy", "assets/pages", "content/accuracy/_generated", "content/algorithms/_generated"):
         shutil.copytree(g.ROOT / rel, tmp_path / rel)
+    shutil.copy(g.ROOT / g.VARIABLES, tmp_path / g.VARIABLES)
     assert g.main(["--check", "--root", str(tmp_path)]) == 0
     (tmp_path / "content/accuracy/_generated/old.md").write_text(g.HEADER + "x", encoding="utf-8")
     assert g.main(["--check", "--root", str(tmp_path)]) == 1
@@ -200,28 +215,40 @@ def test_limitation_anchor_covers_every_item_page():
     assert set(g.LIMITATION_ANCHOR.values()) <= ids, set(g.LIMITATION_ANCHOR.values()) - ids
 
 
-def test_airports_payload_merges_both_lists():
-    import gen_accuracy_tables as g
+def test_airports_payload_has_every_airport():
     data = lookup("airports")
     assert data["scope"] == "airports"
     codes = [a["icao"] for a in data["airports"]]
     assert len(codes) == len(set(codes))
-    union = ({r["airport"] for r in g.read(g.ROOT, "airport_accuracy_europe.csv")}
-             | {r["airport"] for r in g.read(g.ROOT, "airport_accuracy_world.csv")})
-    assert set(codes) == union
+    # In traffic order: the ranks worldwide are 1, 2, 3, ...
+    assert [a["ranks"]["all"] for a in data["airports"]] == list(range(1, len(codes) + 1))
     airports = {a["icao"]: a for a in data["airports"]}
-    assert airports["LTFM"]["ranks"] == {"europe": 1, "world": 16}
-    assert airports["LTFM"]["source"] == "europe"
+    assert airports["LTFM"]["ranks"]["europe"] == 1
+    assert airports["LTFM"]["continent"] == "Europe" and airports["LTFM"]["country"] == "TR"
     assert "ground" in airports["LTFM"]["flags"]
     assert airports["KATL"]["ranks"]["europe"] is None
     assert airports["KATL"]["where"] == "outside Europe"
-    assert airports["KATL"]["source"] == "world"
-    assert airports["KATL"]["movements"] == {"nm": 230, "opdi": 7241}
-    # LTFM's rows are the European ones (with airport records as the reference).
-    assert data["rows"]["LTFM"]["ATOT"][3] == 0
-    for a in data["airports"]:
-        for m in data["main"]:
-            assert m["item"] in data["rows"][a["icao"]], (a["icao"], m["item"])
+    assert airports["KATL"]["movements"] == {"all": 150389, "nm": 4559, "opdi": 150389}
+    assert airports["EBBR"]["where"] == "airport records"
+    # LTFM's take-off times are compared with the airport records.
+    assert airport_rows("LTFM")["ATOT"][3] == 0
+
+
+def test_airports_payload_regions_count_their_airports():
+    from collections import Counter
+    data = lookup("airports")
+    continents = Counter(a["continent"] for a in data["airports"])
+    countries = Counter(a["country"] for a in data["airports"] if a["country"])
+    for r in data["regions"]:
+        kind, key = r["key"].split(":", 1)
+        assert r["airports"] == (continents if kind == "continent" else countries)[key], r
+    assert data["regions"][0]["name"] == "Europe"
+    # Within a region the ranks run from 1: the busiest-N filter keeps N airports or all of them.
+    for kind, field in (("continent", "continent"), ("country", "country")):
+        counts = continents if kind == "continent" else countries
+        for key, n in counts.items():
+            ranks = sorted(a["ranks"][kind] for a in data["airports"] if a[field] == key)
+            assert ranks == list(range(1, n + 1)), (kind, key)
 
 
 def test_items_carry_limits():
@@ -253,5 +280,60 @@ def test_airports_include_keeps_anchors():
 def test_old_scopes_are_not_generated():
     import gen_accuracy_tables as g
     wanted = {p.name for p in g.build(g.ROOT)}
-    assert not {n for n in wanted if n.endswith("lookup.md") or n.endswith(".json")} - {"airports_lookup.md", "overall_lookup.md", "accuracy_lookup_airports.json", "accuracy_lookup_overall.json"}
+    names = {p.name for p in g.build(g.ROOT) if p.parent.name != "airports"}  # airports/: one file per airport
+    assert not {n for n in names if n.endswith("lookup.md") or n.endswith(".json")} - {"airports_lookup.md", "overall_lookup.md", "accuracy_lookup_airports.json", "accuracy_lookup_overall.json"}
     assert "accuracy_lookup_airports.json" in wanted
+
+
+def test_label_rules_are_those_of_the_tool():
+    import gen_accuracy_tables as g
+    from accuracy import scoring
+    assert (g.HIGH_PCT, g.PARTIAL_PCT, g.GOOD_PCT, g.FAIR_PCT) == (
+        scoring.HIGH_PCT, scoring.PARTIAL_PCT, scoring.GOOD_PCT, scoring.FAIR_PCT)
+    assert (g.MIN_REFERENCE, g.MIN_COMPARED) == (scoring.MIN_REFERENCE, scoring.MIN_COMPARED)
+
+
+def test_pooling_all_european_airports_gives_the_region_totals():
+    """The busiest-N cards are pooled from the airports' counts; pooled over every
+    European airport, the airport-records rows equal the tool's own totals."""
+    import gen_accuracy_tables as g
+    rows = g.read_gz(g.ROOT, g.ALL_AIRPORTS)
+    pooled = g.pooled_airport_rows([r for r in rows if r["continent"] == "Europe"])
+    region = next(x for x in lookup("overall")["regions"] if x["key"] == "continent:Europe")["rows"]
+    for item in ("ATOT", "ALDT", "AOBT", "AIBT", "flight list: STND_DEP"):
+        a, b = pooled[item][0], region[item][0]
+        assert a[0] == b[0] == 0, item  # airport records
+        assert a[6:11] == b[6:11], (item, a, b)
+        assert a[13] == b[13], item
+
+
+def test_top_cards_exist_only_below_the_number_of_airports():
+    data = lookup("overall")
+    top = data["top"]
+    assert set(top["global"]) == {"10", "20", "50", "100", "200", "500"}
+    assert set(top["country:PT"]) == {"10", "20"}  # 29 airports
+    assert "ATOT" in top["continent:Europe"]["10"]
+
+
+def test_code_refs_find_definitions():
+    import gen_code_refs as g
+    src = "X = 1\nLIMIT: int = 5\n\nclass Foo:\n    a = 1\n\n    def bar(self):\n        pass\n\n" \
+          "    @staticmethod\n    def baz():\n        pass\n\ndef bar():\n    pass\n"
+    assert g.module_of("src/opdi/pipeline/flights.py") == "opdi.pipeline.flights"
+    assert [g.find_line(src, s) for s in ("X", "LIMIT", "Foo", "Foo.bar", "Foo.baz", "bar")] == [1, 2, 4, 7, 11, 14]
+    assert g.find_line(src, "nope") is None and g.find_line(src, "Foo.nope") is None
+
+
+def test_code_refs_cover_every_algorithm_page():
+    import yaml
+    import gen_code_refs as g
+    import check_site
+    spec = yaml.safe_load((g.ROOT / g.SOURCE).read_text(encoding="utf-8"))
+    pages = {p.stem for p in (g.ROOT / "content/algorithms").glob("*.qmd")
+             if p.name not in check_site.ALGORITHM_PAGES_WITHOUT_TEMPLATE}
+    assert set(spec["pages"]) == pages
+    assert len(spec["commit"]) == 40
+    for page in pages:
+        text = (g.ROOT / "content/algorithms" / f"{page}.qmd").read_text(encoding="utf-8")
+        assert f"{{{{< include _generated/code_{page}.md >}}}}" in text, page
+        assert (g.ROOT / g.OUT_DIR / f"code_{page}.md").is_file(), page

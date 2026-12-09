@@ -1,6 +1,6 @@
 ---
 title: "Releases"
-description: "What changed in OPDI release v2.0.0 compared with release v0.0.2, how to move code from the old files and names to the new ones, and the files of release v0.0.2 with how they were computed."
+description: "What changed in OPDI release v2.0.0 compared with release v1.4.0, how to move code from the old files and names to the new ones, and the files of release v1.4.0 with how they were computed."
 aliases:
   - v0.0.2.html
   - /flight-list-data.html
@@ -38,7 +38,7 @@ fill_dates <- function(path) {
 
 What changed in release `r cfg$release` since release `r cfg$previous_release`,
 and a table to move code from the old files and names to the new ones. The
-page ends with the [Release v0.0.2](#release-v002) section: its files for
+page ends with the [Release v1.4.0](#release-v1) section: its files for
 download, and how it was computed.
 
 ```{r status}
@@ -58,7 +58,11 @@ if (v2_current) {
 
 A **release** is a set of files produced by one version of the OPDI software,
 with one set of names and meanings. Every row says which release it belongs
-to, in its column `release`. Older releases are on the [Roadmap](../roadmap.qmd#past-releases).
+to, in its column `release`. The first number of a release changes when its
+files, names or meanings change, so that code must be adapted: the v1 releases
+(v1.0.0 to v1.4.0) share one layout, and release v2.0.0 is the first with the
+new one. The other numbers change when methods are improved or months are
+added. Older releases are on the [Roadmap](../roadmap.qmd#past-releases).
 
 ## What is new in release v2.0.0
 
@@ -112,7 +116,7 @@ arrival (`movement_dep`, `movement_arr`). Column names are in lower case.
 ### One flight across a reception gap
 
 When an aircraft is out of range of every receiver for more than 30 minutes,
-for example over an ocean, release v0.0.2 started a new flight after the gap.
+for example over an ocean, release v1.4.0 started a new flight after the gap.
 Release v2.0.0 keeps one flight when the data on both sides fit one continuous
 flight (see [Track identity](../algorithms/tracks.qmd)). Long flights are
 therefore more often one row, with both airports.
@@ -135,18 +139,20 @@ therefore more often one row, with both airports.
 These names stay, but their meaning or method changed. Check code that uses
 them.
 
-| Name | In release v0.0.2 | In release v2.0.0 |
+| Name | In release v1.4.0 | In release v2.0.0 |
 |---|---|---|
 | `top-of-climb`, `top-of-descent` | The start and end of the cruise, from flight phases. | The method of EUROCONTROL's vertical flight efficiency indicators (see [Vertical events](../algorithms/tops.qmd)). |
 | `flight_id` (`ID`) | Built from the address, the call sign and the month. | Built from the address and the time of the first position (see [Dictionary](dictionary.qmd#identifiers)). The identifiers of the two releases do not match. |
 | `adep`, `ades` | Nearest airport within 30 NM, from positions below 4,000 ft. | A new method that can also leave an airport undecided (see [Departure and destination airports](../algorithms/airports.qmd)). |
 
-## Moving from v0.0.2 {#moving-from-v0.0.2}
+## Moving from v1.4.0 {#moving-from-v1}
 
-Each file, column or event type of release v0.0.2, and what replaces it in
+[]{#moving-from-v0.0.2}
+
+Each file, column or event type of release v1.4.0, and what replaces it in
 release v2.0.0.
 
-| Release v0.0.2 | Release v2.0.0 |
+| Release v1.4.0 | Release v2.0.0 |
 |---|---|
 | `flight_list/flight_list_YYYYMM.parquet`, one file per month | `flight_list/flight_list_YYYYMMDD.parquet`, one file per day |
 | `flight_events/flight_events_YYYYMMDD_YYYYMMDD.parquet`, one file per ten days | `flight_events/flight_events_YYYYMMDD.parquet`, one file per day |
@@ -168,25 +174,27 @@ release v2.0.0.
 
 ### Getting the old shapes
 
-Views give the data the shape of release v0.0.2, for code written for it.
+Views give the data the shape of release v1.4.0, for code written for it.
 They have the same names in Trino and in DuckDB.
 
 | Old shape | Trino and DuckDB view | Python reader |
 |---|---|---|
-| Flight list (lower-case names and order of v0.0.2, 16 columns) | `flight_list_v0` | `published.as_flight_list_v0(flights)` |
+| Flight list (lower-case names and order of v1.4.0, 16 columns) | `flight_list_v0` | `published.as_flight_list_v0(flights)` |
 | Flight events (without measurements) | `events` | `published.as_events(events)` |
 | Measurements (one row per value) | `measurements` | `published.as_measurements(events)` |
 
 The views change the shape, not the content: rows follow the methods of release v2.0.0. Identifiers are text
-and do not match the 64-bit integer identifiers of release v0.0.2, so rows
-cannot be joined to v0.0.2 files by identifier. The column `version` holds the
-version of each method, not "v0.0.2". In the `measurements` view every event
+and do not match the 64-bit integer identifiers of release v1.4.0, so rows
+cannot be joined to v1.4.0 files by identifier. The column `version` holds the
+version of each method, not the release. In the `measurements` view every event
 has one row for the distance flown and one for the time passed, even when the
-value is empty, as in release v0.0.2; other measurement types have a row only
+value is empty, as in release v1.4.0; other measurement types have a row only
 when they have a value. The old flight list view leaves out the columns that
-release v0.0.2 did not have.
+release v1.4.0 did not have.
 
-## Release v0.0.2 {#release-v002}
+## Release v1.4.0 {#release-v1}
+
+[]{#release-v002}
 
 ```{r status-v002}
 #| results: asis
@@ -195,13 +203,13 @@ if (v2_current) {
   cat("::: {.callout-note appearance=\"simple\"}\n",
       "Release ", version, " is the **previous** release. ",
       "For new work, use release ", cfg$release, ": see [Data](index.qmd) and ",
-      "[Moving from v0.0.2](#moving-from-v0.0.2), which explains how to move code from ",
+      "[Moving from v1.4.0](#moving-from-v1), which explains how to move code from ",
       "one to the other.\n:::\n", sep = "")
 } else {
   cat("::: {.callout-note appearance=\"simple\"}\n",
       "Release ", version, " is the release available today. Release ", cfg$release,
       ", described in the rest of OPDI Data, is being produced and will replace it. ",
-      "[Moving from v0.0.2](#moving-from-v0.0.2) explains what changes.\n:::\n", sep = "")
+      "[Moving from v1.4.0](#moving-from-v1) explains what changes.\n:::\n", sep = "")
 }
 ```
 
@@ -209,7 +217,10 @@ if (v2_current) {
 **Coverage:** `r labs$month_range(start_date, end_date)`, a box around Europe | **Last refresh:** `r cfg$refresh_label` | **Version:** `r version`
 :::
 
-### What release v0.0.2 contains
+The files of release v1.4.0 are still served under their first address,
+which keeps the folder name `v002`.
+
+### What release v1.4.0 contains
 
 Release `r version` has three tables, each split into files of several days:
 
@@ -232,7 +243,7 @@ day: `flight_events_20220101_20220111.parquet` holds 1 to 10 January 2022.
 
 ```{mermaid}
 %%| label: fig-er-diagram
-%%| fig-cap: "The tables of release v0.0.2 and how they relate. An event belongs to one flight; a measurement belongs to one event. The trajectory is not published by OPDI: it is the OpenSky Network's own position reports of the flight."
+%%| fig-cap: "The tables of release v1.4.0 and how they relate. An event belongs to one flight; a measurement belongs to one event. The trajectory is not published by OPDI: it is the OpenSky Network's own position reports of the flight."
 
 erDiagram
     FLIGHT {
@@ -434,7 +445,7 @@ One file per ten days, over the same periods as the flight events.
 
 :::
 
-### How release v0.0.2 was computed
+### How release v1.4.0 was computed
 
 An earlier version of the OPDI software produced release `r version`. Its
 methods differ from those in [OPDI Algorithms](../algorithms/index.qmd), which

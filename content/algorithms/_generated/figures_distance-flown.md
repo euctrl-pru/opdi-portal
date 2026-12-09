@@ -2,10 +2,10 @@
 
 | What | Kind | Value | Out of | Label | Compared with |
 |---|---|---|---|---|---|
-| Recorded flights with a distance flown | availability | 96.1 % | 96,390 | high | Network Manager data (Europe) |
-| Distance flown over the recorded route length: median | accuracy | 0.99 | 92,640 |  | Network Manager data (Europe) |
-| Flights whose distance flown is within 10 % of the route length | accuracy | 80.2 % | 92,640 | good | Network Manager data (Europe) |
+| Recorded flights with a distance flown | availability | 96.5 % | 2,029,911 | high | Network Manager data (Europe) |
+| Distance flown over the recorded route length: median | accuracy | 0.99 | 1,958,793 |  | Network Manager data (Europe) |
+| Flights whose distance flown is within 10 % of the route length | accuracy | 79.0 % | 1,958,793 | fair | Network Manager data (Europe) |
 
-: Three days together (10, 14 and 17 June 2026). "Out of" is the number of flights, records or compared values the share is computed over, to four significant figures. {.striped}
+: 61 days together (August and September 2026). "Out of" is the number of flights, records or compared values the share is computed over, to four significant figures. {.striped}
 
-Per airport: every item at the 100 busiest European airports and the 100 busiest airports worldwide, as [files to download](../accuracy/airports.qmd#all-items).
+Per airport: every item at every airport, as [files to download](../accuracy/index.qmd#all-items).

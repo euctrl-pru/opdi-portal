@@ -1,0 +1,270 @@
+---
+title: "Airport coverage"
+description: "How much of each flight OpenSky's receivers hear at each European airport, on the ground and in the air: a snapshot of the PRC's airport coverage research."
+toc: false
+---
+
+```{r setup}
+#| include: false
+library(leaflet)
+library(htmltools)
+library(jsonlite)
+# Render in UTF-8 whatever the machine's locale: airport names (Nevşehir,
+# İstanbul) and the dots and dashes of the popups stay as they are.
+invisible(Sys.setlocale("LC_CTYPE", "en_US.UTF-8"))
+
+# A snapshot of github.com/euctrl-pru/opensky-airport-coverage, copied into
+# assets/coverage/ (see its README.md). Every figure below comes from those files.
+cov_dir <- "../../assets/coverage"
+apdf <- read.csv(file.path(cov_dir, "ranking_tier_a_2026.csv"), encoding = "UTF-8")   # measured: APDF airports
+all  <- read.csv(file.path(cov_dir, "ranking_tier_b_2026.csv"), encoding = "UTF-8")   # every ranked airport
+man  <- fromJSON(file.path(cov_dir, "_manifest.json"))
+off  <- man$source_manifest_entries$flight_offsets_2026.parquet
+
+nm <- all[all$t_source == "nm_inferred", ]
+# The airports measured with APDF are those of the APDF table.
+nm <- nm[!nm$icao %in% apdf$icao, ]
+
+# The repository's bands (oac.labels.RATINGS), from the best down.
+bands <- data.frame(
+  name = c("Excellent", "Good", "Partial", "Poor", "None"),
+  from = c(0.90, 0.60, 0.30, 0.05, 0),
+  what = c("Tracked throughout, on the ground and in the air.",
+           "Most of each movement observed, with some gaps.",
+           "Roughly half of a typical movement is missed.",
+           "Only fragments of the ground movement are received.",
+           "Aircraft are effectively invisible until airborne."),
+  # One hue, light (None) to dark (Excellent); validated as an ordinal ramp.
+  col = c("#0e3d7e", "#1b64be", "#257de0", "#519ced", "#84b9f3")
+)
+band_of <- function(x) {
+  out <- rep(NA_character_, length(x))
+  for (i in rev(seq_len(nrow(bands)))) out[!is.na(x) & x >= bands$from[i]] <- bands$name[i]
+  out
+}
+
+# APDF airports: the coverage score of the research (detection x ground reception,
+# taxi-out and taxi-in). Network Manager airports: an estimate from the taxi-out
+# alone, over Network Manager's predicted taxi window.
+apdf$score <- apdf$coverage_index
+apdf$band  <- band_of(apdf$score)
+nm$score   <- (nm$detection_pct / 100) * nm$dep_signal_p50
+nm$band    <- band_of(nm$score)
+
+days  <- regmatches(off$notes, gregexpr("\\d{4}-\\d{2}-\\d{2}", off$notes))[[1]]
+d     <- as.Date(days)
+period_text <- paste0(as.integer(format(min(d), "%d")), "\u2013", as.integer(format(max(d), "%d")), " ",
+                      format(max(d), "%B %Y"))
+n_days    <- length(days)
+n_flights <- off$inputs$ground_truth_flights
+n_all     <- nrow(apdf) + nrow(nm)
+fmt <- function(x) format(x, big.mark = ",", scientific = FALSE, trim = TRUE)
+pct <- function(x) sprintf("%.0f %%", 100 * x)
+
+good_apdf  <- sum(apdf$band %in% c("Excellent", "Good"))
+silent_nm  <- mean(!is.na(nm$dep_signal_p50) & nm$dep_signal_p50 == 0)
+min_n      <- man$source_manifest_entries$ranking_tier_a_2026.csv$inputs$min_n
+nm_none     <- nm[!is.na(nm$band) & nm$band == "None", ]
+nm_none_off <- median(nm_none$off_s_p50, na.rm = TRUE) / 60
+nm_none_all <- sum(nm_none$dep_no_ground_pct == 100, na.rm = TRUE)
+mv_nm       <- median(nm$n_gt)
+mv_apdf     <- median(apdf$n_gt)
+med_detect <- median(all$detection_pct, na.rm = TRUE)
+```
+
+How much of a flight does OpenSky hear at an airport? Where receivers stand
+near the airport, aircraft are followed from the stand to the runway and back;
+elsewhere they appear only once airborne. This decides which OPDI items exist
+there: **block times, stands and surface events need reception on the
+ground**, take-off and landing times only near the runway. The figures are a
+snapshot of the independent EUROCONTROL Performance Review Commission's
+[airport coverage research](https://github.com/euctrl-pru/opensky-airport-coverage),
+over `r n_days` days, `r period_text`.
+
+```{r tiles}
+#| echo: false
+tile <- function(value, label, note) {
+  div(class = "cov-tile",
+      div(class = "cov-tile-value", value),
+      div(class = "cov-tile-label", label),
+      div(class = "cov-tile-note", note))
+}
+div(class = "cov-tiles",
+  tile(fmt(n_all), "airports in the European area",
+       sprintf("%s flights over %s days", fmt(n_flights), n_days)),
+  tile(fmt(nrow(apdf)), "measured with APDF data",
+       sprintf("%s of them heard well (Good or Excellent)", good_apdf)),
+  tile(fmt(nrow(nm)), "estimated with Network Manager data",
+       sprintf("at %s of them nothing is heard during the taxi-out", pct(silent_nm))),
+  tile(sprintf("%.1f %%", med_detect), "of flights seen at all",
+       "the median airport: in the air, nearly every flight is heard")
+)
+```
+
+```{=html}
+<div class="cov-elsewhere">
+  <div class="cov-elsewhere-text">
+    <strong>Worldwide coverage, at every altitude.</strong> OpenSky's own network
+    coverage map shows how low aircraft are heard, everywhere in the world, from
+    day to day. This page covers European airports only.
+  </div>
+  <a class="btn btn-primary cov-elsewhere-btn" href="https://opensky-network.org/about/network">OpenSky coverage map →</a>
+</div>
+```
+
+## Look up an airport {#lookup}
+
+```{r lookup-data}
+#| echo: false
+# One record per airport for the search and the card (assets/js/coverage-lookup.js),
+# from the same snapshot as the map. Figures a Network Manager airport cannot have
+# (its taxi-in, and the track end, which would be measured against an estimated
+# landing time) are left out.
+keep <- c("icao", "name", "n_gt", "n_gt_dep", "n_gt_arr", "detection_pct", "detection_pct_dep",
+          "detection_pct_arr", "dep_signal_p50", "arr_signal_p50", "dep_continuity_p50",
+          "arr_continuity_p50", "dep_no_ground_pct", "arr_no_ground_pct", "dep_full_capture_pct",
+          "arr_full_capture_pct", "off_s_p50", "land_s_p50", "taxi_out_median_s", "taxi_in_median_s",
+          "dep_max_gap_median_s", "arr_max_gap_median_s", "fragmented_pct_dep", "fragmented_pct_arr",
+          "merged_pct_dep", "merged_pct_arr", "score", "band")
+a_rec <- cbind(apdf[, keep], kind = "apdf")
+n_rec <- cbind(nm[, keep], kind = "nm")
+n_rec[, c("arr_signal_p50", "arr_continuity_p50", "arr_no_ground_pct", "arr_full_capture_pct",
+          "land_s_p50", "taxi_in_median_s", "arr_max_gap_median_s")] <- NA
+recs <- rbind(a_rec, n_rec)
+recs <- recs[order(-recs$n_gt), ]
+# Airports that also have a card on Availability and accuracy.
+acc_icao <- fromJSON("../../assets/pages/accuracy_lookup_airports.json")$airports$icao
+recs$accuracy_card <- recs$icao %in% acc_icao
+payload <- list(
+  period = period_text,
+  bands = bands[, c("name", "from", "what", "col")],
+  airports = recs
+)
+tagList(
+  tags$script(type = "application/json", id = "cov-data",
+              HTML(toJSON(payload, dataframe = "rows", na = "null", digits = 4, auto_unbox = TRUE))),
+  div(class = "acc-lookup cov-lookup", id = "cov-lookup",
+      p(class = "acc-muted", "The search needs JavaScript; every figure is also in the downloads below.")),
+  tags$link(rel = "stylesheet", href = "../../assets/css/accuracy-lookup.css"),
+  tags$script(src = "../../assets/js/coverage-lookup.js", defer = NA)
+)
+```
+
+## Coverage per airport {#map}
+
+```{r map}
+#| echo: false
+#| out-width: "100%"
+#| fig-height: 5.5
+popup <- function(r, measured) {
+  sprintf(paste0(
+    "<strong>%s</strong> (%s)<br>%s: <strong>%s</strong>%s<br>",
+    "Flights seen at all: %.1f %% of %s<br>%s"),
+    htmlEscape(r$name), r$icao,
+    if (measured) "Coverage" else "Estimated coverage",
+    ifelse(is.na(r$band), "not rated", r$band),
+    ifelse(is.na(r$score), "", sprintf(" (%.2f)", r$score)),
+    r$detection_pct, fmt(r$n_gt),
+    if (measured) sprintf("Taxi-out received: %s · taxi-in received: %s<br>Measured with APDF data",
+                          ifelse(is.na(r$dep_signal_p50), "–", pct(pmin(r$dep_signal_p50, 1))),
+                          ifelse(is.na(r$arr_signal_p50), "–", pct(pmin(r$arr_signal_p50, 1))))
+    else sprintf("Taxi-out received (estimated window): %s<br>Estimated with Network Manager data; no taxi-in",
+                 ifelse(is.na(r$dep_signal_p50), "–", pct(pmin(r$dep_signal_p50, 1)))))
+}
+with_card <- function(html, icao) paste0(html, sprintf('<br><a href="#airport-%s">Open its card</a>', icao))
+col_of <- function(b) ifelse(is.na(b), "#a3a9ae", bands$col[match(b, bands$name)])
+
+m <- leaflet(options = leafletOptions(scrollWheelZoom = FALSE)) |>
+  addProviderTiles(providers$Esri.WorldGrayCanvas) |>
+  # Network Manager airports: rings, an estimate.
+  addCircleMarkers(data = nm, lng = ~lon, lat = ~lat, radius = 5,
+                   color = col_of(nm$band), weight = 2.5, opacity = 1,
+                   fill = TRUE, fillColor = "#ffffff", fillOpacity = 0.9,
+                   label = ~sprintf("%s (%s): estimated %s", name, icao, ifelse(is.na(band), "not rated", band)),
+                   popup = vapply(seq_len(nrow(nm)), function(i) with_card(popup(nm[i, ], FALSE), nm$icao[i]), ""),
+                   group = "Network Manager airports (estimated)") |>
+  # APDF airports: filled dots, measured; drawn last, on top, with a white ring.
+  addCircleMarkers(data = apdf, lng = ~lon, lat = ~lat, radius = 6.5,
+                   color = "#ffffff", weight = 2, opacity = 1,
+                   fillColor = col_of(apdf$band), fillOpacity = 1,
+                   label = ~sprintf("%s (%s): %s", name, icao, ifelse(is.na(band), "not rated", band)),
+                   popup = vapply(seq_len(nrow(apdf)), function(i) with_card(popup(apdf[i, ], TRUE), apdf$icao[i]), ""),
+                   group = "APDF airports (measured)") |>
+  addLayersControl(overlayGroups = c("APDF airports (measured)", "Network Manager airports (estimated)"),
+                   options = layersControlOptions(collapsed = FALSE)) |>
+  fitBounds(-12, 33, 36, 64)
+legend <- div(class = "cov-legend",
+  span(class = "cov-legend-title", "Coverage"),
+  lapply(seq_len(nrow(bands)), function(i)
+    span(class = "cov-key", span(class = "cov-swatch", style = sprintf("background:%s", bands$col[i])), bands$name[i])),
+  span(class = "cov-key cov-key-sep", span(class = "cov-swatch cov-swatch-dot"), "filled: measured (APDF)"),
+  span(class = "cov-key", span(class = "cov-swatch cov-swatch-ring"), "ring: estimated (Network Manager)"))
+tagList(legend, m)
+```
+
+Click an airport for its figures, and open its card above. Busier airports send APDF data, so the
+dots are the larger airports and the rings mostly regional ones.
+
+**Why most rings are None:** `r nrow(nm_none)` of the `r nrow(nm)` Network
+Manager airports are small regional airports (a median of `r round(mv_nm)`
+movements in the sample, against `r round(mv_apdf)` at an APDF airport) where
+aircraft are first heard once airborne: their tracks start a median of
+`r sprintf("%.0f", nm_none_off)` min after take-off, and at
+`r nm_none_all` of them no departure was heard on the ground at all. Nothing
+is heard there in the taxi-out because no receiver is close enough, not
+because the window is estimated.
+
+## Two ways of measuring {#apdf-nm}
+
+What can be measured at an airport depends on the times known for its
+flights, the same two references as on [Availability and accuracy](index.qmd).
+
+```{r two-ways}
+#| echo: false
+#| results: asis
+cat(sprintf('
+| | **APDF airport** (%s) | **Network Manager airport** (%s) |
+|---|---|---|
+| Times known | Off-block, take-off, landing and in-block, recorded by the airport | Off-block plus a *predicted* taxi time; no landing or in-block time |
+| What is measured | Whether a flight is heard at all, and how much of its taxi-out **and** taxi-in is heard | Whether a flight is heard at all, and how much of its *predicted* taxi-out is heard |
+| On the map | A filled dot: a measurement | A ring: an estimate, taxi-out only |
+', nrow(apdf), nrow(nm)))
+```
+
+**The coverage score** is the share of flights heard at all, times the share
+of the expected position reports received while taxiing (a report every
+`r 5` seconds of the taxi). It runs from `r 0` (nothing heard on the
+ground) to `r 1` (every report received). Each band is explained in the
+map's popups and on each airport's card.
+
+::: {.callout-note collapse="true"}
+## Scope and limitations of this research
+
+- **A snapshot:** `r n_days` days of `r format(max(d), "%B %Y")`. Reception
+  changes with the season and as receivers are added or removed.
+- **The European area only:** airports inside the area OPDI ingests
+  (Europe, with North Africa and Turkey), with at least
+  `r min_n` movements in the sample.
+- **Coverage as OPDI sees it:** after OPDI's filtering and thinning of the
+  position reports, not OpenSky's raw feed. The research cut its own tracks,
+  so its figures can differ slightly from the published OPDI files.
+- **Network Manager airports are estimates:** their taxi window is predicted,
+  and nothing ends a taxi-in, so only the taxi-out is scored.
+- **Short gaps are invisible:** the taxi is checked in half-minute slices.
+- **Track errors** (a flight split in two or merged with another) make
+  coverage look lower or higher than it is.
+
+The method, the per-flight data and every column are described in the
+[research repository](https://github.com/euctrl-pru/opensky-airport-coverage).
+:::
+
+For coverage worldwide, see OpenSky's
+[network coverage map](https://opensky-network.org/about/network). To improve
+coverage at an airport, a receiver can be hosted there: see
+[OPDI Sensors](../sensors/index.qmd).
+
+**Downloads:**
+[APDF airports](../../assets/coverage/ranking_tier_a_2026.csv) (CSV),
+[every airport](../../assets/coverage/ranking_tier_b_2026.csv) (CSV),
+[every airport, every column](../../assets/coverage/airport_stats_2026.csv) (CSV),
+[where the data come from](../../assets/coverage/README.md).

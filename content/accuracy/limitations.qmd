@@ -12,8 +12,8 @@ pick up: where no receiver hears an aircraft, nothing can be computed, and
 most limits come from that. A found event can still be wrong; a missing one
 says nothing about what the aircraft did
 ([found is not the same as correct](index.qmd#two-measures-availability-and-accuracy)).
-The shares and times on this page are over three days taken together:
-10, 14 and 17 June 2026.
+The shares and times on this page are over every day of {{< var accuracy.period >}}
+taken together, except where a figure gives its own days.
 
 ## Summary
 
@@ -51,7 +51,7 @@ near the ground.
 - Cruise events are found almost everywhere, runway events at fewer
   airports, stand events at fewer still. A missing block time, runway event
   or surface event mostly means the surface was not heard, not that nothing
-  happened ([airports where ground events are nearly absent](airports.qmd#ground-reception)).
+  happened ([airports where ground events are nearly absent](index.qmd#ground-reception)).
 - Aircraft without ADS-B, or not broadcasting it, are not in the data.
 - ADS-C reports, sent by satellite mainly over the oceans, are not used,
   so the ocean gaps stay.
@@ -79,8 +79,8 @@ flights is divided, and the flight list has one row per flight.
   against a schedule cannot be computed from OPDI alone.
 - A flight split into two tracks gives two rows in the flight list.
 - A track with a landing followed at least five minutes later by a take-off
-  holds several flights: [0.5 %]{.measured} of the tracks,
-  [874 to 937]{.measured} a day. Each flight has its own row
+  holds several flights: on 10, 14 and 17 June 2026, [0.5 %]{.measured}
+  of the tracks, [874 to 937]{.measured} a day. Each flight has its own row
   ([how a track is divided](../algorithms/tracks.qmd#flights-of-a-track)). A
   touch-and-go, a go-around and a rejected take-off do not divide a track.
 - Placeholder addresses sent by some transponders (`000000`, `000001`,
@@ -164,12 +164,12 @@ in that day's files ([Data](../data/index.qmd#which-day-a-flight-belongs-to)).
   track first heard in the air descends.
 - `ades` is empty when the track ends without descending near a candidate
   airport (reception lost in cruise or far out).
-- [24.1 %]{.measured} of the flights had no
-  `adep` and [35.6 %]{.measured} no `ades`.
+- [25.5 %]{.measured} of the flights had no
+  `adep` and [36.6 %]{.measured} no `ades`.
 - At a few busy European airports OPDI names the airport as destination of
   only a small share of the recorded arrivals, because the OpenSky data hold
   no reports near the ground there
-  ([where no take-off or landing time exists](airports.qmd#no-times)).
+  ([where no take-off or landing time exists](index.qmd#no-times)).
 
 ### When it can be wrong
 
@@ -190,7 +190,7 @@ in that day's files ([Data](../data/index.qmd#which-day-a-flight-belongs-to)).
 
 - When the address is not in the OpenSky aircraft database of October 2024:
   aircraft registered later, military aircraft and many light aircraft.
-- [17.2 %]{.measured} of the flights the
+- [18.4 %]{.measured} of the flights the
   Network Manager records had no type in OPDI.
 
 ### When it can be wrong
@@ -260,23 +260,23 @@ the airport.
 - A take-off first received more than 1,500 ft above the track's ground
   altitude at the airport gets no take-off time.
 - Some busy European airports have no take-off or landing time at all on the
-  three days measured: the OpenSky data hold no reports near the ground there
-  ([where no take-off or landing time exists](airports.qmd#no-times)).
+  days measured: the OpenSky data hold no reports near the ground there
+  ([where no take-off or landing time exists](index.qmd#no-times)).
 
 ### When it can be wrong
 
 - Runway-window times (`info.method` = `legacy`) are the first or last report
   of the climb or descent, so less precise:
-  [94.3 %]{.measured} of the runway-pass take-off times and
-  [91.5 %]{.measured} of the runway-window ones were within 60 s of the
-  EUROCONTROL APDF airport data; for landings, [97.1 %]{.measured} and [87.9 %]{.measured}.
+  [94.4 %]{.measured} of the runway-pass take-off times and
+  [90.2 %]{.measured} of the runway-window ones were within 60 s of the
+  EUROCONTROL APDF airport data; for landings, [96.3 %]{.measured} and [89.2 %]{.measured}.
 - Where reception starts at lift-off or ends over the threshold, the time
   comes from a report up to 1,500 ft above the ground; `info.at_track_edge`
   marks the track's first or last report.
 - At a few airports the runway named, or the take-off time, mostly disagrees
   with the records; at Malta the records disagree with the aircraft's own
   track
-  ([where an item is unreliable](airports.qmd#unreliable)).
+  ([where an item is unreliable](index.qmd#unreliable)).
 - With no ground report at the airport, height is measured above the
   published elevation, so low or high pressure moves the 15 ft crossing
   (`info.height_reference` = `elevation`).
@@ -322,17 +322,17 @@ the airport.
 - Often: they need reception at the stand and on the taxiway, and a stand
   passage in the track. An arrival with no position or speed after the
   landing roll gets no in-block time.
-- [35.1 %]{.measured} of the recorded
-  off-blocks had an `AOBT` and [33.4 %]{.measured} of the recorded in-blocks
+- [39.4 %]{.measured} of the recorded
+  off-blocks had an `AOBT` and [37.6 %]{.measured} of the recorded in-blocks
   an `AIBT`.
 - **The main limit:** an off-block time needs the aircraft to be received on
   its stand before it leaves. On 14 June 2026 that was so for
   [15 %]{.measured} of the departures in the EUROCONTROL APDF airport data.
-- At [38]{.measured} of the 100 busiest European airports almost no aircraft
+- At [31]{.measured} of the 100 busiest European airports almost no aircraft
   is received on the ground
-  ([where ground events are nearly absent](airports.qmd#ground-reception)).
-- At the airports whose stands are received, [38 %]{.measured} of the
-  departures are received before off-block, against [73 %]{.measured} of the
+  ([where ground events are nearly absent](index.qmd#ground-reception)).
+- At the airports whose stands are received, on 14 June 2026,
+  [38 %]{.measured} of the departures are received before off-block, against [73 %]{.measured} of the
   arrivals after in-block: the transponder is switched on during or after
   push-back.
 
@@ -343,18 +343,19 @@ the airport.
   received: late. A stand with few reports with a position also makes it
   late.
 - `info.first_seen_on` says where the aircraft was when first received on the
-  ground. Within 60 s of the EUROCONTROL APDF airport data:
+  ground. Within 60 s of the EUROCONTROL APDF airport data, on 10, 14 and
+  17 June 2026:
   [67.4 %]{.measured} of the off-block times first seen on a stand (median
   difference [39 s]{.measured}), [63.1 %]{.measured} on an apron
   ([44 s]{.measured}) and [9.6 %]{.measured} on a taxiway
   ([329 s]{.measured}). Leave out the times first seen on a taxiway.
-- Off-block times are often late: [48.6 %]{.measured} are within 60 s of the
-  EUROCONTROL APDF airport data, with a median difference of [64 s]{.measured}, and over
-  the differences of up to 300 s they are on average [63.9 s]{.measured}
-  later. When the aircraft was received at the stand before off-block,
-  [78.7 %]{.measured} are within 60 s (median [29 s]{.measured}). In-block
+- Off-block times are often late: [47.9 %]{.measured} are within 60 s of the
+  EUROCONTROL APDF airport data, with a median difference of [65 s]{.measured}, and over
+  the differences of up to 300 s they are on average [62.9 s]{.measured}
+  later. When the aircraft was received at the stand before off-block
+  (10, 14 and 17 June 2026), [78.7 %]{.measured} are within 60 s (median [29 s]{.measured}). In-block
   times are closer: a median of [34 s]{.measured}, and on average
-  [18.6 s]{.measured} earlier over the differences of up to 300 s.
+  [22.0 s]{.measured} earlier over the differences of up to 300 s.
 - A tow or a change of stand within 10 minutes before the departure is taken
   as the push-back.
 - The off-block time is 10 to 20 s after the wheels start to turn.

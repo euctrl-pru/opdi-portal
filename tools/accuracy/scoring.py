@@ -173,7 +173,8 @@ def availability_label(pct):
 
 
 def accuracy_label(pct, reference_movements, compared) -> str:
-    """``good`` / ``fair`` / ``limited`` from the share within 60 s (or the share equal).
+    """``good`` / ``fair`` / ``limited`` from the share within 60 s (within 5 min against
+    Network Manager's times, or the share equal).
 
     ``no reference`` when fewer than :data:`MIN_REFERENCE` reference
     movements exist; ``too few compared`` when the reference exists but fewer
@@ -522,6 +523,18 @@ NM_ITEMS = {
 }
 #: Times compared with Network Manager where an airport has no airport records.
 NM_TIME_ITEMS = {"ATOT", "ALDT", FL_PREFIX + "ATOT", FL_PREFIX + "ALDT"}
+#: Network Manager's take-off and landing times are estimates (its take-off
+#: time is the off-block time plus a taxi time; outside Europe its landing
+#: times of the flights from Europe are often minutes off). They are judged
+#: by the share within this many seconds, not within 60 s as airport records.
+NM_TIME_TOLERANCE_S = 300
+NM_TIME_MEASURE = "share within 5 min"
+
+
+def nm_time_applies(item: str, airport, record_airports: set) -> bool:
+    """Whether a Network Manager time of ``item`` is the reference at ``airport``:
+    at every airport without airport records, in Europe and outside it."""
+    return airport not in record_airports
 #: Items compared for equality with airport records: item -> (record kind, extract source,
 #: OPDI column, record column, count of records with a value, comparison).
 APDF_EQUAL = {
@@ -571,15 +584,16 @@ def reference_for(item: str, has_records: bool, european: bool):
 
     Departure and destination airport, aircraft type and distance flown:
     Network Manager everywhere. Times, runways and stands: the airport
-    records where the airport has them; where it has none, a European
-    airport's take-off and landing times are compared with Network Manager.
+    records where the airport has them; where it has none, take-off and
+    landing times are compared with Network Manager, in Europe and outside it
+    (judged within :data:`NM_TIME_TOLERANCE_S`).
     """
     if item in NM_ITEMS:
         return NM
     if item in RECORD_KIND:
         if has_records:
             return APDF
-        if european and item in NM_TIME_ITEMS:
+        if item in NM_TIME_ITEMS:
             return NM
     return None
 
@@ -766,7 +780,10 @@ def score_all(cmp: dict, keys: list, keep=None) -> pd.DataFrame:
     t = sel(cmp["times"])
     time_items = set(t["item"]) | {i for i in RECORD_KIND if i not in APDF_EQUAL} | NM_TIME_ITEMS
     rt = refs[refs["item"].isin(time_items)]
-    parts.append(score_times(t, rt, keys).assign(accuracy_measure="share within 60 s"))
+    tt = score_times(t, rt, keys)
+    # Airport records within 60 s; Network Manager's times are estimates: within 5 min.
+    tt["accuracy_measure"] = np.where(tt["reference"] == NM, NM_TIME_MEASURE, "share within 60 s")
+    parts.append(tt)
     e = sel(cmp["equals"])
     for how in ("runway", "stand", "airport", "type"):
         g = e[e["how"] == how]
@@ -786,8 +803,11 @@ def score_all(cmp: dict, keys: list, keep=None) -> pd.DataFrame:
     out = pd.concat(parts, ignore_index=True)
     out["accuracy_value_pct"] = out["within_60s_pct"].where(
         out["accuracy_measure"] == "share within 60 s",
-        out["share_equal_pct"].where(
-            out["accuracy_measure"] == "share equal", out["within_10pct_pct"]
+        out["within_300s_pct"].where(
+            out["accuracy_measure"] == NM_TIME_MEASURE,
+            out["share_equal_pct"].where(
+                out["accuracy_measure"] == "share equal", out["within_10pct_pct"]
+            ),
         ),
     )
     out["accuracy_label"] = [
@@ -862,8 +882,9 @@ def item_table(x: dict, cmp: dict, days, label: str, record_airports: set) -> pd
     def keep(f):
         ok = f["day"].isin(days)
         nm_time = (f["reference"] == NM) & f["item"].isin(NM_TIME_ITEMS)
-        eu_no_rec = f["airport"].map(lambda a: is_european(a) and a not in record_airports)
-        return ok & (~nm_time | eu_no_rec.astype(bool))
+        applies = pd.Series([nm_time_applies(i, a, record_airports) for i, a in zip(f["item"], f["airport"])],
+                            index=f.index, dtype=bool)
+        return ok & (~nm_time | applies)
 
     sc = score_all(cmp, ["item", "reference"], keep)
     sc = sc[(sc["reference_movements"] > 0) | (sc["found"] > 0)]
@@ -887,7 +908,8 @@ def item_table(x: dict, cmp: dict, days, label: str, record_airports: set) -> pd
         ],
         [
             "movements at the airports with airport records",
-            "flights at European airports without airport records",
+            "flights at airports without airport records (outside Europe: the flights to "
+            "and from Europe)",
             "flights in Network Manager's records (in or through European airspace)",
         ],
         default="",
@@ -983,8 +1005,8 @@ def region_table(x: dict, cmp: dict, record_airports: set, regions: pd.DataFrame
     ``country``). OPDI's flights are counted at each airport they use, as in
     :func:`airport_table`, and summed over the region's airports. The
     references are chosen as in :func:`item_table`: airport records where
-    an airport sends them, Network Manager take-off and landing times only at
-    the European airports that do not.
+    an airport sends them, Network Manager take-off and landing times at the
+    airports that do not, in Europe and outside it.
     """
     days = sorted(x["own_bases"]["day"].unique())
     where = regions.dropna(subset=[by]).set_index("airport")[by]
@@ -1002,8 +1024,9 @@ def region_table(x: dict, cmp: dict, record_airports: set, regions: pd.DataFrame
 
     def keep(f):
         nm_time = (f["reference"] == NM) & f["item"].isin(NM_TIME_ITEMS)
-        eu_no_rec = f["airport"].map(lambda a: is_european(a) and a not in record_airports)
-        return f["day"].isin(days) & f["airport"].isin(where.index) & (~nm_time | eu_no_rec.astype(bool))
+        applies = pd.Series([nm_time_applies(i, a, record_airports) for i, a in zip(f["item"], f["airport"])],
+                            index=f.index, dtype=bool)
+        return f["day"].isin(days) & f["airport"].isin(where.index) & (~nm_time | applies)
 
     regional_cmp = {
         k: v.assign(**{by: v["airport"].map(where)}) if isinstance(v, pd.DataFrame) and "airport" in v else v
@@ -1205,9 +1228,9 @@ def reference_note(in_europe: bool, has_records: bool) -> str:
     if in_europe:
         return "no airport records; Network Manager only"
     return (
-        "outside Europe: no reference for the airport's own movements; Network Manager "
-        "covers only its flights to and from Europe (departure and destination airport, "
-        "aircraft type)"
+        "outside Europe: no airport records; Network Manager covers only its flights to and "
+        "from Europe (departure and destination airport, aircraft type, take-off and "
+        "landing time)"
     )
 
 

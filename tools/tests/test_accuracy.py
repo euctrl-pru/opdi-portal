@@ -307,7 +307,10 @@ def test_top_airports_ranks_by_movements_and_filters_europe():
     [
         ("ATOT", True, True, "airport records"),
         ("ATOT", False, True, "Network Manager"),
-        ("ATOT", False, False, None),
+        ("ATOT", False, False, "Network Manager"),  # outside Europe: take-off times of the flights to Europe
+        ("ALDT", False, False, "Network Manager"),  # outside Europe too, within 5 min
+        ("flight list: ATOT", False, False, "Network Manager"),
+        ("flight list: ALDT", False, False, "Network Manager"),
         ("AOBT", False, True, None),
         ("flight list: ALDT", False, True, "Network Manager"),
         ("flight list: STND_DEP", True, True, "airport records"),
@@ -913,3 +916,33 @@ def test_days_from_and_to():
         days=["2026-08-31"], date_from="2026-08-01", date_to="2026-08-03"
     )
     assert cli.days_of(args) == [dt.date(2026, 8, d) for d in (1, 2, 3)] + [dt.date(2026, 8, 31)]
+
+
+def test_nm_time_applies():
+    recs = {"EGLL"}
+    assert not aa.nm_time_applies("ATOT", "EGLL", recs)       # airport records first
+    assert aa.nm_time_applies("ALDT", "LGIR", recs)           # Europe without records: both times
+    assert aa.nm_time_applies("ATOT", "KJFK", recs)           # outside Europe: take-off
+    assert aa.nm_time_applies("ALDT", "KJFK", recs)           # and landing
+
+
+def test_network_manager_times_are_judged_within_5_minutes():
+    """The same differences give 50 % against airport records (within 60 s) and
+    100 % against Network Manager (within 5 min): its times are estimates."""
+    import pandas as pd
+    diffs = [10, 30, 100, 200] * 10
+    times = pd.concat([
+        pd.DataFrame({"item": "ATOT", "reference": ref, "airport": "XXXX", "day": "d",
+                      "rec_key": range(len(diffs)), "diff_s": diffs})
+        for ref in ("airport records", "Network Manager")], ignore_index=True)
+    refs = pd.DataFrame({"item": "ATOT", "reference": ["airport records", "Network Manager"], "airport": "XXXX",
+                         "day": "d", "reference_movements": len(diffs), "reference_tracked": len(diffs)})
+    empty_eq = pd.DataFrame(columns=["item", "reference", "airport", "day", "how", "named", "recorded"])
+    empty_ratio = pd.DataFrame(columns=["item", "reference", "airport", "day", "ratio"])
+    out = aa.score_all({"times": times, "equals": empty_eq, "ratios": empty_ratio, "refs": refs},
+                       ["item", "reference"]).set_index("reference")
+    assert out.loc["airport records", "accuracy_measure"] == "share within 60 s"
+    assert out.loc["airport records", "accuracy_value_pct"] == 50
+    assert out.loc["Network Manager", "accuracy_measure"] == aa.NM_TIME_MEASURE == "share within 5 min"
+    assert out.loc["Network Manager", "accuracy_value_pct"] == 100
+    assert out.loc["Network Manager", "accuracy_label"] == "good"

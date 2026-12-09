@@ -91,6 +91,7 @@ ALGORITHM_HEADINGS = (
     "What it needs",
     "How it is computed",
     "Based on",
+    "In the code",
     "What is published",
     "Use cases",
     "Limitations",

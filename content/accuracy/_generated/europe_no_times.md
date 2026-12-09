@@ -2,15 +2,11 @@
 
 | Rank | ICAO | Airport | OPDI departures | OPDI arrivals | Arrivals in the records with an `ades` |
 |---|---|---|---|---|---|
-| 48 | `LGIR` | Heraklion International Nikos Kazantzakis Airport | 159 | 0 | 0.2 % low |
-| 50 | `LIRN` | Naples International Airport | 455 | 13 | 0.2 % low |
-| 55 | `LICC` | Catania-Fontanarossa Airport | 411 | 429 | 98.1 % high |
-| 56 | `LATI` | Tirana International Airport Mother Teresa | 81 | 0 | 0.0 % low |
-| 65 | `LTAC` | Esenboğa International Airport | 1 | 7 | 5.4 % low |
-| 74 | `LTBJ` | Adnan Menderes International Airport | 239 | 37 | 10.2 % low |
-| 84 | `GCTS` | Tenerife Sur Airport | 53 | 34 | 9.5 % low |
-| 91 | `LEBB` | Bilbao Airport | 185 | 3 | 2.0 % low |
-| 94 | `LGKR` | Corfu Ioannis Kapodistrias International Airport | 19 | 14 | 6.4 % low |
-| 100 | `LUKK` | Chişinău International Airport | 2 | 0 | 0.0 % low |
+| 53 | `LATI` | Tirana International Airport Mother Teresa | 453 | 0 | 0.1 % low |
+| 58 | `LTBJ` | Adnan Menderes International Airport | 7,481 | 1,877 | 21.3 % low |
+| 78 | `GCTS` | Tenerife Sur Airport | 1,395 | 934 | 13.8 % low |
+| 85 | `LTFE` | Milas Bodrum International Airport | 6,599 | 6,265 | 90.0 % high |
+| 88 | `LTBS` | Dalaman International Airport | 3,788 | 873 | 11.5 % low |
+| 98 | `LUKK` | Chişinău International Airport | 19 | 0 | 0.0 % low |
 
 : European airports with no take-off time and no landing time on any of the three days. Last column: share of the arrivals in the Network Manager records that OPDI gives this destination. {.striped .hover}

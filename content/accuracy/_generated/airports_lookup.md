@@ -2,8 +2,8 @@
 
 []{#take-off}[]{#landing}[]{#off-block}[]{#in-block}[]{#runway-dep}[]{#runway-arr}[]{#stand-dep}[]{#stand-arr}[]{#adep}[]{#ades}
 
-::: {#acc-lookup-airports .acc-lookup data-scope="airports" data-src="../../assets/pages/accuracy_lookup_airports.json"}
-The search below needs JavaScript. Every figure is also in the files under [Every other item](#all-items).
+::: {#acc-lookup-airports .acc-lookup data-scope="airports" data-src="../../assets/pages/accuracy_lookup_airports.json" data-overall-src="../../assets/pages/accuracy_lookup_overall.json"}
+The search below needs JavaScript. Every figure is also in the files under [Downloads](#all-items).
 :::
 
 <link rel="stylesheet" href="../../assets/css/accuracy-lookup.css">

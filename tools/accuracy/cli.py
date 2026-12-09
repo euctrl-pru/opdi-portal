@@ -151,10 +151,10 @@ def manifest(out: Path, days, metas: dict, oa: Path, built: dict, release: str) 
         },
         "country_continent_sha256_16": _file_sha16(scoring.COUNTRY_CONTINENT_CSV),
         "files": {
-            name: {
+            written_name(name): {
                 "rows": int(len(frame)),
-                "bytes": (out / name).stat().st_size,
-                "sha256_16": _file_sha16(out / name),
+                "bytes": (out / written_name(name)).stat().st_size,
+                "sha256_16": _file_sha16(out / written_name(name)),
             }
             for name, frame in built.items()
         },
@@ -171,10 +171,38 @@ def manifest(out: Path, days, metas: dict, oa: Path, built: dict, release: str) 
         for k, v in old.items():
             if k.endswith(".csv") and isinstance(v, dict):
                 others[k] = v
-        others = {k: v for k, v in others.items() if k not in built and (out / k).exists()}
+        written = {written_name(n) for n in built}
+        others = {k: v for k, v in others.items() if k not in written and (out / k).exists()}
         if others:
             m["other_files"] = others
     return m
+
+
+#: Tables written gzip-compressed, to keep them small enough for the repository.
+COMPRESSED = {"airport_accuracy_all.csv"}
+
+
+def written_name(name: str) -> str:
+    """The file name a table is written under: with .gz when it is compressed."""
+    return name + ".gz" if name in COMPRESSED else name
+
+
+def gzip_bytes(text: str) -> bytes:
+    import gzip
+    return gzip.compress(text.encode("utf-8"), compresslevel=9, mtime=0)
+
+
+def exact_counts(frame):
+    """Columns that hold whole numbers only (counts) as integers, so that they are
+    written in full; the other numbers keep four significant figures."""
+    frame = frame.copy()
+    for col in frame.columns:
+        s = frame[col]
+        if s.dtype.kind == "f":
+            v = s.dropna()
+            if len(v) and (v == v.round()).all() and v.abs().max() < 2**53:
+                frame[col] = s.round().astype("Int64")
+    return frame
 
 
 def cmd_tables(args) -> int:
@@ -204,7 +232,11 @@ def cmd_tables(args) -> int:
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     for name, frame in built.items():
-        frame.to_csv(out / name, index=False, float_format="%.4g")
+        text = exact_counts(frame).to_csv(index=False, float_format="%.4g")
+        if name in COMPRESSED:  # no file name and time in the header: the same table gives the same bytes
+            (out / written_name(name)).write_bytes(gzip_bytes(text))
+        else:
+            (out / name).write_text(text, encoding="utf-8")
         print(f"  {name}: {len(frame):,} rows")
     m = manifest(out, days, metas, oa, built, args.release)
     (out / "_manifest.json").write_text(json.dumps(m, indent=1, sort_keys=False) + "\n")

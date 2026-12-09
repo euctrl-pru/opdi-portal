@@ -2,10 +2,10 @@
 
 | What | Kind | Value | Out of | Label | Compared with |
 |---|---|---|---|---|---|
-| Flights with an aircraft type (typecode) | availability | 82.2 % | 520,100 | high | OPDI flight list |
-| Recorded flights with an aircraft type | availability | 82.8 % | 96,390 | high | Network Manager data (Europe) |
-| Aircraft type equal to the record | accuracy | 98.1 % | 79,860 | good | Network Manager data (Europe) |
+| Flights with an aircraft type (typecode) | availability | 80.8 % | 11,410,234 | high | OPDI flight list |
+| Recorded flights with an aircraft type | availability | 81.6 % | 2,029,914 | high | Network Manager data (Europe) |
+| Aircraft type equal to the record | accuracy | 97.9 % | 1,656,421 | good | Network Manager data (Europe) |
 
-: Three days together (10, 14 and 17 June 2026). "Out of" is the number of flights, records or compared values the share is computed over, to four significant figures. {.striped}
+: 61 days together (August and September 2026). "Out of" is the number of flights, records or compared values the share is computed over, to four significant figures. {.striped}
 
-Per airport: every item at the 100 busiest European airports and the 100 busiest airports worldwide, as [files to download](../accuracy/airports.qmd#all-items).
+Per airport: every item at every airport, as [files to download](../accuracy/index.qmd#all-items).

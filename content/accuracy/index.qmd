@@ -1,25 +1,83 @@
 ---
-title: "Global overview: availability and accuracy"
-description: "How often each OPDI item exists and how close it is to EUROCONTROL APDF airport data and Network Manager data: every item, the items that cannot be checked yet, and what it means for a study."
+title: "Availability and accuracy"
+description: "How often each OPDI item exists and how close it is to EUROCONTROL APDF airport data and Network Manager data: for a continent, a country or the world, and for every airport."
+aliases:
+  - airports.html
+  - europe.html
+  - world.html
 ---
 
+::: {.callout-note}
+## Read these figures with three things in mind
+
+- **They depend on ADS-B reception** in the air near each airport and on
+  the ground. Block times (off-block, in-block) suffer most: stands are close
+  to buildings, and without receivers at the airport they are often missing
+  or late. How well each airport is heard: [Airport coverage](coverage.qmd).
+- **OPDI is a best effort, not perfect.** Its results depend on many
+  things, such as the algorithms and the open data available; see
+  [Limitations](limitations.qmd).
+- **You can help** by sharing reference data for an airport or airspace
+  ([how](#no-reference)).
+:::
+
 How often does each OPDI item exist, and when it does, how close is it to
-an independent record? The card below gives every item for all the airports
-of a region together, laid out like the cards of the
-[Airport overview](airports.qmd#lookup). It shows Europe; choose Global, another
-continent or a country above it. The figures come from three days
-processed worldwide with the current methods (Wednesday 10 June, Sunday 14
-June and Wednesday 17 June 2026), taken together.
+an independent record? In the panel below:
 
-## By region {#every-item}
+- **Region** and **Airports** choose the airports: Europe, Global, a
+  continent or a country, and all of its airports or only the busiest.
+- **View** chooses what you see. **Overview** is one card with every item
+  for those airports together; an item (Take-off, Landing, ...) lists the
+  airports by how well OPDI does there.
+- **Airport** finds one airport and opens its own card.
 
-{{< include _generated/overall_lookup.md >}}
+The figures come from every day of
+{{< var accuracy.period >}}, taken together: the published OPDI files,
+compared with the reference data of the same days.
+
+## Explore {#lookup}
+
+[]{#every-item}
+
+{{< include _generated/airports_lookup.md >}}
 
 Where EUROCONTROL APDF airport data exist, an item is compared with them;
 Network Manager data are used where an airport sends no APDF data, and for
 the items APDF does not cover (departure and destination airport, aircraft
-type, route length). Hover over a label (high, good, ...) for its rule.
-Counts are given to four significant figures.
+type, route length). A tag beside each accuracy figure says which: **APDF**
+(times recorded by the airport, within 60 s) or **NM** (Network Manager
+estimates, within 5 min). Hover over a label (high, good, ...) for its rule, and
+over a figure (or tap it) for what it counts.
+
+[]{#which-airports}[]{#per-item}[]{#how-to-read}
+
+::: {.callout-note collapse="true"}
+## Which airports, and how they are ranked
+
+Every airport with at least 30 departures and arrivals over the period:
+2,766 airports.
+
+- **Traffic** is the number of departures and arrivals: in Europe the larger
+  of OPDI's flight list and the Network Manager records, elsewhere OPDI's
+  flight list. The ranks on a card (worldwide, in its continent and in its
+  country), the order of the airports in an item's list and the busiest
+  airports of **Airports** follow it. Outside Europe it favours the regions where OpenSky has many
+  receivers.
+- **References:** 92 of the airports send EUROCONTROL APDF airport data. At
+  the other European airports, take-off and landing times are compared with
+  Network Manager, and block times, runways and stands have no reference.
+  Outside Europe, Network Manager gives the take-off and landing times of the
+  flights to and from Europe; the block times show availability only, where
+  a low share means the item is mostly missing and a high one only that it
+  exists.
+- **An item's list** groups the airports of the region by their label, the
+  busiest first; after the first 100 of a label, "… more" shows the rest.
+  The airports where the item has no reference, or where the reference holds
+  nothing to compare, are grouped apart, by availability.
+- **Overview** with the busiest airports only adds up their counts. It
+  gives no median, because a median cannot be combined from the airports'
+  medians. The airports it covers are listed under the card.
+:::
 
 ::: {.callout-note collapse="true"}
 ## Notes on the rows
@@ -28,6 +86,8 @@ Counts are given to four significant figures.
   and landing times separately.
 - The runway and stand rows have no availability of their own among OPDI's
   flights; read the row of the event that names them.
+- Departure items are counted among the departures, arrival items among the
+  arrivals.
 :::
 
 []{#two-measures-availability-and-accuracy}[]{#how-to-read-the-labels}
@@ -49,10 +109,12 @@ available and wrong, or rare and exact. **Found is not the same as correct.**
 - *Against a reference.* Of the movements in an independent record, the
   share for which OPDI has the item. It also counts flights OPDI did not
   receive at all, so it is the better measure of what a study will miss
-  where a reference exists.
+  where a reference exists. The cards leave it out; it is in the files under
+  [Downloads](#all-items).
 
 **Accuracy** is how close the item is to the reference when both exist. For
-a time, it is the share of OPDI's times within 60 s of the recorded time,
+a time, it is the share of OPDI's times within 60 s of the recorded time
+(within 5 min against Network Manager, whose times are estimates),
 with the median and the 90th percentile of the difference. For an airport,
 runway, stand or aircraft type, it is the share equal to the record. For the
 distance flown, it is the share within 10 % of the route length that Network
@@ -90,11 +152,10 @@ movements is less certain than one built on thousands, whatever the label.
   scheme. They give off-block, take-off, landing and in-block times, runway,
   stand, and the times at which the flight crossed the 40 NM and 100 NM
   circles around the airport. The busiest airports send them, and some
-  others; see
-  [Which airports](airports.qmd#which-airports). The times are recorded at
-  the airport itself, so where APDF data exist they are the reference for
-  times. Many airports round them to the whole minute, so differences under
-  about half a minute cannot be judged; labels use 60 s.
+  others. The times are recorded at the airport itself, so where APDF data
+  exist they are the reference for times. Many airports round them to the
+  whole minute, so differences under about half a minute cannot be judged;
+  labels use 60 s.
 - **Network Manager data.** EUROCONTROL's records of every flight in or
   through European airspace: departure and destination airport, aircraft
   type, route length, and a take-off and landing time. They are the
@@ -102,12 +163,16 @@ movements is less certain than one built on thousands, whatever the label.
   everywhere in Europe. Their take-off time is built from the off-block time
   and a taxi time, so for take-off and landing times they are estimates
   rather than recordings. They agree closely with the APDF data where both
-  exist, and they are used for these times at the European airports that send
-  no APDF data.
+  exist. **Because they are estimates, a time counts as agreeing with them
+  within 5 min, not within 60 s.** They are used for these times at every
+  airport that sends no APDF data: in Europe, and outside Europe for the
+  flights to and from Europe. Outside Europe their landing times are often
+  minutes off: in North America OPDI's landing time is typically several
+  minutes later. A low share there says more about the estimate than about OPDI.
 - **No reference.** For many items nothing exists to compare with (no
   record gives a top of climb or a holding pattern), and outside Europe
   there are no APDF data at all; Network Manager knows only the flights to
-  and from Europe there. These items get availability among OPDI's own
+  and from Europe there, and gives no block times. These items get availability among OPDI's own
   flights only.
 
 Records are matched to the nearest OPDI flight within 6 hours by aircraft
@@ -124,15 +189,15 @@ each day's ends.
 
 - **Take-off and landing times** are the most reliable times. At the
   European airports that send EUROCONTROL APDF airport data,
-  80.8 % of the recorded take-offs and
-  81.7 % of the recorded landings have an OPDI time,
-  and 93.2 % and 94.5 % of those times are
+  81.3 % of the recorded take-offs and
+  81.9 % of the recorded landings have an OPDI time,
+  and 93.1 % and 94.4 % of those times are
   within 60 s of the record.
 - **Block times** are limited by reception on the ground. Only
-  35.1 % of the recorded off-blocks and
-  33.4 % of the recorded in-blocks have an OPDI time;
-  48.6 % of the off-block times and
-  72.1 % of the in-block times are within 60 s. An off-block time needs
+  39.4 % of the recorded off-blocks and
+  37.6 % of the recorded in-blocks have an OPDI time;
+  47.9 % of the off-block times and
+  71.4 % of the in-block times are within 60 s. An off-block time needs
   the aircraft to be received on its stand before it leaves
   ([why it is often missing](limitations.qmd#lim-block-times)).
 - **Departure and destination airports, runways and aircraft type** agree
@@ -145,6 +210,66 @@ each day's ends.
   segments, flight-level and FIR crossings, holds, point merge) are given
   with their availability only.
 :::
+
+## The busiest European airports {#patterns}
+
+The patterns and the three lists below cover the 100 busiest European
+airports (by their departures and arrivals in the Network Manager records).
+
+**Take-off and landing times** are good at most airports. **Block times and
+stands** are the weak items: at most airports they are low in availability,
+and where they can be compared, the off-block time is mostly labelled
+limited (it is often later than the record), the in-block time more often
+fair. **Departure and destination airports** are good almost everywhere.
+
+{{< include _generated/europe_patterns.md >}}
+
+### Where an item is unreliable {#unreliable}
+
+At these airports an item was compared with the records at least 30 times
+and fewer than half of OPDI's values agree with them. Do not use the item
+there without checking it.
+
+{{< include _generated/europe_limited.md >}}
+
+Two cases stand out:
+
+- At Malta (`LMML`), the runway and the take-off time of the records
+  disagree with the aircraft's own track for most of the day, while the
+  landing times mostly agree. The records cannot serve as a reference for
+  the take-off times or the runways there.
+- At İstanbul Airport (`LTFM`), OPDI has a take-off time for almost no
+  departure and a landing time for fewer than half of the arrivals. Positions
+  near Istanbul are often disturbed (spoofed), which is possibly the cause.
+
+A record's runway is compared only when it is a runway of that airport. At
+Bergen (`ENBR`), Stavanger (`ENZV`) and Trondheim (`ENVA`) the records hold
+a placeholder runway (`01`), so the runway shows "no reference" there;
+OPDI's runways at these airports match the published ones.
+
+### Where ground events are nearly absent {#ground-reception}
+
+At these 31 airports, fewer than 2 % of OPDI's departures have an
+off-block time and fewer than 2 % of its arrivals an in-block time: the
+receivers near the airport hear almost no aircraft on the ground. Block
+times, stands and the airport surface events are then missing, not wrong.
+Take-off and landing times can still exist, because they need reception
+only near the runway in the air. The table covers the busiest European
+airports; the warning on an airport's card applies to every airport.
+
+{{< include _generated/europe_ground.md >}}
+
+### Where no take-off or landing time exists {#no-times}
+
+At these 6 airports OPDI has no take-off time and no landing time on any of
+the days measured, although its flight list has flights there. At most of
+them OPDI also gives the airport as destination for only a small share of
+the recorded arrivals. The OpenSky data hold no reports near the ground at
+these airports, so no take-off or landing can be found; this is not an
+error in the method. Do not use these airports for runway or arrival
+studies.
+
+{{< include _generated/europe_no_times.md >}}
 
 ## Items that cannot be checked yet {#no-reference}
 
@@ -194,11 +319,11 @@ accurate they are. Please contact the Performance Review Unit at
 - **Taxi-out and taxi-in times** need a block time and a runway time of the
   same flight, and off-block times are often late. Restrict a taxi-time
   study to airports labelled good or fair for
-  [off-block](airports.qmd#off-block) (or in-block), leave out the off-block
+  [off-block](#off-block) (or in-block), leave out the off-block
   times with `info.first_seen_on` = `taxiway`, and report how many
   flights remain. Where no receiver hears aircraft on the ground, block
   times are missing, not wrong: see
-  [where ground events are nearly absent](airports.qmd#ground-reception).
+  [where ground events are nearly absent](#ground-reception).
 - **Runway times and runway use** can be studied at most European airports
   that send records. Separate the two methods with `info.method` when
   comparing airports: they have different errors.
@@ -215,8 +340,10 @@ accurate they are. Please contact the Performance Review Unit at
 ## Downloads {#all-items}
 
 - [Every item, overall and per day](../../assets/accuracy/item_accuracy.csv) (CSV)
+- [Every airport, every item](../../assets/accuracy/airport_accuracy_all.csv.gz) (CSV, compressed)
+- [Every continent and country, every item](../../assets/accuracy/region_accuracy.csv) (CSV)
 - [The 100 busiest European airports, every item](../../assets/accuracy/airport_accuracy_europe.csv) (CSV)
 - [The 100 busiest airports worldwide, every item](../../assets/accuracy/airport_accuracy_world.csv) (CSV)
-- [The airports of both lists, with their reception on the ground](../../assets/accuracy/airports.csv) (CSV)
+- [The busiest airports, with their reception on the ground](../../assets/accuracy/airports.csv) (CSV)
 - [Each measure on each day](../../assets/accuracy/day_spread.csv) (CSV)
 - [What every file and column means](../../assets/accuracy/README.md)

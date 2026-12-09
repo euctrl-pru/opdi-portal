@@ -688,3 +688,142 @@
   min-width: 14rem;
   max-width: 100%;
 }
+
+/* ---- Airport coverage page (content/accuracy/coverage.qmd) ---- */
+.cov-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+  gap: 0.75rem;
+  margin: 1.25rem 0 1.5rem;
+}
+.cov-tile {
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: 0.5rem;
+  background: var(--bs-body-bg, #fff);
+}
+.cov-tile-value { font-size: 1.75rem; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.cov-tile-label { margin-top: 0.15rem; font-weight: 500; }
+.cov-tile-note { margin-top: 0.35rem; font-size: 0.8rem; line-height: 1.35; color: var(--bs-secondary-color, #6c757d); }
+
+.cov-legend {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.9rem;
+  margin: 0 0 0.5rem; font-size: 0.82rem; color: var(--bs-secondary-color, #6c757d);
+}
+.cov-legend-title { font-weight: 600; color: var(--bs-body-color); }
+.cov-key { display: inline-flex; align-items: center; gap: 0.35rem; }
+.cov-key-sep { margin-left: 0.6rem; padding-left: 0.9rem; border-left: 1px solid var(--bs-border-color, #dee2e6); }
+.cov-swatch { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 50%; }
+.cov-swatch-dot { background: #257de0; box-shadow: 0 0 0 2px #fff, 0 0 0 3px #c9ced3; }
+.cov-swatch-ring { background: #fff; border: 2.5px solid #257de0; }
+
+
+/* The airport card of the coverage page (assets/js/coverage-lookup.js) */
+.cov-lookup .acc-view { margin-top: 1rem; }
+.cov-hero {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem;
+  margin: 0.25rem 0 0.75rem;
+}
+.cov-band {
+  display: inline-block; padding: 0.15rem 0.7rem; border-radius: 1rem;
+  color: #fff; font-weight: 600; font-size: 0.9rem;
+}
+.cov-band-none { background: #a3a9ae; }
+.cov-score { font-size: 1.35rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cov-score-bar {
+  display: inline-block; flex: 1 1 8rem; max-width: 14rem; height: 0.55rem;
+  border-radius: 4px; background: var(--acc-track, #e9ecef); overflow: hidden;
+}
+.cov-score-bar > span { display: block; height: 100%; border-radius: 0 4px 4px 0; }
+.cov-band-what { flex: 1 1 100%; font-size: 0.85rem; color: var(--bs-secondary-color, #6c757d); }
+.cov-line {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem;
+  padding: 0.22rem 0; border-bottom: 1px dashed var(--bs-border-color, #dee2e6); font-size: 0.9rem;
+}
+.cov-line:last-child { border-bottom: 0; }
+.cov-line-label { color: var(--bs-secondary-color, #6c757d); }
+.cov-line-value { text-align: right; font-variant-numeric: tabular-nums; }
+.cov-card-links { margin: 0.75rem 0 0; }
+.cov-card-links:empty { display: none; }
+
+/* The link to OpenSky's worldwide coverage map, under the tiles */
+.cov-elsewhere {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem;
+  margin: 0 0 1.75rem; padding: 0.9rem 1.1rem;
+  border: 1px solid var(--bs-border-color, #dee2e6); border-left: 4px solid var(--bs-link-color, #2780e3);
+  border-radius: 0.5rem; background: var(--bs-tertiary-bg, #f8f9fa);
+}
+.cov-elsewhere-text { flex: 1 1 22rem; line-height: 1.5; }
+.cov-elsewhere-btn { flex: 0 0 auto; white-space: nowrap; }
+@media (max-width: 575.98px) { .cov-elsewhere-btn { width: 100%; } }
+
+/* The compact coverage card: four key figures */
+.cov-card { max-width: 46rem; }
+.cov-meaning { margin: 0 0 0.75rem; font-size: 0.92rem; }
+.cov-figs {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 0.5rem;
+  margin: 0.25rem 0 0.25rem;
+}
+.cov-fig { padding: 0.5rem 0.7rem; border: 1px solid var(--bs-border-color, #dee2e6); border-radius: 0.4rem; }
+.cov-fig-value { font-size: 1.15rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cov-fig-label { font-size: 0.78rem; color: var(--bs-secondary-color, #6c757d); }
+.cov-figs { position: relative; }  /* an explanation spans the row of figures */
+
+/* Calendar of the published days (R/release_calendar.R), on the Data overview */
+.cal {
+  --cal-empty: #ebedf0;
+  position: relative;
+  margin: 1.25rem 0 1.75rem;
+  padding: 0.9rem 1rem 0.75rem;
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: 0.5rem;
+}
+body.quarto-dark .cal { --cal-empty: #2d333b; }
+.cal-year + .cal-year { margin-top: 0.9rem; }
+.cal-year-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 0.2rem; }
+.cal-year-name { font-weight: 600; }
+.cal-year-sum { font-size: 0.82rem; color: var(--bs-secondary-color, #6c757d); font-variant-numeric: tabular-nums; }
+.cal-svg { display: block; width: 100%; height: auto; }
+.cal-label { font-size: 9px; fill: var(--bs-secondary-color, #6c757d); }
+.cal-day { stroke: none; }
+.cal-day:hover { stroke: var(--bs-body-color, #212529); stroke-width: 1.5; }
+.cal-none { fill: var(--cal-empty); background: var(--cal-empty); }
+.cal-l1 { fill: #84b9f3; background: #84b9f3; }
+.cal-l2 { fill: #338ced; background: #338ced; }
+.cal-l3 { fill: #1b64be; background: #1b64be; }
+.cal-l4 { fill: #0e3d7e; background: #0e3d7e; }
+.cal-legend {
+  display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0.25rem;
+  margin-top: 0.4rem; font-size: 0.78rem; color: var(--bs-secondary-color, #6c757d);
+}
+.cal-key { display: inline-block; width: 11px; height: 11px; border-radius: 2px; cursor: help; }
+.cal-key.cal-none { margin-left: 0.75rem; }
+.cal-tip {
+  position: absolute; z-index: 20; pointer-events: none; white-space: nowrap;
+  padding: 0.3rem 0.55rem; border-radius: 0.3rem; background: #212529; color: #fff; font-size: 0.78rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+/* Sidebar footer: "Report an issue" and "Contact", under the menu (_quarto.yml) */
+#quarto-sidebar { display: flex; flex-direction: column; }
+#quarto-sidebar .quarto-sidebar-footer {
+  margin-top: auto;
+  padding: 0.75rem 0 0.5rem;
+  border-top: 1px solid var(--bs-border-color, #dee2e6);
+}
+#quarto-sidebar .quarto-sidebar-footer p { margin: 0; }
+.sidebar-footer-link {
+  display: block;
+  padding: 0.2rem 0;
+  color: var(--bs-body-color, #212529);
+  text-decoration: none;
+  font-size: 0.925rem;
+}
+.sidebar-footer-link:hover { color: var(--bs-link-color, #2780e3); }
+.sidebar-footer-link .bi { margin-right: 0.35rem; }
+
+/* "In the code" tables of the algorithm pages (tools/gen_code_refs.py) */
+.code-refs td:first-child code { word-break: normal; overflow-wrap: anywhere; }
+.code-refs td:first-child { min-width: 14rem; }
+.code-ref-file { font-size: 0.8rem; color: var(--bs-secondary-color, #6c757d); }
+.code-ref-file a { color: inherit; }

@@ -100,6 +100,11 @@ class Fig:
 
 
 
+def together() -> str:
+    """"Three days together", "61 days together": the pooled period in a caption."""
+    return f"{POOLED.removeprefix('all ').capitalize()} together"
+
+
 def pooled_label(rows: list[dict], default: str = "all three days") -> str:
     """The ``days`` value of the rows over the whole period ("all three days",
     "all 31 days", ...): the one value that is not a date."""
@@ -322,16 +327,20 @@ def airport_line(page: str) -> str:
     """The sentence that links a page to its rows on the airport pages."""
     anchors = AIRPORT_ANCHORS.get(page)
     if not anchors:
-        return ("Per airport: every item at the 100 busiest European airports and the 100 busiest "
-                "airports worldwide, as [files to download](../accuracy/airports.qmd#all-items).")
-    links = ", ".join(f"[{w}](../accuracy/airports.qmd#{a})" for w, a in anchors)
-    return f"Per airport, at the 100 busiest European airports and the 100 busiest airports worldwide: {links}."
+        return ("Per airport: every item at every airport, as "
+                "[files to download](../accuracy/index.qmd#all-items).")
+    links = ", ".join(f"[{w}](../accuracy/index.qmd#{a})" for w, a in anchors)
+    return f"Per airport, at every airport: {links}."
 
 
 def build(root: Path) -> tuple[str, dict[str, str]]:
     rows = read_rows(root, SOURCE)
     global POOLED
     POOLED = pooled_label(rows)  # "all three days", "all 31 days", ...
+    global DAYS_TEXT
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from gen_accuracy_tables import period_text
+    DAYS_TEXT = period_text({r["days"] for r in rows if r["days"] != POOLED})
     out = io.StringIO()
     writer = csv.writer(out, lineterminator="\n")
     writer.writerow(CSV_COLUMNS)
@@ -355,16 +364,16 @@ def build(root: Path) -> tuple[str, dict[str, str]]:
                      f"{label} | {fig.reference} |")
     for page in tables:
         # The numbers of the caption and of the per-airport sentence.
-        writer.writerow([page, "context", f"Three days together, {DAYS_TEXT}; the 100 busiest airports",
+        writer.writerow([page, "context", f"{together()}, {DAYS_TEXT}; the 100 busiest airports",
                          "", "", "", "context", "", "", SOURCE, ""])
     pages = {}
     for page, lines in tables.items():
         pages[page] = (
             "<!-- Written by tools/gen_item_figures.py from assets/accuracy/item_accuracy.csv; "
             "do not edit. -->\n\n" + "\n".join(lines) + "\n\n"
-            ": Three days together ({d}). \"Out of\" is the number of flights, records or compared "
+            ": {t} ({d}). \"Out of\" is the number of flights, records or compared "
             "values the share is computed over, to four significant figures. {{.striped}}\n\n"
-            "{a}\n".format(d=DAYS_TEXT, a=airport_line(page))
+            "{a}\n".format(t=together(), d=DAYS_TEXT, a=airport_line(page))
         )
     return out.getvalue(), pages
 

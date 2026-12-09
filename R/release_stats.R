@@ -27,6 +27,9 @@ if (!exists("opdi_project_root")) {
 }
 
 RELEASE_CACHE <- file.path(opdi_project_root(), "data", "release", "catalogue.json")
+#: The flights and events of every published day, for the calendar of the
+#: Data overview; written with RELEASE_CACHE.
+RELEASE_DAYS_CACHE <- file.path(opdi_project_root(), "data", "release", "days.csv")
 
 # Read the catalogue from S3. Returns NULL, with a message, when it cannot.
 read_release_catalogue <- function() {
@@ -86,6 +89,10 @@ release_stats <- function() {
     )
     dir.create(dirname(RELEASE_CACHE), recursive = TRUE, showWarnings = FALSE)
     jsonlite::write_json(stats, RELEASE_CACHE, auto_unbox = TRUE, pretty = TRUE, digits = NA)
+    per_day <- data.frame(day = format(days), flights = as.numeric(cat_df$flights),
+                          events = as.numeric(cat_df$events))
+    per_day <- per_day[order(per_day$day), ]
+    utils::write.csv(per_day, RELEASE_DAYS_CACHE, row.names = FALSE)
   } else if (file.exists(RELEASE_CACHE)) {
     stats <- jsonlite::read_json(RELEASE_CACHE)
   } else {
@@ -121,4 +128,13 @@ release_count_label <- function(n) {
 # the month of the first day, to now ("06/2026–now").
 release_period_label <- function(first) {
   paste0(format(first, "%m/%Y"), "\u2013now")
+}
+
+# The flights and events of every published day (day as Date), as stored by
+# release_stats(); NULL when nothing is stored. Call release_stats() first.
+release_days <- function() {
+  if (!file.exists(RELEASE_DAYS_CACHE)) return(NULL)
+  d <- utils::read.csv(RELEASE_DAYS_CACHE)
+  d$day <- as.Date(d$day)
+  d
 }

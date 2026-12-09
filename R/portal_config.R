@@ -107,14 +107,14 @@ portal_cfg <- list(
   # The release the Data and Methods sections describe.
   release = "v2.0.0",
 
-  # The release the site presents as the one to use. It stays "v0.0.2" until
+  # The release the site presents as the one to use. It stays "v1.4.0" until
   # the files of release v2.0.0 have been produced for the whole first period
   # and can be reached; then set it to "v2.0.0". The home page, the Data
   # section and the Roadmap change their wording with it.
-  current_release = "v0.0.2",
+  current_release = "v1.4.0",
 
   # The previous release. Its monthly files stay available for download.
-  previous_release = "v0.0.2",
+  previous_release = "v1.4.0",
 
   # Days covered by release v2.0.0. `start` is the first day of the first
   # production run. Set `end` to the last published day when switching
@@ -156,10 +156,10 @@ portal_cfg <- list(
   ),
 
   # ---------------------------------------------------------------------------
-  # Release v0.0.2 (monthly and ten-day files)
+  # Release v1.4.0, the last of the v1 releases (monthly and ten-day files)
   # ---------------------------------------------------------------------------
-  # Month of the latest refresh of the v0.0.2 files, the period they cover and
-  # their size. Release v0.0.2 is no longer extended: these values record the
+  # Month of the latest refresh of the v1.4.0 files, the period they cover and
+  # their size. Release v1.4.0 is no longer extended: these values record the
   # last time its files were updated.
   refresh_label = "October 2026",
   coverage = list(
@@ -186,12 +186,19 @@ portal_cfg <- list(
 
   challenges = list(
     editions = 3,
-    # The totals cover the 2024 and 2025 editions only: the 2026 totals have
-    # not been published. Pages show this label next to each total.
-    totals_label = "2024-2025",
-    total_teams = "300+",
-    total_countries = 51,
+    # Totals over the editions, each with the editions it covers (shown next to it).
+    # Teams: registered teams, 132 + 179 + 510 (the official team lists).
+    # Countries: 75 distinct countries in the team lists of 2025 and 2026; the
+    # 2024 list gives no countries, so "75+".
+    # Submissions: 2024 and 2025 only; the 2026 count has not been published.
+    # Checked on 9 December 2026 against ansperformance.eu/study/data-challenge/.
+    totals_label = "2024-2026",
+    total_teams = "821",
+    teams_label = "2024-2026",
+    total_countries = "75+",
+    countries_label = "2024-2026",
     total_submissions = "2,600+",
+    submissions_label = "2024-2025",
     items = list(
       list(
         id = "dc2024",
@@ -229,11 +236,15 @@ portal_cfg <- list(
         year = 2026,
         status = "Completed",
         dates = "1 September - 14 October 2026",
-        # Team, country and submission totals have not been published.
-        teams = NA_integer_,
+        # Registered teams and their countries: the official team list
+        # (dc2026/teams/), 510 rows, 67 countries; 510 is also on PRC's
+        # symposium slides. The submissions have not been published.
+        teams = 510,
         finalists = NA_integer_,
-        countries = NA_integer_,
+        countries = 67,
         submissions = NA_character_,
+        # Public team repositories in the GitHub organisation.
+        repositories = 64,
         movements = 4167797,
         description = "Participants predicted the taxi-out time (from off-block to take-off, in seconds) of departing flights at ten major European airports, from airport movement data matched to the Network Manager flight list.",
         url = "https://ansperformance.eu/study/data-challenge/dc2026/",

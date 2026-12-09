@@ -155,12 +155,12 @@ pages read it from there.
 | Setting | Meaning |
 |---|---|
 | `release` | The release the Data and Methods sections describe (`v2.0.0`). |
-| `current_release` | The release presented as the one to use. `"v0.0.2"` until the files of release v2.0.0 are produced and reachable; then `"v2.0.0"`. |
-| `previous_release` | The earlier release whose files stay available (`v0.0.2`). |
+| `current_release` | The release presented as the one to use. `"v1.4.0"` until the files of release v2.0.0 are produced and reachable; then `"v2.0.0"`. |
+| `previous_release` | The earlier release whose files stay available (`v1.4.0`). |
 | `release_coverage` | First and last day of release v2.0.0 (`end` empty means "to the latest published day"). |
 | `release_date`, `release_counts$flights` | Shown on the Roadmap and the home page once `current_release` is `"v2.0.0"`; empty values show as "to be announced". |
 | `access` | Trino catalog and schema, the File Browser address, the public download address and the OpenSky access page. Empty addresses show as "to be announced". |
-| `refresh_label`, `coverage`, `counts` | The last refresh of release v0.0.2: its month, the period covered and the headline counts. |
+| `refresh_label`, `coverage`, `counts` | The last refresh of release v1.4.0: its month, the period covered and the headline counts. |
 
 ### Switching the current release
 
@@ -172,7 +172,7 @@ can be reached through Trino:
    `release_counts$flights`.
 2. Render and check the home page, `content/data/index.qmd`,
    `content/data/access.qmd`, `content/data/releases.qmd` (with its section
-   "Release v0.0.2") and `content/roadmap.qmd`: each says which
+   "Release v1.4.0") and `content/roadmap.qmd`: each says which
    release is current, and the wording changes with this one setting.
 
 The pages are written so that both values read correctly. To check the
@@ -280,9 +280,9 @@ git push origin main
 `PUBLISHING_CHECKLIST.md` lists what must be supplied or decided before this
 merge.
 
-## Refreshing release v0.0.2
+## Refreshing release v1.4.0
 
-Release v0.0.2 is no longer extended. Should its files be refreshed once
+Release v1.4.0 is no longer extended. Should its files be refreshed once
 more, update in `R/portal_config.R` the coverage dates, `refresh_label` and
 the headline counts, render, and check the home page,
-`content/data/releases.qmd` (section "Release v0.0.2").
+`content/data/releases.qmd` (section "Release v1.4.0").

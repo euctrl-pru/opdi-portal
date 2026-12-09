@@ -81,14 +81,19 @@ second-level headings, in this order:
 2. `## What it needs`
 3. `## How it is computed`
 4. `## Based on`
-5. `## What is published`
-6. `## Use cases`
-7. `## Limitations`
-8. `## Availability and accuracy`
+5. `## In the code`
+6. `## What is published`
+7. `## Use cases`
+8. `## Limitations`
+9. `## Availability and accuracy`
 
 `Based on` names the tool or method the algorithm comes from, with a
 link, only where the code or its docstrings record it; otherwise "Developed
-for OPDI". `Limitations` links to the item's section of `content/accuracy/limitations.qmd` (identifiers `#lim-<family>`), which has the
+for OPDI". `In the code` holds only the include
+`{{< include _generated/code_<page>.md >}}`: the table is written by
+`gen_code_refs.py` from `assets/algorithms/code_refs.yml`, which names each
+page's functions and settings at one commit of the OPDI repository; the
+script fails on a name that is not defined there. `Limitations` links to the item's section of `content/accuracy/limitations.qmd` (identifiers `#lim-<family>`), which has the
 sub-headings "When it is missing", "When it can be wrong" and "What not to
 conclude from it".
 
@@ -119,7 +124,7 @@ into `content/accuracy/_generated/` and included by the pages; they are not
 checked number by number, because they are the staged tables reformatted.
 Every number a page under `content/accuracy/` writes itself must be a row of
 `assets/pages/accuracy_numbers.csv` for that page (key `accuracy/index`,
-`accuracy/airports`), which the same script writes from the
+`accuracy/limitations`), which the same script writes from the
 staged tables, with the thresholds and dates as rows of kind `rule`. On any
 other page, a measured figure in prose is written as a span,
 `[24.2 %]{.measured}`, and must be a row for that page (for example

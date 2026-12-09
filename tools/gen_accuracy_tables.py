@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write the tables of the Data quality pages.
 
-Every table on content/accuracy/index.qmd and airports.qmd comes
+Every table on content/accuracy/index.qmd comes
 from this script. It reads the staged tables under assets/accuracy/ (see
 assets/accuracy/README.md for every file and column) and writes small
 Markdown files under content/accuracy/_generated/, which the pages include
@@ -52,8 +52,67 @@ ALGORITHMS_LABELS = Path("content/algorithms/_generated/labels.md")
 NUMBER_COLUMNS = ("page", "measure_id", "label", "value", "n", "source_file")
 
 POOLED = "all three days"  # replaced by the label found in the table, see pooled_label()
-DAYS = ("2026-06-10", "2026-06-14", "2026-06-17")
+DAYS = ("2026-06-10", "2026-06-14", "2026-06-17")  # replaced by the days found in the table, see build()
 DAY_NAMES = {"2026-06-10": "10 June", "2026-06-14": "14 June", "2026-06-17": "17 June"}
+#: Up to this many days the day-to-day tables show one column per day; with
+#: more, they show the lowest day, the median and the highest day.
+MAX_DAY_COLUMNS = 7
+
+
+def day_name(day: str) -> str:
+    import datetime as _dt
+    d = _dt.date.fromisoformat(day)
+    return f"{d.day} {d:%B}"
+
+
+def period_text(days) -> str:
+    """The measured days in words, from the data: a whole calendar month by its
+    name, other days one by one ("August and September 2026", "10, 14 and 17 June 2026")."""
+    import calendar
+    import datetime as _dt
+
+    def join(parts):
+        return parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " and " + parts[-1]
+
+    ds = sorted(_dt.date.fromisoformat(d) for d in days)
+    months = {}
+    for d in ds:
+        months.setdefault((d.year, d.month), []).append(d)
+    years = sorted({y for y, _ in months})
+    parts = []
+    for (y, m), v in months.items():
+        name = _dt.date(y, m, 1).strftime("%B")
+        whole = len(v) == calendar.monthrange(y, m)[1]
+        text = name if whole else f"{join([str(d.day) for d in v])} {name}"
+        parts.append(text if len(years) == 1 else f"{text} {y}")
+    return join(parts) + (f" {years[0]}" if len(years) == 1 else "")
+
+
+#: Quarto variables written from the data: {{< var accuracy.period >}} and
+#: {{< var accuracy.days >}} in the pages.
+VARIABLES = Path("_variables.yml")
+
+
+def variables_text() -> str:
+    return ("# Written by tools/gen_accuracy_tables.py from assets/accuracy/; do not edit.\n"
+            "accuracy:\n"
+            f"  period: \"{period_text(DAYS)}\"\n"
+            f"  days: \"{len(DAYS)}\"\n")
+
+
+def day_columns(values: list) -> list:
+    """Per-day values (in DAYS order) as table cells: each day, or lowest/median/highest."""
+    if len(DAYS) <= MAX_DAY_COLUMNS:
+        return values
+    import statistics
+    nums = [v for v in values if v is not None]
+    return [min(nums), statistics.median(nums), max(nums)] if nums else [None] * 3
+
+
+def day_heads(values: bool = False) -> list[str]:
+    if len(DAYS) <= MAX_DAY_COLUMNS:
+        return [f"Values on {DAY_NAMES[d]}" if values else DAY_NAMES[d] for d in DAYS]
+    return [f"Values, {w} day" if values else f"{w.capitalize()} day" for w in ("lowest", "median", "highest")]
 
 #: Share of departures with an off-block time and of arrivals with an
 #: in-block time (in %) under which an airport counts as having almost no
@@ -243,6 +302,8 @@ def accuracy_text(r: dict) -> str:
         return ""
     if measure == "share within 60 s":
         return f"{value} within 60 s"
+    if measure == "share within 5 min":  # Network Manager's times are estimates
+        return f"{value} within 5 min"
     if measure == "share equal":
         return f"{value} equal"
     if measure.startswith("share within 10%"):
@@ -274,11 +335,13 @@ def overall_tables(items: list[dict], spread: list[dict]) -> dict[str, str]:
         if r["reference"] != "no reference":
             continue
         rows.append([link(r["item"])]
-                    + [count(per_day[(r["item"], r["reference"], d)]["values"]) for d in DAYS]
+                    + [count(str(v)) if v is not None else "" for v in day_columns(
+                        [num(per_day[(r["item"], r["reference"], d)]["values"])
+                         if (r["item"], r["reference"], d) in per_day else None for d in DAYS])]
                     + [cell(pct(r["availability_own_pct"]), r["availability_own_label"]),
                        NEEDED[ITEM_PAGE[r["item"]]]])
-    noref = table(["Item"] + [f"Values on {DAY_NAMES[d]}" for d in DAYS]
-                  + ["Available among OPDI's flights (three days)", "What a reference would need to be"],
+    noref = table(["Item"] + day_heads(values=True)
+                  + [f"Available among OPDI's flights ({POOLED.removeprefix('all ')})", "What a reference would need to be"],
                   rows, "Items with no reference to compare with: how many there are each day.")
 
     sp = {(r["item"], r["reference"], r["measure"]): r for r in spread}
@@ -292,24 +355,24 @@ def overall_tables(items: list[dict], spread: list[dict]) -> dict[str, str]:
             if s is None:
                 continue
             rows.append([link(r["item"]), ref_label(r["reference"]), words]
-                        + [pct(s[d]) for d in DAYS]
+                        + [pct("" if v is None else str(v)) for v in day_columns([num(s.get(d) or "") for d in DAYS])]
                         + [f"{num(s['spread']):.1f} points", "yes" if s["stable"] == "True" else "no"])
-    stability = table(["Item", "Reference", "Share"] + [DAY_NAMES[d] for d in DAYS]
+    stability = table(["Item", "Reference", "Share"] + day_heads()
                       + ["Largest minus smallest", "Stable"],
                       rows, "Day to day: the shares of the items with a reference on each day.")
 
     rows = [[link(s["item"]), ref_label(s["reference"]) if s["reference"] != "no reference" else "none",
-             "available among OPDI's flights"] + [pct(s[d]) for d in DAYS]
+             "available among OPDI's flights"] + [pct("" if v is None else str(v)) for v in day_columns([num(s.get(d) or "") for d in DAYS])]
             + [f"{num(s['spread']):.1f} points"]
             for s in spread if s["stable"] != "True"]
-    unstable = table(["Item", "Reference", "Share"] + [DAY_NAMES[d] for d in DAYS] + ["Largest minus smallest"],
+    unstable = table(["Item", "Reference", "Share"] + day_heads() + ["Largest minus smallest"],
                      rows, "The shares that move by 5 points or more from one day to another.")
     rows = [[link(r["item"], ""), r["availability_own_label"],
              ref_label(r["reference"]) if r["reference"] != "no reference" else "none",
              r["availability_ref_label"], r["accuracy_label"]] for r in pooled]
     labels = table(["Item", "Availability among OPDI's flights", "Reference",
                     "Availability against the reference", "Accuracy"], rows,
-                   "Labels of every item, the three days together. The numbers behind them are on "
+                   f"Labels of every item, the {POOLED.removeprefix('all ')} together. The numbers behind them are on "
                    "Data quality.")
     return {"overall_no_reference": noref, "algorithms_labels": labels,
             "overall_stability": stability, "overall_unstable": unstable}
@@ -436,6 +499,12 @@ def ref_label(ref: str) -> str:
     """The name of a reference as the pages write it."""
     return REFERENCE_LABELS.get(ref, ref)
 LOOKUP_JSON = "assets/pages/accuracy_lookup_{scope}.json"
+#: One file per airport with every row of its card, loaded when the airport is
+#: opened; relative to the lookup payload as AIRPORT_FILES, in the repository as AIRPORT_JSON.
+AIRPORT_FILES = "airports/{icao}.json"
+AIRPORT_JSON = "assets/pages/" + AIRPORT_FILES
+#: The table of every airport (tools/accuracy writes it compressed).
+ALL_AIRPORTS = "airport_accuracy_all.csv.gz"
 
 #: Sections of the Algorithms sidebar in _quarto.yml: page -> section title.
 ITEM_GROUPS = {
@@ -487,10 +556,16 @@ def _n(text, digits: int | None = None):
     return round(v) if digits is None else round(v, digits)
 
 
+#: Per item, whether it is counted among the departures, the arrivals or all
+#: flights ("departure", "arrival", "any"), from item_accuracy.csv; see build().
+ITEM_SIDE: dict[str, str] = {}
+
+
 def _item_entries(names) -> dict:
     return {item: {"name": ITEM_NAME[item], "page": f"../algorithms/{ITEM_PAGE[item]}.qmd",
                    "group": item_group(ITEM_PAGE[item]),
-                   "limits": f"limitations.qmd#{LIMITATION_ANCHOR[ITEM_PAGE[item]]}"} for item in names}
+                   "limits": f"limitations.qmd#{LIMITATION_ANCHOR[ITEM_PAGE[item]]}",
+                   "side": ITEM_SIDE.get(item, "any")} for item in names}
 
 
 def _lookup_base(scope: str, items) -> dict:
@@ -521,6 +596,105 @@ def _airport_rows(rows: list[dict], codes: set) -> tuple[dict, set]:
             _n(r["availability_ref_pct"], 1), r["availability_ref_label"], _n(r["compared"]),
             accuracy_text(r), _n(r.get("median_abs_diff_s", "")), r["accuracy_label"]]
     return rows_by, seen_items
+
+
+def _row(r: dict) -> list:
+    """One row of an airport in the layout the lookup reads (Row in accuracy-lookup.js)."""
+    return [_n(r["availability_own_pct"], 1), r["availability_own_label"], _n(r["flights_eligible"]),
+            REFERENCES.index(r["reference"]), _n(r["reference_movements"]),
+            _n(r["availability_ref_pct"], 1), r["availability_ref_label"], _n(r["compared"]),
+            accuracy_text(r), _n(r.get("median_abs_diff_s", "")), r["accuracy_label"]]
+
+
+def read_gz(root: Path, name: str) -> list[dict]:
+    import gzip
+    path = root / ACC / name
+    if not path.exists():
+        return []
+    with gzip.open(path, "rt", encoding="utf-8", newline="") as handle:
+        return list(csv.DictReader(handle))
+
+
+def all_airports_payload(rows: list[dict], airports_csv: list[dict]) -> tuple[dict, dict]:
+    """The lookup payload of every airport of airport_accuracy_all.csv.gz, and one
+    file per airport with the rows of its card.
+
+    The payload holds, per airport, what the search, the filters and the item
+    view need: names, region, ranks, movements, warnings and, for each MAIN
+    item, its reference and labels. The rows of the card are in the airport's
+    own file.
+    """
+    by, first = {}, {}
+    for r in rows:
+        by.setdefault(r["airport"], {})[r["item"]] = r
+        first.setdefault(r["airport"], r)
+    top = {g["airport"]: g for g in airports_csv}
+    labels = LABELS["availability"] + LABELS["accuracy"]
+    airports, files, regions = [], {}, {}
+    for a in sorted(first.values(), key=lambda r: int(r["rank"])):
+        code, items = a["airport"], by[a["airport"]]
+
+        def own(item):
+            return num(items.get(item, {}).get("availability_own_pct", "")) or 0
+
+        flags = []
+        if own("AOBT") < GROUND_NEARLY_ABSENT_PCT and own("AIBT") < GROUND_NEARLY_ABSENT_PCT:
+            flags.append("ground")
+        if own("ATOT") == 0 and own("ALDT") == 0:
+            flags.append("no_times")
+        main = []
+        for _, _, item, _ in MAIN:
+            r = items.get(item)
+            main.append(None if r is None else [
+                REFERENCES.index(r["reference"]),
+                labels.index(r["availability_own_label"]) if r["availability_own_label"] in labels else None,
+                labels.index(r["accuracy_label"]) if r["accuracy_label"] in labels else None])
+        g = top.get(code, {})
+        continent, country = a["continent"] or "", a["country"] or ""
+        country_name = a["country_name"] or country
+        regions.setdefault(("continent", continent), [continent, 0])[1] += 1
+        if country:
+            regions.setdefault(("country", country), [country_name, 0])[1] += 1
+        airports.append({
+            "icao": code, "name": a["name"] or code, "country": country, "country_name": country_name,
+            "continent": continent,
+            "ranks": {"all": _n(a["rank"]), "continent": _n(a["rank_in_continent"]),
+                      "country": _n(a["rank_in_country"]), "europe": _n(g.get("rank_europe", ""))},
+            "movements": {"all": _n(a["movements"]), "nm": _n(a["nm_movements"]), "opdi": _n(a["opdi_movements"])},
+            "where": ("airport records" if a["has_airport_records"] == "True"
+                      else "Network Manager" if a["in_europe"] == "True" else "outside Europe"),
+            "flags": flags,
+            "limited": [anchor for anchor, _, item, _ in MAIN
+                        if items.get(item, {}).get("accuracy_label") == "limited"],
+            "main": main})
+        files[code] = {"icao": code, "rows": {item: _row(r) for item, r in items.items()}}
+    seen_items = {r["item"] for r in rows}
+    payload = _lookup_base("airports", [i for i, _, _ in ITEMS if i in seen_items])
+    payload["label_list"] = labels
+    payload["airport_files"] = AIRPORT_FILES
+    order = {"continent": 0, "country": 1}
+    payload["regions"] = [{"key": f"{k}:{c}", "type": k, "name": v[0], "airports": v[1]}
+                          for (k, c), v in sorted(regions.items(), key=lambda kv: (
+                              order[kv[0][0]], kv[1][0] != "Europe", kv[1][0]))]
+    payload["airports"] = airports
+    return payload, files
+
+
+def all_airport_numbers(rows: list[dict]) -> list[list]:
+    """Numbers of the Airport overview about the table of every airport."""
+    if not rows:
+        return []
+    page, src = "accuracy/index", str(ACC / ALL_AIRPORTS)
+    first = {}
+    for r in rows:
+        first.setdefault(r["airport"], r)
+    return [
+        [page, "all_airports", "airports in the table of every airport", len(first), "", src],
+        [page, "all_with_records", "airports of that table that send APDF data",
+         sum(a["has_airport_records"] == "True" for a in first.values()), "", src],
+        [page, "all_min_movements", "fewest movements of an airport in that table",
+         min(int(float(a["movements"])) for a in first.values()), "", src],
+    ]
 
 
 def _limited(code: str, index: dict) -> list[str]:
@@ -610,14 +784,110 @@ def overall_payload(items: list[dict], region_rows: list[dict] | None = None) ->
     return payload
 
 
+#: The choices of "Show the busiest …" on the page; a region's card is pooled
+#: again over its busiest N airports for each N smaller than its number of airports.
+TOP_CHOICES = (10, 20, 50, 100, 200, 500)
+
+#: The label rules of tools/accuracy/scoring.py (a test checks they are the same).
+HIGH_PCT, PARTIAL_PCT = 80.0, 50.0
+GOOD_PCT, FAIR_PCT = 80.0, 50.0
+MIN_REFERENCE, MIN_COMPARED = 30, 30
+
+
+def availability_label(pct: float | None) -> str:
+    if pct is None:
+        return ""
+    return "high" if pct >= HIGH_PCT else "partial" if pct >= PARTIAL_PCT else "low"
+
+
+def accuracy_label(pct: float | None, reference_movements: float, compared: float) -> str:
+    if reference_movements < MIN_REFERENCE:
+        return "no reference"
+    if compared < MIN_COMPARED or pct is None:
+        return "too few compared"
+    return "good" if pct >= GOOD_PCT else "fair" if pct >= FAIR_PCT else "limited"
+
+
+def pooled_airport_rows(rows: list[dict]) -> dict:
+    """Per item, the rows of a selection of airports pooled into one region row
+    per reference, in the layout of _overall_rows. Counts are summed; a share
+    is the sum of what it counts over the sum of what it is out of. A median
+    cannot be pooled from the airports' medians, so it is left out."""
+    by_item = {}
+    for r in rows:
+        by_item.setdefault(r["item"], []).append(r)
+    out = {}
+    for item, _, _ in ITEMS:
+        mine = by_item.get(item)
+        if not mine:
+            continue
+        eligible = sum(num(r["flights_eligible"]) or 0 for r in mine)
+        with_item = sum(num(r["flights_with_item"]) or 0 for r in mine)
+        own = round(100 * with_item / eligible, 1) if eligible else None
+        out_rows = []
+        for ref in REFERENCES:
+            sel = [r for r in mine if r["reference"] == ref]
+            if not sel:
+                continue
+            if ref == "no reference":
+                out_rows.append([REFERENCES.index(ref), None, _n(str(eligible)), own, availability_label(own),
+                                 "", None, None, "", None, "", None, None, "no reference"])
+                continue
+            ref_mov = sum(num(r["reference_movements"]) or 0 for r in sel)
+            found = sum(num(r["found"]) or 0 for r in sel)
+            compared = sum(num(r["compared"]) or 0 for r in sel)
+            agree = sum((num(r["accuracy_value_pct"]) or 0) * (num(r["compared"]) or 0) / 100 for r in sel)
+            ref_pct = round(100 * found / ref_mov, 1) if ref_mov else None
+            acc = round(100 * agree / compared, 1) if compared else None
+            measure = next((r["accuracy_measure"] for r in sel if r["accuracy_measure"]), "")
+            label = accuracy_label(acc, ref_mov, compared)
+            text = accuracy_text({"accuracy_measure": measure, "accuracy_value_pct": "" if acc is None else str(acc)}) \
+                if label not in ("no reference", "too few compared") else ""
+            out_rows.append([REFERENCES.index(ref), None, _n(str(eligible)), own, availability_label(own),
+                             next((r["compared_with"] for r in sel if r["compared_with"]), ""),
+                             _n(str(ref_mov)), ref_pct, availability_label(ref_pct), _n(str(compared)), text,
+                             None, None, label])
+        out[item] = out_rows
+    return out
+
+
+def top_rows(all_rows: list[dict]) -> dict:
+    """{region key: {N: rows}}: each region's card over its busiest N airports,
+    for the N of TOP_CHOICES smaller than its number of airports. The region
+    keys are those of the page ("global", "continent:<name>", "country:<code>")."""
+    by_airport = {}
+    for r in all_rows:
+        by_airport.setdefault(r["airport"], []).append(r)
+    first = {code: rs[0] for code, rs in by_airport.items()}
+    members = {"global": sorted(first, key=lambda c: int(first[c]["rank"]))}
+    for code, a in first.items():
+        if a["continent"]:
+            members.setdefault(f"continent:{a['continent']}", []).append(code)
+        if a["country"]:
+            members.setdefault(f"country:{a['country']}", []).append(code)
+    rank_of = {"global": "rank", "continent": "rank_in_continent", "country": "rank_in_country"}
+    out = {}
+    for key, codes in members.items():
+        col = rank_of[key.split(":")[0]]
+        codes = sorted(codes, key=lambda c: int(first[c][col]))
+        for n in TOP_CHOICES:
+            if n >= len(codes):
+                break
+            out.setdefault(key, {})[str(n)] = pooled_airport_rows(
+                [r for c in codes[:n] for r in by_airport[c]])
+    return out
+
+
 def lookup_include(scope: str) -> str:
     """The Markdown the accuracy pages include for the search widget."""
     anchors = "".join(f"[]{{#{a}}}" for a, _, _, _ in MAIN) + "\n\n" if scope != "overall" else ""
     return (HEADER + anchors
             + f'::: {{#acc-lookup-{scope} .acc-lookup data-scope="{scope}" '
-              f'data-src="../../assets/pages/accuracy_lookup_{scope}.json"}}\n'
+              f'data-src="../../assets/pages/accuracy_lookup_{scope}.json"'
+              + (' data-overall-src="../../assets/pages/accuracy_lookup_overall.json"' if scope == "airports" else "")
+              + "}\n"
               "The search below needs JavaScript. Every figure is also in the files under "
-              f"[{'Downloads' if scope == 'overall' else 'Every other item'}](#all-items).\n"
+              "[Downloads](#all-items).\n"
               ":::\n\n"
               '<link rel="stylesheet" href="../../assets/css/accuracy-lookup.css">\n'
               '<script src="../../assets/js/accuracy-lookup.js" defer></script>\n')
@@ -635,7 +905,8 @@ RULES = (
     ("day_a", "first day (10 June 2026)", 10), ("day_b", "second day (14 June 2026)", 14),
     ("day_c", "third day (17 June 2026)", 17), ("year", "year of the three days", 2026),
     ("w60", "seconds of the accuracy label", 60), ("w30", "seconds, share within 30 s", 30),
-    ("w300", "seconds, share within 300 s", 300), ("high", "threshold of high and good, %", 80),
+    ("w300", "seconds, share within 300 s", 300),
+    ("nm_min", "minutes within which a time agrees with Network Manager's estimate", 5), ("high", "threshold of high and good, %", 80),
     ("half", "threshold of partial and fair, %", 50), ("min_n", "fewest movements for a label", 30),
     ("top", "airports per list", 100), ("ten_pct", "share of the route length, %", 10),
     ("stable_points", "points a stable share moves less than", 5),
@@ -648,7 +919,7 @@ RULES = (
 
 def numbers(items: list[dict], spread: list[dict], eu: dict, world: dict) -> list[list]:
     out = []
-    for page in ("accuracy/index", "accuracy/airports", "accuracy/limitations"):
+    for page in ("accuracy/index", "accuracy/limitations"):
         out += [[page, mid, label, value, "", "rule"] for mid, label, value in RULES]
     pooled = {(r["item"], r["reference"]): r for r in items if r["days"] == POOLED}
     first = pooled[("flight list: FIRST_SEEN", "no reference")]
@@ -700,15 +971,15 @@ def numbers(items: list[dict], spread: list[dict], eu: dict, world: dict) -> lis
 
     src_eu = str(ACC / "airport_accuracy_europe.csv")
     for key in ("airports", "with_records", "without_records", "ground", "no_times"):
-        for page in ("accuracy/airports", "accuracy/limitations", "accuracy/index"):
+        for page in ("accuracy/limitations", "accuracy/index"):
             out.append([page, f"eu_{key}", f"European airports: {key}", eu[key], "", src_eu])
     for anchor, c in eu["stats"].items():
         for lab, n in c.items():
-            out.append(["accuracy/airports", f"eu_{anchor}_{lab}", f"airports labelled {lab} for {anchor}", n, "",
+            out.append(["accuracy/index", f"eu_{anchor}_{lab}", f"airports labelled {lab} for {anchor}", n, "",
                         src_eu])
     src_w = str(ACC / "airport_accuracy_world.csv")
     for key in ("airports", "outside", "in_europe", "with_records"):
-        out.append(["accuracy/airports", f"world_{key}", f"world airports: {key}", world[key], "", src_w])
+        out.append(["accuracy/index", f"world_{key}", f"world airports: {key}", world[key], "", src_w])
     return out
 
 
@@ -774,6 +1045,11 @@ def build(root: Path) -> dict[Path, str]:
     items = read(root, "item_accuracy.csv")
     global POOLED
     POOLED = pooled_label(items)  # "all three days", "all 31 days", ...
+    ITEM_SIDE.clear()
+    ITEM_SIDE.update({r["item"]: r["side"] or "any" for r in items})
+    global DAYS, DAY_NAMES
+    DAYS = tuple(sorted({r["days"] for r in items if r["days"] != POOLED}))
+    DAY_NAMES = {d: day_name(d) for d in DAYS}
     spread = read(root, "day_spread.csv")
     eu_rows = read(root, "airport_accuracy_europe.csv")
     world_rows = read(root, "airport_accuracy_world.csv")
@@ -785,19 +1061,32 @@ def build(root: Path) -> dict[Path, str]:
     labels = pages.pop("algorithms_labels")
     wanted = {root / OUT_DIR / f"{name}.md": HEADER + text for name, text in pages.items()}
     wanted[root / ALGORITHMS_LABELS] = HEADER + labels
+    wanted[root / VARIABLES] = variables_text()
     out = io.StringIO()
     writer = csv.writer(out, lineterminator="\n")
     writer.writerow(NUMBER_COLUMNS)
     writer.writerows(numbers(items, spread, eu, world))
+    all_rows = read_gz(root, ALL_AIRPORTS)
+    writer.writerows(all_airport_numbers(all_rows))
     writer.writerows(off_block_numbers(read_optional(root, "offblock_first_seen_on.csv"),
                                        read_optional(root, "offblock_causes.csv"),
                                        read_optional(root, "tracks_divided.csv")))
     wanted[root / NUMBERS_CSV] = out.getvalue()
-    payloads = {"airports": airports_payload(eu_rows, world_rows, airports),
-                "overall": overall_payload(items, read_optional(root, "region_accuracy.csv"))}
+    if all_rows:
+        airports_lookup, airport_files = all_airports_payload(all_rows, airports)
+        for code, data in airport_files.items():
+            wanted[root / AIRPORT_JSON.format(icao=code)] = dump_json(data)
+    else:  # no table of every airport: the two top-100 lists
+        airports_lookup = airports_payload(eu_rows, world_rows, airports)
+    overall_lookup = overall_payload(items, read_optional(root, "region_accuracy.csv"))
+    if all_rows:
+        overall_lookup["top"] = top_rows(all_rows)
+        airports_lookup["top_choices"] = list(TOP_CHOICES)
+    payloads = {"airports": airports_lookup, "overall": overall_lookup}
     for scope, payload in payloads.items():
         wanted[root / LOOKUP_JSON.format(scope=scope)] = dump_json(payload)
-        wanted[root / OUT_DIR / f"{scope}_lookup.md"] = lookup_include(scope)
+        if scope == "airports":  # one widget on the page: the region cards and every airport
+            wanted[root / OUT_DIR / f"{scope}_lookup.md"] = lookup_include(scope)
     return wanted
 
 
@@ -813,6 +1102,9 @@ def main(argv: list[str] | None = None) -> int:
                       if p not in wanted and p.read_text(encoding="utf-8").startswith(HEADER))
     # Lookup payloads of scopes that no longer exist (the old europe and world pages).
     unwanted += sorted(p for p in (args.root / LOOKUP_JSON.format(scope="x")).parent.glob("accuracy_lookup_*.json")
+                       if p not in wanted)
+    # Files of airports that are no longer in the table.
+    unwanted += sorted(p for p in (args.root / AIRPORT_JSON.format(icao="x")).parent.glob("*.json")
                        if p not in wanted)
     if args.check:
         for p in stale + unwanted:
