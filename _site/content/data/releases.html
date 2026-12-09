@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="What changed in OPDI release v2.0.0 compared with release v0.0.2, how to move code from the old files and names to the new ones, and the files of release v0.0.2 with how they were computed.">
+<meta name="description" content="What changed in OPDI release v2.0.0 compared with release v1.4.0, how to move code from the old files and names to the new ones, and the files of release v1.4.0 with how they were computed.">
 
 <title>Releases – OPDI</title>
 <style>
@@ -214,13 +214,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../content/accuracy/index.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Global overview</span></a>
+ <span class="menu-text">Availability and accuracy</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../../content/accuracy/airports.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Airport overview</span></a>
+  <a href="../../content/accuracy/coverage.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Airport coverage</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -465,6 +465,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="menu-text">Releases</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../content/roadmap.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Roadmap</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
@@ -522,8 +528,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../../content/roadmap.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Roadmap</span></a>
+  <a href="../../content/contribute.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Contribute</span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -534,7 +540,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
     </ul>
     </div>
-</nav>
+<div class="quarto-sidebar-footer"><div class="sidebar-footer-item">
+<p><a href="https://github.com/euctrl-pru/opdi/issues" class="sidebar-footer-link"><i class="bi bi-github" aria-hidden="true"></i> Report an issue</a> <a href="mailto:pru-support@eurocontrol.int" class="sidebar-footer-link"><i class="bi bi-envelope" aria-hidden="true"></i> Contact</a></p>
+</div></div></nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
@@ -552,18 +560,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#other-changes" id="toc-other-changes" class="nav-link" data-scroll-target="#other-changes">Other changes</a></li>
   </ul></li>
   <li><a href="#changes-in-meaning" id="toc-changes-in-meaning" class="nav-link" data-scroll-target="#changes-in-meaning">Changes in meaning</a></li>
-  <li><a href="#moving-from-v0.0.2" id="toc-moving-from-v0.0.2" class="nav-link" data-scroll-target="#moving-from-v0.0.2">Moving from v0.0.2</a>
+  <li><a href="#moving-from-v1" id="toc-moving-from-v1" class="nav-link" data-scroll-target="#moving-from-v1">Moving from v1.4.0</a>
   <ul class="collapse">
   <li><a href="#getting-the-old-shapes" id="toc-getting-the-old-shapes" class="nav-link" data-scroll-target="#getting-the-old-shapes">Getting the old shapes</a></li>
   </ul></li>
-  <li><a href="#release-v002" id="toc-release-v002" class="nav-link" data-scroll-target="#release-v002">Release v0.0.2</a>
+  <li><a href="#release-v1" id="toc-release-v1" class="nav-link" data-scroll-target="#release-v1">Release v1.4.0</a>
   <ul class="collapse">
-  <li><a href="#what-release-v0.0.2-contains" id="toc-what-release-v0.0.2-contains" class="nav-link" data-scroll-target="#what-release-v0.0.2-contains">What release v0.0.2 contains</a></li>
+  <li><a href="#what-release-v1.4.0-contains" id="toc-what-release-v1.4.0-contains" class="nav-link" data-scroll-target="#what-release-v1.4.0-contains">What release v1.4.0 contains</a></li>
   <li><a href="#download-scripts" id="toc-download-scripts" class="nav-link" data-scroll-target="#download-scripts">Download scripts</a></li>
   <li><a href="#flight-list-files" id="toc-flight-list-files" class="nav-link" data-scroll-target="#flight-list-files">Flight list files</a></li>
   <li><a href="#flight-events-files" id="toc-flight-events-files" class="nav-link" data-scroll-target="#flight-events-files">Flight events files</a></li>
   <li><a href="#measurements-files" id="toc-measurements-files" class="nav-link" data-scroll-target="#measurements-files">Measurements files</a></li>
-  <li><a href="#how-release-v0.0.2-was-computed" id="toc-how-release-v0.0.2-was-computed" class="nav-link" data-scroll-target="#how-release-v0.0.2-was-computed">How release v0.0.2 was computed</a></li>
+  <li><a href="#how-release-v1.4.0-was-computed" id="toc-how-release-v1.4.0-was-computed" class="nav-link" data-scroll-target="#how-release-v1.4.0-was-computed">How release v1.4.0 was computed</a></li>
   </ul></li>
   </ul>
 </nav>
@@ -578,7 +586,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <div>
   <div class="description">
-    What changed in OPDI release v2.0.0 compared with release v0.0.2, how to move code from the old files and names to the new ones, and the files of release v0.0.2 with how they were computed.
+    What changed in OPDI release v2.0.0 compared with release v1.4.0, how to move code from the old files and names to the new ones, and the files of release v1.4.0 with how they were computed.
   </div>
 </div>
 
@@ -595,9 +603,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>What changed in release v2.0.0 since release v0.0.2, and a table to move code from the old files and names to the new ones. The page ends with the <a href="#release-v002">Release v0.0.2</a> section: its files for download, and how it was computed.</p>
-<p>Release v2.0.0 is the upcoming release; its files are being produced. Until they are available, release v0.0.2 is the one to use. It covers January 2022 - September 2026 and will not be extended.</p>
-<p>A <strong>release</strong> is a set of files produced by one version of the OPDI software, with one set of names and meanings. Every row says which release it belongs to, in its column <code>release</code>. Older releases are on the <a href="../../content/roadmap.html#past-releases">Roadmap</a>.</p>
+<p>What changed in release v2.0.0 since release v1.4.0, and a table to move code from the old files and names to the new ones. The page ends with the <a href="#release-v1">Release v1.4.0</a> section: its files for download, and how it was computed.</p>
+<p>Release v2.0.0 is the upcoming release; its files are being produced. Until they are available, release v1.4.0 is the one to use. It covers January 2022 - September 2026 and will not be extended.</p>
+<p>A <strong>release</strong> is a set of files produced by one version of the OPDI software, with one set of names and meanings. Every row says which release it belongs to, in its column <code>release</code>. The first number of a release changes when its files, names or meanings change, so that code must be adapted: the v1 releases (v1.0.0 to v1.4.0) share one layout, and release v2.0.0 is the first with the new one. The other numbers change when methods are improved or months are added. Older releases are on the <a href="../../content/roadmap.html#past-releases">Roadmap</a>.</p>
 <section id="what-is-new-in-release-v2.0.0" class="level2">
 <h2 class="anchored" data-anchor-id="what-is-new-in-release-v2.0.0">What is new in release v2.0.0</h2>
 <section id="one-file-per-day-and-events-with-their-measurements" class="level3">
@@ -632,7 +640,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="one-flight-across-a-reception-gap" class="level3">
 <h3 class="anchored" data-anchor-id="one-flight-across-a-reception-gap">One flight across a reception gap</h3>
-<p>When an aircraft is out of range of every receiver for more than 30 minutes, for example over an ocean, release v0.0.2 started a new flight after the gap. Release v2.0.0 keeps one flight when the data on both sides fit one continuous flight (see <a href="../../content/algorithms/tracks.html">Track identity</a>). Long flights are therefore more often one row, with both airports.</p>
+<p>When an aircraft is out of range of every receiver for more than 30 minutes, for example over an ocean, release v1.4.0 started a new flight after the gap. Release v2.0.0 keeps one flight when the data on both sides fit one continuous flight (see <a href="../../content/algorithms/tracks.html">Track identity</a>). Long flights are therefore more often one row, with both airports.</p>
 </section>
 <section id="other-changes" class="level3">
 <h3 class="anchored" data-anchor-id="other-changes">Other changes</h3>
@@ -650,7 +658,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <thead>
 <tr class="header">
 <th>Name</th>
-<th>In release v0.0.2</th>
+<th>In release v1.4.0</th>
 <th>In release v2.0.0</th>
 </tr>
 </thead>
@@ -673,9 +681,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tbody>
 </table>
 </section>
-<section id="moving-from-v0.0.2" class="level2">
-<h2 class="anchored" data-anchor-id="moving-from-v0.0.2">Moving from v0.0.2</h2>
-<p>Each file, column or event type of release v0.0.2, and what replaces it in release v2.0.0.</p>
+<section id="moving-from-v1" class="level2">
+<h2 class="anchored" data-anchor-id="moving-from-v1">Moving from v1.4.0</h2>
+<p><span id="moving-from-v0.0.2"></span></p>
+<p>Each file, column or event type of release v1.4.0, and what replaces it in release v2.0.0.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 50%">
@@ -683,7 +692,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </colgroup>
 <thead>
 <tr class="header">
-<th>Release v0.0.2</th>
+<th>Release v1.4.0</th>
 <th>Release v2.0.0</th>
 </tr>
 </thead>
@@ -760,7 +769,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </table>
 <section id="getting-the-old-shapes" class="level3">
 <h3 class="anchored" data-anchor-id="getting-the-old-shapes">Getting the old shapes</h3>
-<p>Views give the data the shape of release v0.0.2, for code written for it. They have the same names in Trino and in DuckDB.</p>
+<p>Views give the data the shape of release v1.4.0, for code written for it. They have the same names in Trino and in DuckDB.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -776,7 +785,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </thead>
 <tbody>
 <tr class="odd">
-<td>Flight list (lower-case names and order of v0.0.2, 16 columns)</td>
+<td>Flight list (lower-case names and order of v1.4.0, 16 columns)</td>
 <td><code>flight_list_v0</code></td>
 <td><code>published.as_flight_list_v0(flights)</code></td>
 </tr>
@@ -792,18 +801,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 </tbody>
 </table>
-<p>The views change the shape, not the content: rows follow the methods of release v2.0.0. Identifiers are text and do not match the 64-bit integer identifiers of release v0.0.2, so rows cannot be joined to v0.0.2 files by identifier. The column <code>version</code> holds the version of each method, not “v0.0.2”. In the <code>measurements</code> view every event has one row for the distance flown and one for the time passed, even when the value is empty, as in release v0.0.2; other measurement types have a row only when they have a value. The old flight list view leaves out the columns that release v0.0.2 did not have.</p>
+<p>The views change the shape, not the content: rows follow the methods of release v2.0.0. Identifiers are text and do not match the 64-bit integer identifiers of release v1.4.0, so rows cannot be joined to v1.4.0 files by identifier. The column <code>version</code> holds the version of each method, not the release. In the <code>measurements</code> view every event has one row for the distance flown and one for the time passed, even when the value is empty, as in release v1.4.0; other measurement types have a row only when they have a value. The old flight list view leaves out the columns that release v1.4.0 did not have.</p>
 </section>
 </section>
-<section id="release-v002" class="level2">
-<h2 class="anchored" data-anchor-id="release-v002">Release v0.0.2</h2>
+<section id="release-v1" class="level2">
+<h2 class="anchored" data-anchor-id="release-v1">Release v1.4.0</h2>
+<p><span id="release-v002"></span></p>
 <div class="callout callout-style-simple callout-note">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p>Release v0.0.2 is the release available today. Release v2.0.0, described in the rest of OPDI Data, is being produced and will replace it. <a href="#moving-from-v0.0.2">Moving from v0.0.2</a> explains what changes.</p>
+<p>Release v1.4.0 is the release available today. Release v2.0.0, described in the rest of OPDI Data, is being produced and will replace it. <a href="#moving-from-v1">Moving from v1.4.0</a> explains what changes.</p>
 </div>
 </div>
 </div>
@@ -813,13 +823,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong>Coverage:</strong> January 2022 - September 2026, a box around Europe | <strong>Last refresh:</strong> October 2026 | <strong>Version:</strong> v0.0.2</p>
+<p><strong>Coverage:</strong> January 2022 - September 2026, a box around Europe | <strong>Last refresh:</strong> October 2026 | <strong>Version:</strong> v1.4.0</p>
 </div>
 </div>
 </div>
-<section id="what-release-v0.0.2-contains" class="level3">
-<h3 class="anchored" data-anchor-id="what-release-v0.0.2-contains">What release v0.0.2 contains</h3>
-<p>Release v0.0.2 has three tables, each split into files of several days:</p>
+<p>The files of release v1.4.0 are still served under their first address, which keeps the folder name <code>v002</code>.</p>
+<section id="what-release-v1.4.0-contains" class="level3">
+<h3 class="anchored" data-anchor-id="what-release-v1.4.0-contains">What release v1.4.0 contains</h3>
+<p>Release v1.4.0 has three tables, each split into files of several days:</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -931,7 +942,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-er-diagram-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;1: The tables of release v0.0.2 and how they relate. An event belongs to one flight; a measurement belongs to one event. The trajectory is not published by OPDI: it is the OpenSky Network’s own position reports of the flight.
+Figure&nbsp;1: The tables of release v1.4.0 and how they relate. An event belongs to one flight; a measurement belongs to one event. The trajectory is not published by OPDI: it is the OpenSky Network’s own position reports of the flight.
 </figcaption>
 </figure>
 </div>
@@ -1573,9 +1584,9 @@ Show the measurements files
 </div>
 </div>
 </section>
-<section id="how-release-v0.0.2-was-computed" class="level3">
-<h3 class="anchored" data-anchor-id="how-release-v0.0.2-was-computed">How release v0.0.2 was computed</h3>
-<p>An earlier version of the OPDI software produced release v0.0.2. Its methods differ from those in <a href="../../content/algorithms/index.html">OPDI Algorithms</a>, which apply to release v2.0.0.</p>
+<section id="how-release-v1.4.0-was-computed" class="level3">
+<h3 class="anchored" data-anchor-id="how-release-v1.4.0-was-computed">How release v1.4.0 was computed</h3>
+<p>An earlier version of the OPDI software produced release v1.4.0. Its methods differ from those in <a href="../../content/algorithms/index.html">OPDI Algorithms</a>, which apply to release v2.0.0.</p>
 <section id="flights-and-their-identifiers" class="level4">
 <h4 class="anchored" data-anchor-id="flights-and-their-identifiers">Flights and their identifiers</h4>
 <p>The position reports of the OpenSky Network (state vectors) were grouped by aircraft address (<code>icao24</code>) and call sign. A group was split into separate flights where two consecutive reports were more than 30 minutes apart, or more than 10 minutes apart while the aircraft was below 1 km. Each flight got an identifier made of the SHA-256 hash of the address and call sign, a sequence number, and the year and month.</p>
@@ -2081,6 +2092,12 @@ Show the measurements files
     <li class="nav-item compact">
     <a class="nav-link" href="https://github.com/euctrl-pru/opdi">
       <i class="bi bi-github" role="img" aria-label="OPDI on GitHub">
+</i> 
+    </a>
+  </li>  
+    <li class="nav-item compact">
+    <a class="nav-link active" href="mailto:pru-support@eurocontrol.int" aria-current="page">
+      <i class="bi bi-envelope" role="img" aria-label="Contact: pru-support@eurocontrol.int">
 </i> 
     </a>
   </li>  

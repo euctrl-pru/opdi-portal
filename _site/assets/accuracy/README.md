@@ -1,15 +1,27 @@
 # Accuracy and availability tables
 
-Made by `benchmarks/airport_accuracy.py` in the `opdi` repository (branch
-`industrialisation`) from three processed days: Wednesday 10 June,
-Sunday 14 June and Wednesday 17 June 2026, worldwide, with the default
-settings of the pipeline (175,931, 162,751 and 181,427 flight-list rows,
-one per flight; 6.43, 6.07 and 6.64 million events). `_manifest.json` gives, for each
-file, the command, the commit, the inputs and their row counts. The tables
-were made with
+Made by the accuracy tool of this repository (`tools/accuracy`) from the
+published OPDI v2.0.0 files of every day of August and September 2026
+(61 days), compared with the EUROCONTROL APDF airport data and the Network
+Manager flights of the same months. `_manifest.json` gives the command, the
+commit, the size of every OPDI file used and the checksums of the reference
+files. To make them again:
 
-    python benchmarks/airport_accuracy.py extract --day 2026-06-10   # and 14, 17 June
-    python benchmarks/airport_accuracy.py tables --out <this folder>
+    Rscript tools/accuracy/extract_references.R 2026-08 2026-09   # reference data, needs PRISME access
+    python3 -m tools.accuracy run --from 2026-08-01 --to 2026-09-30
+    python3 tools/gen_accuracy_tables.py && python3 tools/gen_item_figures.py
+
+`airport_accuracy_all.csv` (every airport with at least 30 movements) is
+made by the same command but not kept in the repository: it is too large.
+
+Three files come from an earlier study in the `opdi` repository
+(`benchmarks/airport_accuracy.py`, branch `industrialisation`) on 10, 14
+and 17 June 2026. `offblock_causes.csv` and `tracks_divided.csv` need data
+the published files do not hold (the position reports, and the tracks before
+they are divided into flights); `offblock_first_seen_on.csv` could be made
+from the published files but the tool does not make it yet.
+Their entries in `_manifest.json` are under `other_files`; the pages that
+quote them give those days.
 
 The files hold counts and shares only: no flight, track id or call sign.
 

@@ -1,0 +1,400 @@
+# The code of each algorithm page, for its section "In the code".
+# tools/gen_code_refs.py checks that every symbol is defined in its file at
+# the commit below and writes content/algorithms/_generated/code_<page>.md.
+# Mapped from the code at this commit on 9 December 2026. To move to a newer
+# commit, change it and run the script: it fails on a name no longer there.
+repository: https://github.com/euctrl-pru/OPDI
+commit: aa198faa678295994fe9951028ef61bb52bc1729
+documentation: https://euctrl-pru.github.io/OPDI/
+pages:
+  aircraft:
+  - path: src/opdi/pipeline/flights.py
+    symbol: FlightListProcessor._add_osn_aircraft_db_data
+    role: Joins the aircraft database to the flight list on icao24.
+  - path: src/opdi/ingestion/osn_aircraft_db.py
+    symbol: AircraftDatabaseIngestion
+    role: Downloads the OpenSky aircraft database and stores it as a table.
+  airports:
+  - path: src/opdi/pipeline/flights.py
+    symbol: FlightListProcessor.classify_endpoints
+    role: Names the departure airport from the track's first report.
+  - path: src/opdi/pipeline/flights.py
+    symbol: FlightListProcessor._categorize_landing_take_off
+    role: Votes on the smoothed altitude trend near each candidate airport.
+  - path: src/opdi/pipeline/flights.py
+    symbol: FlightListProcessor._compute_flight_table
+    role: Picks the destination airport among the airports landed at.
+  - path: src/opdi/pipeline/flights.py
+    symbol: FlightListProcessor._ranked_distance
+    role: Ranks candidates by distance plus the unscheduled-airport penalty.
+  - path: src/opdi/pipeline/flights.py
+    symbol: FlightListProcessor.build_endpoint_candidates
+    role: Lists candidate airports near each track's first and last report.
+  - path: src/opdi/config/detection.py
+    symbol: DetectionConfig
+    role: Radii, heights, penalty and trend settings of airport detection.
+  block-times:
+  - path: src/opdi/pipeline/ground.py
+    symbol: block_events
+    role: Finds off-block and in-block times in each ground part.
+  - path: src/opdi/pipeline/ground.py
+    symbol: _movement_runs
+    role: Finds runs of sustained movement on the ground.
+  - path: src/opdi/pipeline/ground.py
+    symbol: _from_stand_stop
+    role: Anchors the block time on the stand stop of the part.
+  - path: src/opdi/pipeline/ground.py
+    symbol: _derived_groundspeed_between_positions_kt
+    role: Works out ground speed from consecutive positions.
+  - path: src/opdi/pipeline/events.py
+    symbol: calculate_block_events
+    role: Prepares the inputs and publishes AOBT and AIBT events.
+  - path: src/opdi/config/events.py
+    symbol: EventConfig
+    role: Speed, duration and stand-stop thresholds (ground_*, block_time_*).
+  cleaning:
+  - path: src/opdi/cleaning/native.py
+    symbol: clean_tracks
+    role: Runs the six cleaning stages on each track in order.
+  - path: src/opdi/cleaning/native.py
+    symbol: mask_stale_broadcasts
+    role: Empties values repeated without a new measurement.
+  - path: src/opdi/cleaning/native.py
+    symbol: mask_derivative_spikes
+    role: Empties values taking part in two over-limit changes.
+  - path: src/opdi/cleaning/native.py
+    symbol: mask_isolated_points
+    role: Empties values with no neighbour of the same field within 20 s.
+  - path: src/opdi/cleaning/native.py
+    symbol: add_segment_id
+    role: Starts a new segment after a silence of 300 s or more.
+  - path: src/opdi/config/cleaning.py
+    symbol: CleaningConfig
+    role: Limits and switches of every cleaning stage.
+  distance-flown:
+  - path: src/opdi/pipeline/events.py
+    symbol: add_distance_measure
+    role: Adds up great-circle steps between positioned reports.
+  - path: src/opdi/pipeline/events.py
+    symbol: _distance_between_positions
+    role: Skips position jumps and bridges gaps with a straight line.
+  - path: src/opdi/pipeline/events.py
+    symbol: mark_position_jumps
+    role: Flags positions that jump away from the track and back.
+  - path: src/opdi/pipeline/events.py
+    symbol: measures_from_event_time
+    role: Interpolates the distance flown at each event's time.
+  - path: src/opdi/config/events.py
+    symbol: EventConfig
+    role: Jump speed limit and tolerance (distance_max_implied_speed_kt, position_jump_allowance_nm).
+  distance-rings:
+  - path: src/opdi/pipeline/events.py
+    symbol: calculate_ring_crossing_events
+    role: Measures distances to the flight's airports and emits ring crossings.
+  - path: src/opdi/pipeline/crossings.py
+    symbol: ring_crossings
+    role: Finds crossings of each circle with the 1 NM dead band.
+  - path: src/opdi/pipeline/crossings.py
+    symbol: threshold_crossings
+    role: Interpolates the crossing time and position between reports.
+  - path: src/opdi/pipeline/flight_list_milestones.py
+    symbol: _enrich
+    role: Fills c40_dep to c120_arr from the crossing events.
+  - path: src/opdi/config/events.py
+    symbol: EventConfig
+    role: Radii, dead band and jump limits (ring_radii_nm, ring_hysteresis_nm).
+  fir-crossings:
+  - path: src/opdi/pipeline/fir.py
+    symbol: calculate_fir_events
+    role: Emits an xing-fir event at each change of volume.
+  - path: src/opdi/pipeline/fir.py
+    symbol: attach_fir
+    role: Places each report in its volume by H3 cell and level band.
+  - path: src/opdi/pipeline/fir.py
+    symbol: _debounced_runs
+    role: Merges stays shorter than 60 s into the volume before.
+  - path: src/opdi/pipeline/fir.py
+    symbol: _with_vertical
+    role: Flags crossings between volumes stacked one above the other.
+  - path: src/opdi/reference/h3_airspaces.py
+    symbol: AirspaceH3Generator
+    role: Fills every FIR and UIR volume with H3 cells.
+  - path: src/opdi/config/events.py
+    symbol: EventConfig
+    role: Short-stay and jump settings (fir_min_dwell_seconds, fir_flag_vertical).
+  first-last-seen:
+  - path: src/opdi/pipeline/events.py
+    symbol: calculate_firstseen_lastseen_events
+    role: Emits first_seen and last_seen at the first and last measured report.
+  - path: src/opdi/pipeline/flights.py
+    symbol: seen_rank
+    role: Ranks reports by measured position, other measured value, or neither.
+  - path: src/opdi/pipeline/flight_legs.py
+    symbol: flight_stops
+    role: Finds the stops that divide a track into several flights.
+  - path: src/opdi/pipeline/flight_legs.py
+    symbol: flight_legs
+    role: Gives flights after a track division their start and end times.
+  - path: src/opdi/config/events.py
+    symbol: EventConfig
+    role: Measured-report switch and altitude range (seen_from_measured_reports, altitude_plausible_*).
+  flight-level-crossings:
+  - path: src/opdi/pipeline/events.py
+    symbol: calculate_threshold_crossing_events
+    role: Emits the flight-level crossing events of each track.
+  - path: src/opdi/pipeline/crossings.py
+    symbol: flight_level_crossings
+    role: Converts the levels and dead band to altitude thresholds.
+  - path: src/opdi/pipeline/crossings.py
+    symbol: threshold_crossings
+    role: Finds side changes outside the dead band and interpolates time.
+  - path: src/opdi/pipeline/crossings.py
+    symbol: _crossings_over_missing_values
+    role: Bridges reports without altitude or position, up to the limits.
+  - path: src/opdi/config/events.py
+    symbol: EventConfig
+    role: Levels, dead band and gap limits (crossing_levels_fl, crossing_hysteresis_ft).
+  flight-list-milestones:
+  - path: src/opdi/pipeline/flight_list_milestones.py
+    symbol: _enrich
+    role: Picks ATOT, ALDT, block times, stands and rings per row.
+  - path: src/opdi/pipeline/flight_list_milestones.py
+    symbol: enrich_flight_list_and_flights
+    role: Adds the milestone columns to track rows and flight rows.
+  - path: src/opdi/pipeline/flight_list_milestones.py
+    symbol: _aggregate_on_own_leg
+    role: Restricts each flight's milestones to its own leg.
+  - path: src/opdi/pipeline/flight_list_step.py
+    symbol: enrich_day
+    role: Runs the enrichment for one day of the flight list.
+  go-around:
+  - path: src/opdi/pipeline/runway_ops.py
+    symbol: go_arounds
+    role: Pairs falls through 500 ft with rises through 1,500 ft and filters.
+  - path: src/opdi/pipeline/runway_ops.py
+    symbol: _in_approach_corridor
+    role: Tests that the lowest point lies in a runway approach corridor.
+  - path: src/opdi/pipeline/runway_ops.py
+    symbol: GOAROUND_HYSTERESIS_FT
+    role: The 50 ft dead band around the two heights.
+  - path: src/opdi/config/events.py
+    symbol: EventConfig
+    role: Heights, climb rate, radius and corridor settings (goaround_*).
+  holding:
+  - path: src/opdi/pipeline/holding.py
+    symbol: calculate_holding_events
+    role: Emits holding-start and holding-end pairs for each track.
+  - path: src/opdi/pipeline/holding.py
+    symbol: _turn_series
+    role: Computes the turn per report and drops spikes and silences.
+  - path: src/opdi/pipeline/holding.py
+    symbol: _window_flag
+    role: Applies the six-minute window test in three placements.
+  - path: src/opdi/pipeline/holding.py
+    symbol: _episodes
+    role: Groups flagged reports into episodes trimmed to the main turn.
+  - path: src/opdi/pipeline/holding.py
+    symbol: _holding_episodes
+    role: Keeps or drops episodes and sets orbit or racetrack.
+  - path: src/opdi/config/events.py
+    symbol: EventConfig
+    role: Thresholds of the turn, window and episode tests (holding_*).
+  level-offs:
+  - path: src/opdi/pipeline/level_segments.py
+    symbol: classify_level_offs
+    role: Classifies level segments as climb or descent level-offs.
+  - path: src/opdi/pipeline/events.py
+    symbol: calculate_level_off_events
+    role: Emits level-off start and end events with a nearby position.
+  - path: src/opdi/pipeline/level_segments.py
+    symbol: level_segments_pru
+    role: Finds the geometric level segments the level-offs are read from.
+  - path: src/opdi/pipeline/vertical_pru.py
+    symbol: attach_nearest_position
+    role: Gives each event the position of the nearest report within 60 s.
+  - path: src/opdi/config/events.py
+    symbol: EventConfig
+    role: Radius, heights and cruise box (level_analysis_radius_nm, level_min_altitude_*).
+  level-segments:
+  - path: src/opdi/pipeline/events.py
+    symbol: calculate_horizontal_segment_events
+    role: Scores phases by fuzzy logic and emits level-start and level-end.
+  - path: src/opdi/pipeline/events.py
+    symbol: _smooth_phase
+    role: Takes the most common phase within 30 s either side.
+  - path: src/opdi/pipeline/events.py
+    symbol: gaussmf
+    role: Gaussian membership function of the fuzzy phase rules.
+  - path: src/opdi/pipeline/level_segments.py
+    symbol: level_segments_pru
+    role: Geometric level segments of the vertical flight efficiency method.
+  - path: src/opdi/config/events.py
+    symbol: EventConfig
+    role: Phase, window and ground settings (phase_*, level_segment_*).
+  line-up-take-off-roll:
+  - path: src/opdi/pipeline/runway_ops.py
+    symbol: runway_milestones
+    role: Emits line-up and take-off-roll from departure runway passes.
+  - path: src/opdi/pipeline/runway_ops.py
+    symbol: _ground_starts
+    role: Keeps only take-offs that started on the ground.
+  - path: src/opdi/pipeline/runway_ops.py
+    symbol: _on_runway_event
+    role: Places line-up at the first report on the runway.
+  - path: src/opdi/pipeline/runway_ops.py
+    symbol: _roll_start
+    role: Finds the first run of at least 50 kt lasting 5 s.
+  - path: src/opdi/pipeline/runway_ops.py
+    symbol: _with_speed
+    role: Works out ground speed from positions where none is reported.
+  - path: src/opdi/config/events.py
+    symbol: EventConfig
+    role: Roll speed and duration (runway_roll_speed_kt, runway_roll_min_seconds).
+  movements:
+  - path: src/opdi/pipeline/flight_list_milestones.py
+    symbol: add_movement_columns
+    role: Sets superseded_dep/arr and movement_dep/arr on each row.
+  - path: src/opdi/config/events.py
+    symbol: EventConfig
+    role: Window, height and distance limits (supersede_window_seconds, movement_*).
+  point-merge:
+  - path: src/opdi/pipeline/point_merge.py
+    symbol: calculate_point_merge_events
+    role: Emits leg pairs and merge-point events for arrivals.
+  - path: src/opdi/pipeline/point_merge.py
+    symbol: _candidates
+    role: Keeps reports near a merge point and computes distance and bearing.
+  - path: src/opdi/pipeline/point_merge.py
+    symbol: _in_leg
+    role: Applies the 90 s window test for being on a leg.
+  - path: src/opdi/pipeline/point_merge.py
+    symbol: _legs
+    role: Joins runs into legs, extends exits and keeps valid legs.
+  - path: src/opdi/pipeline/point_merge.py
+    symbol: _merge_point_conditions
+    role: Checks the closest approach conditions for pms-merge-point.
+  - path: src/opdi/reference/point_merge.py
+    symbol: load_point_merge_systems
+    role: Loads the list of point merge systems and their legs.
+  runway-crossings:
+  - path: src/opdi/pipeline/runway_ops.py
+    symbol: classify_traversal
+    role: Classes a runway pass as crossing by angle, speed and duration.
+  - path: src/opdi/pipeline/runway_ops.py
+    symbol: runway_traversals
+    role: Builds runway passes from reports in the runway grid.
+  - path: src/opdi/pipeline/runway_ops.py
+    symbol: _corrected_traversals
+    role: Drops crossings of runways used in the same pass.
+  - path: src/opdi/pipeline/runway_ops.py
+    symbol: runway_milestones
+    role: Emits runway-crossing-entry and runway-crossing-vacated.
+  - path: src/opdi/config/events.py
+    symbol: EventConfig
+    role: Angle, speed and duration limits (runway_cross_min_deg, runway_taxi_speed_kt).
+  runway-vacated:
+  - path: src/opdi/pipeline/runway_ops.py
+    symbol: runway_milestones
+    role: Emits runway-vacated for arrival runway passes.
+  - path: src/opdi/pipeline/runway_ops.py
+    symbol: _on_runway_event
+    role: Places the event at the last report on the runway.
+  - path: src/opdi/pipeline/runway_ops.py
+    symbol: runway_traversals
+    role: Builds the arrival pass and its on-runway reports.
+  surface-events:
+  - path: src/opdi/pipeline/layout.py
+    symbol: calculate_airport_events
+    role: Matches ground reports to layout cells and builds passages.
+  - path: src/opdi/pipeline/layout.py
+    symbol: _keep_slow_reports
+    role: Keeps airborne reports only when low and slow.
+  - path: src/opdi/pipeline/layout.py
+    symbol: one_element_per_passage
+    role: Chooses one area per passage where areas overlap.
+  - path: src/opdi/pipeline/layout.py
+    symbol: _merge_parked_passages
+    role: Joins passages of a parked aircraft jittering across an edge.
+  - path: src/opdi/reference/h3_airport_layouts.py
+    symbol: hexagonify_airport
+    role: Widens OpenStreetMap areas and fills them with H3 cells.
+  - path: src/opdi/reference/h3_airport_layouts.py
+    symbol: DEFAULT_AEROWAY_WIDTHS
+    role: Default widths per kind of area.
+  take-off-landing:
+  - path: src/opdi/pipeline/runway_ops.py
+    symbol: runway_milestones
+    role: Emits ATOT and ALDT of the runway-pass method.
+  - path: src/opdi/pipeline/runway_ops.py
+    symbol: runway_traversals
+    role: Builds and classifies runway passes from the runway grid.
+  - path: src/opdi/pipeline/runway_ops.py
+    symbol: _height_crossing
+    role: Interpolates the crossing of 15 ft above the ground.
+  - path: src/opdi/pipeline/runway_ops.py
+    symbol: _ground_altitude_ft
+    role: Measures the track's own ground altitude at the airport.
+  - path: src/opdi/pipeline/runways.py
+    symbol: detect_runway_movements
+    role: Runway-window method from the initial climb or final descent.
+  - path: src/opdi/reference/h3_runway_grid.py
+    symbol: RunwayGridGenerator
+    role: Covers each runway and approach area with H3 cells.
+  time-passed:
+  - path: src/opdi/pipeline/events.py
+    symbol: measures_from_event_time
+    role: Subtracts the first_seen time from each event's time.
+  - path: src/opdi/config/events.py
+    symbol: EventConfig
+    role: Switch time_passed_from_first_seen selects this method.
+  tops:
+  - path: src/opdi/pipeline/vertical_pru.py
+    symbol: pru_tops
+    role: Estimates top of climb and descent within the 200 NM limits.
+  - path: src/opdi/pipeline/vertical_pru.py
+    symbol: _relocate
+    role: Moves a top to the edge of a long level segment.
+  - path: src/opdi/pipeline/vertical_pru.py
+    symbol: pru_top_events
+    role: Emits the top events with observed flag and position.
+  - path: src/opdi/pipeline/vertical_pru.py
+    symbol: aerodrome_distances
+    role: Computes distances to the departure and destination airports.
+  - path: src/opdi/config/events.py
+    symbol: EventConfig
+    role: Radius, box and observed settings (level_exclusion_box_*, tops_observed_min_change_ft).
+  tracks:
+  - path: src/opdi/pipeline/segmentation/methods.py
+    symbol: cruise_linked
+    role: The default rule that decides where a new track starts.
+  - path: src/opdi/pipeline/segmentation/methods.py
+    symbol: debounced_callsign_change
+    role: Starts a track on a call sign change that lasts 30 s.
+  - path: src/opdi/pipeline/segmentation/methods.py
+    symbol: link_checks
+    role: Checks whether both sides of a long gap fit one flight.
+  - path: src/opdi/pipeline/segmentation/base.py
+    symbol: assign_track_id
+    role: Groups reports by address and names each track.
+  - path: src/opdi/ingestion/osn_statevectors.py
+    symbol: StateVectorIngestion._bucket_decimate
+    role: Thins each aircraft's reports to one per 5 seconds.
+  - path: src/opdi/config/segmentation.py
+    symbol: SegmentationConfig
+    role: Gap, low-altitude, call sign and link thresholds.
+  xing-runway-threshold:
+  - path: src/opdi/pipeline/runway_ops.py
+    symbol: _threshold_plane
+    role: Interpolates the sign change of along-track distance at the threshold.
+  - path: src/opdi/pipeline/runway_ops.py
+    symbol: _last_low_threshold_crossing
+    role: Keeps the last crossing per landing at most 300 ft high.
+  - path: src/opdi/pipeline/runway_ops.py
+    symbol: THRESHOLD_PLANE_HYSTERESIS_NM
+    role: The 0.05 NM dead band either side of the threshold.
+  - path: src/opdi/pipeline/runway_ops.py
+    symbol: ARRIVAL_LEAD_SECONDS
+    role: Adds the 60 s of reports before the arrival pass.
+  - path: src/opdi/pipeline/runway_ops.py
+    symbol: runway_milestones
+    role: Emits the xing-runway-threshold event of each landing.
