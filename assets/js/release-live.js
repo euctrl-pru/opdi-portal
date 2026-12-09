@@ -142,19 +142,39 @@ export async function readLive(url) {
   return rows.map((r) => ({ day: iso(new Date(r.day)), flights: Number(r.flights), events: Number(r.events) }));
 }
 
+const dayText = (s) => { const d = utc(s); return `${WEEKDAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+
+// What the live check found, in one line under the calendar.
+export function statusText(base, live, now) {
+  if (live == null) {
+    return `Could not reach the public bucket: the figures are those of the last update of this page (${dayText(base.rendered)}).`;
+  }
+  const known = new Set(base.days.map((d) => d.day));
+  const added = live.filter((d) => !known.has(d.day)).length;
+  const last = merge(base.days, live).at(-1).day;
+  const time = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+  return added
+    ? `${added} newer ${added === 1 ? "day" : "days"} added from the public bucket: latest day ${dayText(last)} (checked at ${time}).`
+    : `Up to date with the public bucket: latest day ${dayText(last)} (checked at ${time}).`;
+}
+
 async function start() {
   const root = document.getElementById("release-calendar");
   const src = document.getElementById("release-base");
   if (!root || !src) return;
+  const status = document.querySelector(".cal-status");
   const base = JSON.parse(src.textContent);
   tooltips(root);
   draw(root, base.days);
+  if (status) status.textContent = "Checking the public bucket for newer days…";
+  let live = null;
   try {
-    const live = await readLive(base.live_url);
+    live = await readLive(base.live_url);
     if (live.length) draw(root, merge(base.days, live));
   } catch (e) {
-    // The rendered figures stand.
+    live = null;  // The rendered figures stand.
   }
+  if (status) status.textContent = statusText(base, live, new Date());
 }
 
 if (typeof document !== "undefined") start();

@@ -41,3 +41,13 @@ test("reads the public catalogue file", async () => {
   const rows = await R.readLive("x");
   assert.ok(rows.length > 0 && /^\d{4}-\d{2}-\d{2}$/.test(rows[0].day) && typeof rows[0].flights === "number");
 });
+
+test("the status line says what the live check found", () => {
+  const base = { rendered: "2026-12-09", days: [{ day: "2026-12-05", flights: 1, events: 1 }] };
+  const now = new Date(2026, 11, 9, 10, 42);
+  assert.equal(R.statusText(base, base.days, now), "Up to date with the public bucket: latest day Sat 5 Dec 2026 (checked at 10:42).");
+  assert.equal(R.statusText(base, [{ day: "2026-12-06", flights: 2, events: 2 }], now),
+    "1 newer day added from the public bucket: latest day Sun 6 Dec 2026 (checked at 10:42).");
+  assert.ok(R.statusText(base, null, now).includes("Could not reach the public bucket") &&
+    R.statusText(base, null, now).includes("Wed 9 Dec 2026"));
+});

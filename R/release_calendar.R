@@ -19,6 +19,7 @@ release_calendar <- function(days) {
   fmt_n <- function(x) format(round(x), big.mark = ",", scientific = FALSE, trim = TRUE)
   base <- list(
     live_url = RELEASE_PUBLIC_CATALOGUE,
+    rendered = format(Sys.Date()),
     days = data.frame(day = format(days$day), flights = days$flights, events = days$events)
   )
   htmltools::tagList(
@@ -28,6 +29,7 @@ release_calendar <- function(days) {
       htmltools::p(class = "cal-fallback",
         sprintf("%s flights over %d published days, from %s to %s.", fmt_n(sum(days$flights)), nrow(days),
                 format(min(days$day), "%d %B %Y"), format(max(days$day), "%d %B %Y")))),
+    htmltools::p(class = "cal-status", role = "status"),
     htmltools::tags$script(type = "module", src = "../../assets/js/release-live.js")
   )
 }
