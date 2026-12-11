@@ -1,0 +1,110 @@
+---
+title: "OPDI Data"
+description: "What OPDI publishes, how much of it so far, and how the files are organised."
+aliases:
+  - /data.html
+  - /content/data.html
+---
+
+```{r release-figures}
+#| echo: false
+# The four figures are read from the release's catalogue on S3 at every
+# render (R/release_stats.R); without it, the last stored values are shown,
+# and with none stored the cards are left out.
+source("../../R/portal_config.R")
+source("../../R/release_stats.R")
+st <- release_stats()
+live <- function(key, text) htmltools::span(`data-release` = key, text)
+stat_box <- function(title, value, icon) {
+  bslib::value_box(title = title, value = value,
+                   showcase = bsicons::bs_icon(icon),
+                   theme = bslib::value_box_theme(bg = "#003399"))
+}
+if (!is.null(st)) {
+  htmltools::div(
+    class = "data-stats",
+    # data-release: updated in the browser from the public catalogue (assets/js/release-live.js).
+    stat_box("Timeframe", live("period", release_period_label(st$first_day)), "calendar-range"),
+    stat_box("Worldwide flights", live("flights", release_count_label(st$flights)), "airplane"),
+    stat_box("Flight events", live("events", release_count_label(st$events)), "geo-alt"),
+    stat_box("Measurements", live("measurements", release_count_label(st$events * MEASUREMENTS_PER_EVENT)), "rulers")
+  )
+}
+```
+
+```{r release-calendar}
+#| echo: false
+# Flights per published day, from the same catalogue (R/release_calendar.R).
+source("../../R/release_calendar.R")
+release_calendar(release_days())
+```
+
+## What is published
+
+OPDI starts from the position reports that aircraft broadcast by ADS-B,
+received by the [OpenSky Network](https://opensky-network.org/), a network of
+ground receivers run by volunteers, universities and other organisations. OPDI
+groups the reports of one aircraft into flights and describes each flight in
+two ways.
+
+- The **flight list** has one row per flight, with columns such as the
+  aircraft, call sign, departure and destination airports, first and last time
+  seen, the main times (for example take-off and landing) and the runways
+  used. The [Data dictionary](dictionary.qmd#flight-list) lists every column.
+- The **flight events** have one row per event. An **event** is a moment in a
+  flight with a time and a position, for example the take-off, the top of
+  climb, the crossing of a flight level or the entry into a holding pattern.
+  Each row also carries the **measurements** taken at that event, for example
+  the distance flown since the start of the flight.
+
+Columns are listed on the [Data dictionary](dictionary.qmd); how each is
+computed is explained in [OPDI Algorithms](../algorithms/index.qmd).
+
+## Daily files
+
+The data is published in daily files:
+
+| File | One row per | Size of one day |
+|---|---|---|
+| `flight_list/flight_list_YYYYMMDD.parquet` | flight | about 15 MB |
+| `flight_events/flight_events_YYYYMMDD.parquet` | event | about 220 MB |
+
+`YYYYMMDD` is the date, for example `20260614`. A day holds about
+180,000 flights and 6.8 million events worldwide.
+
+The files are in **Parquet**, a format that stores data by column and that most
+tools read: Python (pandas, pyarrow, polars), R (arrow), DuckDB, Spark and
+Trino. 
+
+## Which day a flight belongs to
+
+A flight belongs to the day on which it was **first seen**, in UTC: the column
+`dof` (date of flight). The files of a day hold the flights first seen that
+day and **all** their events, also those after midnight: a flight that takes
+off at 23:30 UTC and lands at 02:00 UTC the next day is in the files of the
+day it took off, with its landing. 
+
+## Coverage
+
+The data cover the whole world: every flight that the OpenSky Network received.
+Reception depends on where receivers are and is thin over the oceans and near
+the ground at many airports; see [Limitations](../accuracy/limitations.qmd#ads-b-reception).
+
+## Pages
+
+| Page | What you find there |
+|---|---|
+| [Data Access](access.qmd) | Where the data can be accessed and how. |
+| [Data dictionary](dictionary.qmd) | What every column, event type and `info` field means; how tables join. |
+| [Data quality](../accuracy/index.qmd) | An overview of the data quality, incl. availability and accuracy. Benchmarking is done using EUROCONTROL data. Per region and per airport. |
+| [Limitations](../accuracy/limitations.qmd) | An overview of which limitations apply to the flight list, flight events and measurements. |
+| [Explore OPDI](explore.qmd) | Explore a sample of the OPDI data in five steps, without downloading it. |
+| [OPDI Algorithms](../algorithms/index.qmd) | How each item is computed. |
+| [Releases](releases.qmd) | Release information. |
+: {tbl-colwidths="[25,75]"}
+
+## Contact
+
+The data are open and free to use, subject to the terms of use set out in the
+[Disclaimer](../disclaimer.qmd#data-licence). For questions or errors, write to
+[pru-support@eurocontrol.int](mailto:pru-support@eurocontrol.int).

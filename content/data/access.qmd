@@ -1,0 +1,107 @@
+---
+title: "Data Access"
+description: "Where the OPDI tables and daily files are, and how to query or read them."
+---
+
+```{r setup}
+#| include: false
+source("../../R/portal_config.R")
+cfg <- portal_cfg
+rel <- portal_release
+```
+
+Tables and files of the OPDI data, and how to query or read them. Columns:
+[Data dictionary](dictionary.qmd).
+
+## Which way to use {#where-the-data-are}
+
+| Route | Use it to | Address |
+|---|---|---|
+| [Trino SQL](#trino) | Run SQL on the files, nothing to download. Suits most questions: the flights of one airport, one flight, counts over many days. | On request ([Getting access](#getting-access)) |
+| File Browser | Browse and download the daily files of the last few months in a web page. | `r rel$link_or_tba(cfg$access$browser_url)` |
+
+The File Browser holds only the files of the last few months. Unlimited open
+downloads cannot be sustained, sadly, now that automated scrapers fetch
+whatever is put online in bulk.
+
+## Trino SQL {#trino}
+
+**Trino** is a database engine that runs SQL directly on files in the cloud;
+its documentation explains
+[what Trino is and what it is used for](https://trino.io/docs/current/overview.html).
+
+### Getting access
+
+The tables are on the OpenSky Network's Trino instance, which also holds its
+own historical database. Researchers and institutions get access on request:
+see its
+`r rel$link_or_tba(cfg$access$opensky_access_url, "getting-started guide for its Trino database")`.
+
+### Catalog and schema
+
+A table is named `catalog.schema.table`. Select the catalog and schema once
+per session:
+
+```{r use-statement}
+#| results: asis
+#| echo: false
+cat("```sql\nUSE ", rel$trino_prefix(cfg), ";\n```\n", sep = "")
+```
+
+The examples use short table names.
+`r if (!isTRUE(cfg$access$trino_names_final)) "The catalog and schema names shown here are placeholders until the tables are announced." else ""`
+
+### Tables
+
+| Name | Kind | One row per | Columns |
+|---|---|---|---|
+| `opdi_flight_list2` | table | flight | the [flight list columns](dictionary.qmd#flight-list) |
+| `opdi_flight_events2` | table | event | the [event columns](dictionary.qmd#flight-events), the [measurement columns](dictionary.qmd#measurements) and the flight list columns |
+
+**Filter on `dof` (the date of flight) whenever you can.** Each daily file
+holds one date, so Trino skips the files of other days.
+
+### Example: flights between two airports on a day
+
+Flights first seen on 14 June 2026 from London Heathrow (ICAO code `EGLL`) to
+Paris Charles de Gaulle (`LFPG`):
+
+```sql
+SELECT flight_id, flt_id, typecode, first_seen, atot, aldt, last_seen
+FROM opdi_flight_list2
+WHERE dof = DATE '2026-06-14'
+  AND adep = 'EGLL'
+  AND ades = 'LFPG'
+ORDER BY atot;
+```
+
+`atot` and `aldt` (take-off and landing times) are empty when the take-off or
+landing was not detected.
+
+## Files
+
+### Where the files are
+
+The files are in the folder `published/` of the release, which the File
+Browser shows for the last few months.
+
+```
+published/
+    flight_list/flight_list_YYYYMMDD.parquet      one file per day, e.g. flight_list_20260614.parquet
+    flight_events/flight_events_YYYYMMDD.parquet  one file per day, e.g. flight_events_20260614.parquet
+```
+
+A worldwide day is about 15 MB of flight list and about 220 MB of flight
+events.
+
+## Tips
+
+- An empty value (NULL) means "not detected" or "not known", never zero.
+- Times are in UTC. Altitudes are in feet, distances in nautical miles
+  (NM, 1 NM = 1,852 m) and durations in seconds, as the column names say.
+- The flight list is sorted by departure airport (`adep`, flights without one
+  first) and first-seen time (`first_seen`), and the flight events by flight
+  (`flight_id`) and time (`event_time`). A filter on these columns reads the
+  least data.
+- Filter or select first: to read `info`, filter on `type` so that only those
+  rows are parsed, and read only the columns and event types you need.

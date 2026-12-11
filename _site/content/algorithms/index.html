@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.7.29">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="How each published OPDI item is computed: every column group of the flight list, every event type and every measurement.">
+
+<title>OPDI Algorithms – OPDI</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../assets/logos/opdi-mark.png" rel="icon" type="image/png">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-7d2035f95066914ca07d2204f1f547bc.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-3fbd9ed4b24f0e6cecef3e8d5884912f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap">
+<!-- Matomo -->
+<script>
+  var _paq = window._paq = window._paq || [];
+  _paq.push(['trackPageView']);
+  _paq.push(['enableLinkTracking']);
+  (function() {
+    var u="//stats.eurocontrol.int/";
+    _paq.push(['setTrackerUrl', u+'matomo.php']);
+    _paq.push(['setSiteId', '26']);
+    var d=document, g=d.createElement('script'), s=d.getElementsByTagName('script')[0];
+    g.async=true; g.src=u+'matomo.js'; s.parentNode.insertBefore(g,s);
+  })();
+</script>
+<!-- End Matomo Code -->
+
+
+<link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+
+<body class="nav-sidebar docked quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../content/data/index.html">OPDI Data</a></li><li class="breadcrumb-item"><a href="../../content/algorithms/index.html">OPDI Algorithms</a></li><li class="breadcrumb-item"><a href="../../content/algorithms/index.html">Overview</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+      <a href="../../content/algorithms/index.html" class="sidebar-logo-link">
+      <img src="../../assets/logos/opdi-logo.png" alt="OPDI, Open Performance Data Initiative" class="sidebar-logo py-0 d-lg-inline d-none">
+      </a>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Home</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">OPDI Data</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../content/data/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Overview</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../content/data/explore.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Explore OPDI</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../content/data/access.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Data Access</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../content/data/dictionary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Data dictionary</span></a>
+  </div>
+</li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false">
+ <span class="menu-text">Data quality</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../content/accuracy/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Availability and accuracy</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../content/accuracy/coverage.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Airport coverage</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../content/accuracy/limitations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Limitations</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">OPDI Algorithms</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth2 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../content/algorithms/index.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Overview</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../content/algorithms/processing-steps.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Processing steps</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../content/algorithms/flight-list.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Flight list</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../content/algorithms/flight-events.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Flight events</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../content/algorithms/flight-measurements.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Flight measurements</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../content/data/releases.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Releases</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../content/roadmap.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Roadmap</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false">
+ <span class="menu-text">OPDI Sensors</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../content/sensors/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Deployment</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../content/sensors/impact.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Impact</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../content/sensors/expansion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Where Next</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../content/sensors/contribute.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Extend the Network</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../content/sensors/data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Access Sensor Data</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../content/data-challenges.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">PRC Data Challenges</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../content/resources.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Resources</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../content/contribute.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Contribute</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../content/about.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">About</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+<div class="quarto-sidebar-footer"><div class="sidebar-footer-item">
+<p><a href="https://github.com/euctrl-pru/opdi/issues" class="sidebar-footer-link"><i class="bi bi-github" aria-hidden="true"></i> Report an issue</a> <a href="mailto:pru-support@eurocontrol.int" class="sidebar-footer-link"><i class="bi bi-envelope" aria-hidden="true"></i> Contact</a></p>
+</div></div></nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#the-data-model" id="toc-the-data-model" class="nav-link active" data-scroll-target="#the-data-model">The data model</a></li>
+  <li><a href="#flight-list" id="toc-flight-list" class="nav-link" data-scroll-target="#flight-list">Flight list</a></li>
+  <li><a href="#flight-events" id="toc-flight-events" class="nav-link" data-scroll-target="#flight-events">Flight events</a>
+  <ul class="collapse">
+  <li><a href="#runway" id="toc-runway" class="nav-link" data-scroll-target="#runway">Runway</a></li>
+  <li><a href="#stands-and-airport-surface" id="toc-stands-and-airport-surface" class="nav-link" data-scroll-target="#stands-and-airport-surface">Stands and airport surface</a></li>
+  <li><a href="#vertical-profile" id="toc-vertical-profile" class="nav-link" data-scroll-target="#vertical-profile">Vertical profile</a></li>
+  <li><a href="#airspace-and-terminal-area" id="toc-airspace-and-terminal-area" class="nav-link" data-scroll-target="#airspace-and-terminal-area">Airspace and terminal area</a></li>
+  <li><a href="#track-limits" id="toc-track-limits" class="nav-link" data-scroll-target="#track-limits">Track limits</a></li>
+  </ul></li>
+  <li><a href="#measurements" id="toc-measurements" class="nav-link" data-scroll-target="#measurements">Measurements</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../content/data/index.html">OPDI Data</a></li><li class="breadcrumb-item"><a href="../../content/algorithms/index.html">OPDI Algorithms</a></li><li class="breadcrumb-item"><a href="../../content/algorithms/index.html">Overview</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">OPDI Algorithms</h1>
+</div>
+
+<div>
+  <div class="description">
+    How each published OPDI item is computed: every column group of the flight list, every event type and every measurement.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>The Open Performance Data Initiative (OPDI) publishes, for each day, a <strong>flight list</strong> (one row per flight) and a <strong>flight events</strong> file (one row per event, a moment of a flight such as the take-off, with measurements such as the distance flown so far). Both are computed from the position reports of aircraft received by the <a href="https://opensky-network.org/">OpenSky Network</a>.</p>
+<p>This section explains how each item is computed. The algorithms are on three pages, <a href="../../content/algorithms/flight-list.html">Flight list</a>, <a href="../../content/algorithms/flight-events.html">Flight events</a> and <a href="../../content/algorithms/flight-measurements.html">Flight measurements</a>; on each, a menu opens one algorithm at a time. There is one algorithm per item, or per pair of items that are two ends of one thing (a start and an end), and every algorithm has the same nine sections:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Section</th>
+<th>What it says</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>In one sentence</td>
+<td>What the item is.</td>
+</tr>
+<tr class="even">
+<td>What it needs</td>
+<td>The reports and other items it is computed from.</td>
+</tr>
+<tr class="odd">
+<td>How it is computed</td>
+<td>The method, step by step, with every threshold and its unit.</td>
+</tr>
+<tr class="even">
+<td>Based on</td>
+<td>The tool or method it comes from, or “Developed for OPDI”.</td>
+</tr>
+<tr class="odd">
+<td>In the code</td>
+<td>The functions and settings of the <a href="https://github.com/euctrl-pru/OPDI">OPDI code</a> that compute it, with links to their definitions and to the <a href="https://euctrl-pru.github.io/OPDI/">code documentation</a>.</td>
+</tr>
+<tr class="even">
+<td>What is published</td>
+<td>The event types or columns, and the fields of <code>info</code>.</td>
+</tr>
+<tr class="odd">
+<td>Use cases</td>
+<td>A few things the item can be used for.</td>
+</tr>
+<tr class="even">
+<td>Limitations</td>
+<td>Its main limits, with a link to <a href="../../content/accuracy/limitations.html">Limitations</a>.</td>
+</tr>
+<tr class="odd">
+<td>Availability and accuracy</td>
+<td>How often it exists, and how close it is to the records, with a link to <a href="../../content/accuracy/index.html">Data quality</a>.</td>
+</tr>
+</tbody>
+</table>
+<p><a href="../../content/algorithms/processing-steps.html">Processing steps</a> shows the whole chain from the OpenSky archive to the published files. Units follow aviation use: altitudes in feet (ft), distances in nautical miles (NM, 1 NM = 1,852 m), speeds in knots (kt), vertical rates in feet per minute, times in UTC. Every column and <code>info</code> field is listed in the <a href="../../content/data/dictionary.html">Data dictionary</a>.</p>
+<p><strong>Availability and accuracy are kept apart.</strong> Availability says how often an item exists; accuracy says how close it is to an independent record when it exists. The column “Compared with” below says which records each item is compared with, where any exist, and <a href="../../content/accuracy/index.html">Availability and accuracy</a> gives, for every item, how often it exists and how close it is to the records.</p>
+<section id="the-data-model" class="level2">
+<h2 class="anchored" data-anchor-id="the-data-model">The data model</h2>
+<p>OPDI describes a flight with three kinds of information.</p>
+<p><strong>Flight.</strong> One row of the flight list per flight: a track, or each flight of a track that holds several. It gives the flight’s identifier (<code>flight_id</code>), the aircraft address and call sign, the date of flight, the departure and destination airports, data about the aircraft from the OpenSky aircraft database, and the main milestones of the flight, such as the take-off and landing times and runways. A milestone column is empty when the event behind it was not detected.</p>
+<p><strong>Event.</strong> A moment in a flight, such as the take-off, the top of climb or the crossing of a flight level. Every event has:</p>
+<ul>
+<li>the flight it belongs to (<code>flight_id</code>);</li>
+<li>a position: longitude and latitude in degrees, and an altitude in feet. The coordinates use WGS 84, the reference system of GPS. The position is empty for the block times;</li>
+<li>a time (<code>event_time</code>, in UTC);</li>
+<li>a <strong>type</strong>, for example <code>top-of-climb</code> or <code>xing-fir</code>;</li>
+<li>a <strong>source</strong>, the origin of the position data (<code>OSN</code> for the OpenSky Network);</li>
+<li>a <strong>version</strong>, which names the method that produced that event type. A method that changes gets a new version, so released data stay reproducible;</li>
+<li><strong>info</strong>: extra details as JSON text, for example the runway of a take-off or the two regions of a crossing from one flight information region (FIR) to the next. A FIR is an area of airspace in which one service provider gives information to flights.</li>
+</ul>
+<p>Some things are not instants but periods, for example a level flight segment or a holding pattern. They are published as a <strong>pair of events</strong>, one at the start and one at the end (<code>level-start</code> and <code>level-end</code>, <code>holding-start</code> and <code>holding-end</code>).</p>
+<p><strong>Measurement.</strong> A number attached to an event, published as a column of the event’s row. Two are given for nearly every event: the distance flown since the start of the track (<code>distance_flown_nm</code>, in nautical miles) and the time passed since the track’s <code>first_seen</code> (<code>time_passed_s</code>, in seconds). Some event families add their own, for example the time spent in a holding pattern. Because the measurements are cumulative, subtracting the values of two events of one flight gives the distance and time between them.</p>
+<p>Units follow aviation use: altitudes in feet (ft), distances in nautical miles (NM, 1 NM = 1,852 m), speeds in knots (kt, nautical miles per hour), vertical rates in feet per minute and times in UTC.</p>
+</section>
+<section id="flight-list" class="level2">
+<h2 class="anchored" data-anchor-id="flight-list">Flight list</h2>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Columns</th>
+<th>In one line</th>
+<th>Compared with</th>
+<th>Limits</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="../../content/algorithms/flight-list.html#tracks">Tracks and flight identity</a></td>
+<td><code>flight_id</code>, <code>icao24</code>, <code>flt_id</code>, <code>dof</code></td>
+<td>Which position reports make one flight, and its identifier.</td>
+<td>Network Manager flight records</td>
+<td><a href="../../content/accuracy/limitations.html#lim-tracks">Tracks</a></td>
+</tr>
+<tr class="even">
+<td><a href="../../content/algorithms/flight-list.html#cleaning">Cleaning of position reports</a></td>
+<td>none (applies to every item)</td>
+<td>Repeated, impossible and isolated values are emptied before anything is computed.</td>
+<td>Not an item of its own</td>
+<td><a href="../../content/accuracy/limitations.html#lim-tracks">Tracks</a></td>
+</tr>
+<tr class="odd">
+<td><a href="../../content/algorithms/flight-list.html#airports">Departure and destination airports</a></td>
+<td><code>adep</code>, <code>ades</code>, <code>adep_p</code>, <code>ades_p</code>, <code>adep_source</code>, <code>ades_source</code></td>
+<td>The airports the flight left from and flew to, from the trajectory alone.</td>
+<td>Network Manager flight records</td>
+<td><a href="../../content/accuracy/limitations.html#lim-airports">Airports</a></td>
+</tr>
+<tr class="even">
+<td><a href="../../content/algorithms/flight-list.html#aircraft">Aircraft details</a></td>
+<td><code>registration</code>, <code>model</code>, <code>typecode</code>, <code>icao_aircraft_class</code>, <code>icao_operator</code></td>
+<td>Looked up by aircraft address in the OpenSky aircraft database.</td>
+<td>Network Manager flight records (type)</td>
+<td><a href="../../content/accuracy/limitations.html#lim-aircraft">Aircraft</a></td>
+</tr>
+<tr class="odd">
+<td><a href="../../content/algorithms/flight-list.html#first-last-seen">First seen and last seen</a></td>
+<td><code>first_seen</code>, <code>last_seen</code>, <code>track_duration_min</code></td>
+<td>First and last time the aircraft was heard.</td>
+<td>Not validated</td>
+<td><a href="../../content/accuracy/limitations.html#lim-first-last-seen">First and last seen</a></td>
+</tr>
+<tr class="even">
+<td><a href="../../content/algorithms/flight-list.html#flight-list-milestones">Milestone columns</a></td>
+<td><code>atot</code>, <code>aldt</code>, <code>aobt</code>, <code>aibt</code>, <code>rwy_dep</code>, <code>rwy_dep_bearing_deg</code>, <code>rwy_arr</code>, <code>rwy_arr_bearing_deg</code>, <code>stnd_dep</code>, <code>stnd_arr</code>, <code>c40_arr</code>, <code>c50_arr</code>, <code>c60_arr</code>, <code>c100_arr</code>, <code>c110_arr</code>, <code>c120_arr</code>, <code>c40_dep</code>, <code>c50_dep</code>, <code>c60_dep</code>, <code>c100_dep</code>, <code>c110_dep</code>, <code>c120_dep</code></td>
+<td>The main events of the flight on its row.</td>
+<td>EUROCONTROL APDF airport data</td>
+<td><a href="../../content/accuracy/limitations.html#lim-flight-list-milestones">Milestone columns</a></td>
+</tr>
+<tr class="odd">
+<td><a href="../../content/algorithms/flight-list.html#movements">Counting movements</a></td>
+<td><code>superseded_dep</code>, <code>superseded_arr</code>, <code>movement_dep</code>, <code>movement_arr</code></td>
+<td>Which rows count as a departure or an arrival.</td>
+<td>Not validated</td>
+<td><a href="../../content/accuracy/limitations.html#lim-flight-list-milestones">Milestone columns</a></td>
+</tr>
+<tr class="even">
+<td>Versions</td>
+<td><code>version</code>, <code>release</code></td>
+<td>The version of the method and the name of the release; no algorithm. See the <a href="../../content/data/dictionary.html#versions">Data dictionary</a>.</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="flight-events" class="level2">
+<h2 class="anchored" data-anchor-id="flight-events">Flight events</h2>
+<section id="runway" class="level3">
+<h3 class="anchored" data-anchor-id="runway">Runway</h3>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Event type</th>
+<th>In one line</th>
+<th>Algorithm</th>
+<th>Compared with</th>
+<th>Limits</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ATOT</code></td>
+<td>Actual take-off time: the wheels leave the runway.</td>
+<td><a href="../../content/algorithms/flight-events.html#take-off-landing">Take-off and landing times</a></td>
+<td>EUROCONTROL APDF airport data</td>
+<td><a href="../../content/accuracy/limitations.html#lim-take-off-landing">Take-off and landing</a></td>
+</tr>
+<tr class="even">
+<td><code>ALDT</code></td>
+<td>Actual landing time: the wheels touch the runway.</td>
+<td><a href="../../content/algorithms/flight-events.html#take-off-landing">Take-off and landing times</a></td>
+<td>EUROCONTROL APDF airport data</td>
+<td><a href="../../content/accuracy/limitations.html#lim-take-off-landing">Take-off and landing</a></td>
+</tr>
+<tr class="odd">
+<td><code>line-up</code></td>
+<td>A departing aircraft enters the runway.</td>
+<td><a href="../../content/algorithms/flight-events.html#line-up-take-off-roll">Line-up and take-off roll</a></td>
+<td>Not validated (time to the recorded take-off)</td>
+<td><a href="../../content/accuracy/limitations.html#lim-runway">Runway events</a></td>
+</tr>
+<tr class="even">
+<td><code>take-off-roll</code></td>
+<td>The aircraft starts its take-off run.</td>
+<td><a href="../../content/algorithms/flight-events.html#line-up-take-off-roll">Line-up and take-off roll</a></td>
+<td>Not validated (time to the recorded take-off)</td>
+<td><a href="../../content/accuracy/limitations.html#lim-runway">Runway events</a></td>
+</tr>
+<tr class="odd">
+<td><code>xing-runway-threshold</code></td>
+<td>A landing aircraft passes over the runway threshold.</td>
+<td><a href="../../content/algorithms/flight-events.html#xing-runway-threshold">Runway threshold crossing</a></td>
+<td>Recorded landing time</td>
+<td><a href="../../content/accuracy/limitations.html#lim-runway">Runway events</a></td>
+</tr>
+<tr class="even">
+<td><code>runway-vacated</code></td>
+<td>An arriving aircraft leaves the runway.</td>
+<td><a href="../../content/algorithms/flight-events.html#runway-vacated">Runway vacated</a></td>
+<td>Not validated (time from the recorded landing)</td>
+<td><a href="../../content/accuracy/limitations.html#lim-runway">Runway events</a></td>
+</tr>
+<tr class="odd">
+<td><code>go-around</code></td>
+<td>An approach given up and flown again.</td>
+<td><a href="../../content/algorithms/flight-events.html#go-around">Go-around</a></td>
+<td>Not validated</td>
+<td><a href="../../content/accuracy/limitations.html#lim-runway">Runway events</a></td>
+</tr>
+<tr class="even">
+<td><code>runway-crossing-entry</code></td>
+<td>A taxiing aircraft enters a runway to cross it.</td>
+<td><a href="../../content/algorithms/flight-events.html#runway-crossings">Runway crossings</a></td>
+<td>Not validated</td>
+<td><a href="../../content/accuracy/limitations.html#lim-runway">Runway events</a></td>
+</tr>
+<tr class="odd">
+<td><code>runway-crossing-vacated</code></td>
+<td>The same aircraft leaves the runway on the other side.</td>
+<td><a href="../../content/algorithms/flight-events.html#runway-crossings">Runway crossings</a></td>
+<td>Not validated</td>
+<td><a href="../../content/accuracy/limitations.html#lim-runway">Runway events</a></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="stands-and-airport-surface" class="level3">
+<h3 class="anchored" data-anchor-id="stands-and-airport-surface">Stands and airport surface</h3>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Event type</th>
+<th>In one line</th>
+<th>Algorithm</th>
+<th>Compared with</th>
+<th>Limits</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>AOBT</code></td>
+<td>Actual off-block time: the aircraft leaves its stand.</td>
+<td><a href="../../content/algorithms/flight-events.html#block-times">Off-block and in-block times</a></td>
+<td>EUROCONTROL APDF airport data</td>
+<td><a href="../../content/accuracy/limitations.html#lim-block-times">Block times</a></td>
+</tr>
+<tr class="even">
+<td><code>AIBT</code></td>
+<td>Actual in-block time: the aircraft stops at its stand.</td>
+<td><a href="../../content/algorithms/flight-events.html#block-times">Off-block and in-block times</a></td>
+<td>EUROCONTROL APDF airport data</td>
+<td><a href="../../content/accuracy/limitations.html#lim-block-times">Block times</a></td>
+</tr>
+<tr class="odd">
+<td><code>entry-{element}</code></td>
+<td>The aircraft enters a taxiway, apron, stand (<code>parking_position</code>), threshold area, hangar or de-icing pad (<code>deicing_pad</code>).</td>
+<td><a href="../../content/algorithms/flight-events.html#surface-events">Airport surface events</a></td>
+<td>Stands: recorded block times</td>
+<td><a href="../../content/accuracy/limitations.html#lim-surface">Airport surface</a></td>
+</tr>
+<tr class="even">
+<td><code>exit-{element}</code></td>
+<td>The aircraft leaves that area.</td>
+<td><a href="../../content/algorithms/flight-events.html#surface-events">Airport surface events</a></td>
+<td>Stands: recorded block times</td>
+<td><a href="../../content/accuracy/limitations.html#lim-surface">Airport surface</a></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="vertical-profile" class="level3">
+<h3 class="anchored" data-anchor-id="vertical-profile">Vertical profile</h3>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Event type</th>
+<th>In one line</th>
+<th>Algorithm</th>
+<th>Compared with</th>
+<th>Limits</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>top-of-climb</code></td>
+<td>End of the climb to cruise.</td>
+<td><a href="../../content/algorithms/flight-events.html#tops">Top of climb and top of descent</a></td>
+<td>Not validated</td>
+<td><a href="../../content/accuracy/limitations.html#lim-vertical">Vertical profile</a></td>
+</tr>
+<tr class="even">
+<td><code>top-of-descent</code></td>
+<td>Start of the final descent.</td>
+<td><a href="../../content/algorithms/flight-events.html#tops">Top of climb and top of descent</a></td>
+<td>Not validated</td>
+<td><a href="../../content/accuracy/limitations.html#lim-vertical">Vertical profile</a></td>
+</tr>
+<tr class="odd">
+<td><code>level-start</code></td>
+<td>Start of a period of level flight, cruise included.</td>
+<td><a href="../../content/algorithms/flight-events.html#level-segments">Level segments</a></td>
+<td>Not validated</td>
+<td><a href="../../content/accuracy/limitations.html#lim-vertical">Vertical profile</a></td>
+</tr>
+<tr class="even">
+<td><code>level-end</code></td>
+<td>End of that period.</td>
+<td><a href="../../content/algorithms/flight-events.html#level-segments">Level segments</a></td>
+<td>Not validated</td>
+<td><a href="../../content/accuracy/limitations.html#lim-vertical">Vertical profile</a></td>
+</tr>
+<tr class="odd">
+<td><code>level-off-climb-start</code></td>
+<td>Start of a level-off during the climb.</td>
+<td><a href="../../content/algorithms/flight-events.html#level-offs">Level-offs</a></td>
+<td>Not validated</td>
+<td><a href="../../content/accuracy/limitations.html#lim-vertical">Vertical profile</a></td>
+</tr>
+<tr class="even">
+<td><code>level-off-climb-end</code></td>
+<td>End of that level-off.</td>
+<td><a href="../../content/algorithms/flight-events.html#level-offs">Level-offs</a></td>
+<td>Not validated</td>
+<td><a href="../../content/accuracy/limitations.html#lim-vertical">Vertical profile</a></td>
+</tr>
+<tr class="odd">
+<td><code>level-off-descent-start</code></td>
+<td>Start of a level-off during the descent.</td>
+<td><a href="../../content/algorithms/flight-events.html#level-offs">Level-offs</a></td>
+<td>Not validated</td>
+<td><a href="../../content/accuracy/limitations.html#lim-vertical">Vertical profile</a></td>
+</tr>
+<tr class="even">
+<td><code>level-off-descent-end</code></td>
+<td>End of that level-off.</td>
+<td><a href="../../content/algorithms/flight-events.html#level-offs">Level-offs</a></td>
+<td>Not validated</td>
+<td><a href="../../content/accuracy/limitations.html#lim-vertical">Vertical profile</a></td>
+</tr>
+<tr class="odd">
+<td><code>xing-fl{level}</code></td>
+<td>A crossing of flight level 50, 70, 100 or 245 (<code>xing-fl50</code> to <code>xing-fl245</code>).</td>
+<td><a href="../../content/algorithms/flight-events.html#flight-level-crossings">Flight-level crossings</a></td>
+<td>Not validated</td>
+<td><a href="../../content/accuracy/limitations.html#lim-vertical">Vertical profile</a></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="airspace-and-terminal-area" class="level3">
+<h3 class="anchored" data-anchor-id="airspace-and-terminal-area">Airspace and terminal area</h3>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Event type</th>
+<th>In one line</th>
+<th>Algorithm</th>
+<th>Compared with</th>
+<th>Limits</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>xing-{radius}nm</code></td>
+<td>A crossing of a circle of 40, 50, 60, 100, 110 or 120 NM around the departure or destination airport.</td>
+<td><a href="../../content/algorithms/flight-events.html#distance-rings">Distance circle crossings</a></td>
+<td>EUROCONTROL APDF airport data (40 and 100 NM)</td>
+<td><a href="../../content/accuracy/limitations.html#lim-rings">Distance circles</a></td>
+</tr>
+<tr class="even">
+<td><code>xing-fir</code></td>
+<td>A passage from one flight information region to another.</td>
+<td><a href="../../content/algorithms/flight-events.html#fir-crossings">FIR crossings</a></td>
+<td>Exact region boundaries</td>
+<td><a href="../../content/accuracy/limitations.html#lim-fir">FIR crossings</a></td>
+</tr>
+<tr class="odd">
+<td><code>holding-start</code></td>
+<td>First report of a holding pattern.</td>
+<td><a href="../../content/algorithms/flight-events.html#holding">Holding patterns</a></td>
+<td>Hand-corrected labels</td>
+<td><a href="../../content/accuracy/limitations.html#lim-holding">Holding</a></td>
+</tr>
+<tr class="even">
+<td><code>holding-end</code></td>
+<td>Last report of the holding pattern.</td>
+<td><a href="../../content/algorithms/flight-events.html#holding">Holding patterns</a></td>
+<td>Hand-corrected labels</td>
+<td><a href="../../content/accuracy/limitations.html#lim-holding">Holding</a></td>
+</tr>
+<tr class="odd">
+<td><code>pms-leg-entry</code></td>
+<td>Start of a point merge sequencing leg.</td>
+<td><a href="../../content/algorithms/flight-events.html#point-merge">Point merge</a></td>
+<td>Not validated</td>
+<td><a href="../../content/accuracy/limitations.html#lim-point-merge">Point merge</a></td>
+</tr>
+<tr class="even">
+<td><code>pms-leg-exit</code></td>
+<td>End of the leg, towards the merge point.</td>
+<td><a href="../../content/algorithms/flight-events.html#point-merge">Point merge</a></td>
+<td>Not validated</td>
+<td><a href="../../content/accuracy/limitations.html#lim-point-merge">Point merge</a></td>
+</tr>
+<tr class="odd">
+<td><code>pms-merge-point</code></td>
+<td>Closest passage of a merge point.</td>
+<td><a href="../../content/algorithms/flight-events.html#point-merge">Point merge</a></td>
+<td>Not validated</td>
+<td><a href="../../content/accuracy/limitations.html#lim-point-merge">Point merge</a></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="track-limits" class="level3">
+<h3 class="anchored" data-anchor-id="track-limits">Track limits</h3>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Event type</th>
+<th>In one line</th>
+<th>Algorithm</th>
+<th>Compared with</th>
+<th>Limits</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>first_seen</code></td>
+<td>First time the aircraft of the track was heard.</td>
+<td><a href="../../content/algorithms/flight-list.html#first-last-seen">First seen and last seen</a></td>
+<td>Not validated</td>
+<td><a href="../../content/accuracy/limitations.html#lim-first-last-seen">First and last seen</a></td>
+</tr>
+<tr class="even">
+<td><code>last_seen</code></td>
+<td>Last time it was heard.</td>
+<td><a href="../../content/algorithms/flight-list.html#first-last-seen">First seen and last seen</a></td>
+<td>Not validated</td>
+<td><a href="../../content/accuracy/limitations.html#lim-first-last-seen">First and last seen</a></td>
+</tr>
+</tbody>
+</table>
+<p>The plausibility checks remove, before publication, the events that the track clearly contradicts.</p>
+</section>
+</section>
+<section id="measurements" class="level2">
+<h2 class="anchored" data-anchor-id="measurements">Measurements</h2>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Measurement</th>
+<th>In one line</th>
+<th>Algorithm</th>
+<th>Compared with</th>
+<th>Limits</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>distance_flown_nm</code></td>
+<td>Distance flown from the start of the track to the event.</td>
+<td><a href="../../content/algorithms/flight-measurements.html#distance-flown">Distance flown</a></td>
+<td>Network Manager route length</td>
+<td><a href="../../content/accuracy/limitations.html#lim-measurements">Measurements</a></td>
+</tr>
+<tr class="even">
+<td><code>time_passed_s</code></td>
+<td>Time from <code>first_seen</code> to the event.</td>
+<td><a href="../../content/algorithms/flight-measurements.html#time-passed">Time passed</a></td>
+<td>Exact by definition</td>
+<td><a href="../../content/accuracy/limitations.html#lim-measurements">Measurements</a></td>
+</tr>
+<tr class="odd">
+<td><code>holding_duration_s</code></td>
+<td>Time in a holding pattern (on <code>holding-end</code>).</td>
+<td><a href="../../content/algorithms/flight-events.html#holding">Holding patterns</a></td>
+<td>Not validated</td>
+<td><a href="../../content/accuracy/limitations.html#lim-holding">Holding</a></td>
+</tr>
+<tr class="even">
+<td><code>holding_distance_nm</code></td>
+<td>Distance flown in it.</td>
+<td><a href="../../content/algorithms/flight-events.html#holding">Holding patterns</a></td>
+<td>Not validated</td>
+<td><a href="../../content/accuracy/limitations.html#lim-holding">Holding</a></td>
+</tr>
+<tr class="odd">
+<td><code>holding_circuits</code></td>
+<td>Number of loops flown.</td>
+<td><a href="../../content/algorithms/flight-events.html#holding">Holding patterns</a></td>
+<td>Not validated</td>
+<td><a href="../../content/accuracy/limitations.html#lim-holding">Holding</a></td>
+</tr>
+<tr class="even">
+<td><code>pms_leg_time_s</code></td>
+<td>Time on a point merge leg (on <code>pms-leg-exit</code>).</td>
+<td><a href="../../content/algorithms/flight-events.html#point-merge">Point merge</a></td>
+<td>Not validated</td>
+<td><a href="../../content/accuracy/limitations.html#lim-point-merge">Point merge</a></td>
+</tr>
+<tr class="odd">
+<td><code>pms_leg_distance_nm</code></td>
+<td>Distance flown along the leg.</td>
+<td><a href="../../content/algorithms/flight-events.html#point-merge">Point merge</a></td>
+<td>Not validated</td>
+<td><a href="../../content/accuracy/limitations.html#lim-point-merge">Point merge</a></td>
+</tr>
+<tr class="even">
+<td><code>pms_direct_to_distance_nm</code></td>
+<td>Distance to the merge point when the aircraft left the leg.</td>
+<td><a href="../../content/algorithms/flight-events.html#point-merge">Point merge</a></td>
+<td>Not validated</td>
+<td><a href="../../content/accuracy/limitations.html#lim-point-merge">Point merge</a></td>
+</tr>
+</tbody>
+</table>
+<p>The availability and accuracy of each item, overall and per airport, with their labels, are on <a href="../../content/accuracy/index.html">Data quality</a>.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+        const codeEl = trigger.previousElementSibling.cloneNode(true);
+        for (const childEl of codeEl.children) {
+          if (isCodeAnnotation(childEl)) {
+            childEl.remove();
+          }
+        }
+        return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>OPDI is an initiative of the independent EUROCONTROL <a href="https://ansperformance.eu/about/prc/">Performance Review Commission</a>, in collaboration with the <a href="https://opensky-network.org/">OpenSky Network</a>.</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+      <ul class="footer-items list-unstyled">
+    <li class="nav-item">
+    <a class="nav-link" href="https://ansperformance.eu/">
+<p>ansperformance.eu</p>
+</a>
+  </li>  
+    <li class="nav-item">
+    <a class="nav-link" href="../../content/disclaimer.html">
+<p>Disclaimer</p>
+</a>
+  </li>  
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/euctrl-pru/opdi">
+      <i class="bi bi-github" role="img" aria-label="OPDI on GitHub">
+</i> 
+    </a>
+  </li>  
+    <li class="nav-item compact">
+    <a class="nav-link active" href="mailto:pru-support@eurocontrol.int" aria-current="page">
+      <i class="bi bi-envelope" role="img" aria-label="Contact: pru-support@eurocontrol.int">
+</i> 
+    </a>
+  </li>  
+</ul>
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

@@ -1,0 +1,14 @@
+<!-- Written by tools/gen_code_refs.py from assets/algorithms/code_refs.yml; do not edit. -->
+
+The code on the `main` branch of [OPDI](https://github.com/euctrl-pru/OPDI), at commit [`aa198fa`](https://github.com/euctrl-pru/OPDI/tree/aa198faa678295994fe9951028ef61bb52bc1729). A name opens its definition.
+
+| Code, and its file | What it does | Documentation |
+|---|---|---|
+| [`cruise_linked`](https://github.com/euctrl-pru/OPDI/blob/aa198faa678295994fe9951028ef61bb52bc1729/src/opdi/pipeline/segmentation/methods.py#L607)<br><span class="code-ref-file">[pipeline/segmentation/methods.py](https://github.com/euctrl-pru/OPDI/blob/aa198faa678295994fe9951028ef61bb52bc1729/src/opdi/pipeline/segmentation/methods.py)</span> | The default rule that decides where a new track starts. | — |
+| [`debounced_callsign_change`](https://github.com/euctrl-pru/OPDI/blob/aa198faa678295994fe9951028ef61bb52bc1729/src/opdi/pipeline/segmentation/methods.py#L196)<br><span class="code-ref-file">[pipeline/segmentation/methods.py](https://github.com/euctrl-pru/OPDI/blob/aa198faa678295994fe9951028ef61bb52bc1729/src/opdi/pipeline/segmentation/methods.py)</span> | Starts a track on a call sign change that lasts 30 s. | — |
+| [`link_checks`](https://github.com/euctrl-pru/OPDI/blob/aa198faa678295994fe9951028ef61bb52bc1729/src/opdi/pipeline/segmentation/methods.py#L502)<br><span class="code-ref-file">[pipeline/segmentation/methods.py](https://github.com/euctrl-pru/OPDI/blob/aa198faa678295994fe9951028ef61bb52bc1729/src/opdi/pipeline/segmentation/methods.py)</span> | Checks whether both sides of a long gap fit one flight. | — |
+| [`assign_track_id`](https://github.com/euctrl-pru/OPDI/blob/aa198faa678295994fe9951028ef61bb52bc1729/src/opdi/pipeline/segmentation/base.py#L183)<br><span class="code-ref-file">[pipeline/segmentation/base.py](https://github.com/euctrl-pru/OPDI/blob/aa198faa678295994fe9951028ef61bb52bc1729/src/opdi/pipeline/segmentation/base.py)</span> | Groups reports by address and names each track. | — |
+| [`StateVectorIngestion._bucket_decimate`](https://github.com/euctrl-pru/OPDI/blob/aa198faa678295994fe9951028ef61bb52bc1729/src/opdi/ingestion/osn_statevectors.py#L230)<br><span class="code-ref-file">[ingestion/osn_statevectors.py](https://github.com/euctrl-pru/OPDI/blob/aa198faa678295994fe9951028ef61bb52bc1729/src/opdi/ingestion/osn_statevectors.py)</span> | Thins each aircraft's reports to one per 5 seconds. | — |
+| [`SegmentationConfig`](https://github.com/euctrl-pru/OPDI/blob/aa198faa678295994fe9951028ef61bb52bc1729/src/opdi/config/segmentation.py#L22)<br><span class="code-ref-file">[config/segmentation.py](https://github.com/euctrl-pru/OPDI/blob/aa198faa678295994fe9951028ef61bb52bc1729/src/opdi/config/segmentation.py)</span> | Gap, low-altitude, call sign and link thresholds. | [documentation](https://euctrl-pru.github.io/OPDI/api/config.html#opdi.config.SegmentationConfig) |
+
+: The code of this algorithm. {.striped .code-refs}

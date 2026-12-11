@@ -1,0 +1,901 @@
+/* css styles */
+@media (max-width: 767.98px) {
+  .quarto-layout-row {
+    flex-direction: column;
+  }
+
+  /* In a column the cells' 50 % flex-basis would set their height and leave
+     them 0 px wide, so the figure boxes vanished on phones. */
+  .quarto-layout-row > .quarto-layout-cell {
+    flex: 0 0 auto !important;
+    width: 100%;
+    max-width: 100%;
+  }
+}
+
+
+/* Figure boxes (bslib::value_box): compact, small icon, small radius. */
+.bslib-value-box {
+  min-height: 0 !important;
+  height: auto !important;
+  width: 100%;
+  border-radius: 6px;
+  border: 0;
+}
+
+.bslib-value-box .value-box-area {
+  padding: 0.9rem 1.1rem !important;
+}
+
+.bslib-value-box .value-box-showcase {
+  padding: 0 0 0 1.1rem !important;
+  max-width: 4rem;
+}
+
+.bslib-value-box .value-box-showcase .bi,
+.bslib-value-box .value-box-showcase svg {
+  width: 2rem !important;
+  height: 2rem !important;
+  opacity: 0.85;
+}
+
+.bslib-value-box .value-box-title {
+  font-size: 0.85rem;
+  margin-bottom: 0.15rem;
+}
+
+.bslib-value-box .value-box-value {
+  font-size: 1.6rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.plotly-container1 iframe,
+.plotly-container2 iframe,
+.plotly-container3 iframe {
+  width: 100%;
+  max-width: 100%;
+}
+
+.pillar-card {
+  border-left: 5px solid #dee2e6;
+  border-radius: 6px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.5rem;
+  background: #fafbfc;
+}
+
+
+#quarto-document-content .pillar-card h3 {
+  margin-top: 0;
+}
+
+/* Home: the four initiatives, two by two on a wide screen, one under the
+   other on a narrow one. */
+.pillar-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+@media (min-width: 1100px) {
+  .pillar-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Cards side by side share their rows (title, text, figure boxes, links),
+     so the coloured boxes and the links line up across a row. */
+  .pillar-grid > .pillar-card {
+    display: grid;
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+    align-items: start;
+  }
+
+  .pillar-grid > .pillar-card > p:last-child {
+    align-self: start;
+  }
+}
+
+/* One column: each card stacks its parts. Two columns: see the subgrid
+   rule above. Kept apart so the two never compete. */
+@media (max-width: 1099.98px) {
+  .pillar-grid .pillar-card {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.pillar-grid .pillar-card {
+  margin-bottom: 0;
+  background: #fff;
+  border-top: 1px solid #e6e9ee;
+  border-right: 1px solid #e6e9ee;
+  border-bottom: 1px solid #e6e9ee;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+  /* No container-type here: it implies layout containment, and a contained
+     card cannot take part in the subgrid that lines the cards up. */
+}
+
+.pillar-grid .pillar-card:hover {
+  box-shadow: 0 6px 18px rgba(16, 24, 40, 0.08);
+  transform: translateY(-1px);
+}
+
+/* The links sit at the foot of each card, level across a row. */
+.pillar-grid .pillar-card > p:last-child {
+  margin-bottom: 0;
+  padding-top: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.pillar-grid .pillar-card > p:last-child .btn {
+  margin: 0;
+}
+
+/* In a narrow card the figure boxes drop their icon and shrink their
+   number, so a value such as "01/2025 - now" stays on one line. */
+/* The card title carries the icon, so the figure boxes on the cards drop
+   theirs and give the label and number the full width. */
+.pillar-grid .bslib-value-box .value-box-showcase {
+  display: none;
+}
+
+.pillar-grid .bslib-value-box .value-box-grid {
+  display: block !important;
+}
+
+.pillar-grid .bslib-value-box .value-box-area {
+  padding: 0.8rem 0.9rem !important;
+}
+
+/* The number scales with the width of its box (bslib makes each box a
+   size container), so a value such as "01/2022–09/2026" stays on one line. */
+.pillar-grid .bslib-value-box .value-box-value {
+  font-size: min(1.6rem, calc((100cqi - 1.9rem) / 8.4));
+  white-space: nowrap;
+}
+
+/* Inside a card, one even space under the figure boxes. */
+.pillar-grid .pillar-card .bslib-value-box,
+.pillar-grid .pillar-card .quarto-layout-cell {
+  margin-bottom: 0;
+}
+
+.pillar-grid .pillar-card .quarto-layout-panel {
+  margin-bottom: 1rem;
+}
+
+/* Stacked on a phone, the two figure boxes keep a small gap. */
+.pillar-grid .pillar-card .quarto-layout-row {
+  row-gap: 0.6rem;
+}
+
+.pillar-grid .pillar-card .callout {
+  margin-top: 0;
+}
+
+/* Figure boxes in one row share one height. */
+.pillar-card .quarto-layout-row {
+  align-items: stretch;
+}
+
+@media (min-width: 768px) {
+  .pillar-card .quarto-layout-cell,
+  .pillar-card .quarto-layout-cell > div {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .pillar-card .quarto-layout-cell > div,
+  .pillar-card .quarto-layout-cell .bslib-value-box {
+    flex: 1 1 auto;
+  }
+}
+
+.pillar-data {
+  border-left-color: #003399;
+}
+
+.pillar-data h3 {
+  color: #003399;
+}
+
+.pillar-challenges {
+  border-left-color: #00857c;
+}
+
+.pillar-challenges h3 {
+  color: #00857c;
+}
+
+.pillar-sensors {
+  border-left-color: #c35a00;
+}
+
+.pillar-sensors h3 {
+  color: #c35a00;
+}
+
+.pillar-community {
+  border-left-color: #6a3d9a;
+}
+
+.pillar-community h3 {
+  color: #6a3d9a;
+}
+
+.pillar-community .quarto-layout-row {
+  flex-direction: row;
+  width: 100%;
+}
+
+.pillar-community .quarto-layout-cell {
+  flex: 1 1 50%;
+  max-width: 50%;
+}
+
+.pillar-resources {
+  border-left-color: #37536b;
+}
+
+.pillar-resources h3 {
+  color: #37536b;
+}
+
+.member-card {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1rem;
+  background: #fafbfc;
+}
+
+
+.member-card .member-info {
+  flex: 1;
+}
+
+.member-card .member-info p {
+  margin-bottom: 0;
+  color: #555;
+}
+
+.member-card .member-info strong a {
+  color: #333;
+  font-size: 1.1rem;
+}
+
+.member-card .member-logo {
+  flex-shrink: 0;
+  width: 160px;
+  text-align: center;
+}
+
+.member-card .member-logo img {
+  max-width: 160px;
+  max-height: 80px;
+  object-fit: contain;
+}
+
+@media (max-width: 767.98px) {
+  .member-card {
+    flex-direction: column-reverse;
+    text-align: center;
+  }
+
+  .member-card .member-logo {
+    width: 100%;
+  }
+}
+
+.publication-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.5rem;
+  border: 1px solid #e0e0e0;
+  border-left: 4px solid #003399;
+  border-radius: 6px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1rem;
+  background: #fafbfc;
+}
+
+
+.publication-card.publication-dataset {
+  border-left-color: #c35a00;
+}
+
+.publication-card .publication-venue {
+  flex-shrink: 0;
+  width: 5.25rem;
+  text-align: center;
+  padding-top: 0.15rem;
+  color: #003399;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.publication-card.publication-dataset .publication-venue {
+  color: #c35a00;
+}
+
+.pill {
+  display: inline-block;
+  margin-bottom: 0.4rem;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.pill-paper {
+  background: #e6ecf7;
+  color: #003399;
+}
+
+.pill-dataset {
+  background: #f7eae0;
+  color: #c35a00;
+}
+
+.pill-lang {
+  background: #e6ecf7;
+  color: #003399;
+}
+
+.pill-licence {
+  background: #eceef0;
+  color: #5a6570;
+}
+
+.project-card {
+  border: 1px solid #e0e0e0;
+  border-left: 4px solid #003399;
+  border-radius: 6px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1rem;
+  background: #fafbfc;
+}
+
+
+.project-card.project-dependency {
+  border-left-color: #8a94a0;
+}
+
+.project-card .project-info p {
+  margin-bottom: 0.35rem;
+  color: #555;
+}
+
+.project-card .project-info p:last-child {
+  margin-bottom: 0;
+}
+
+.project-card .project-info strong a {
+  color: #333;
+  font-size: 1.05rem;
+}
+
+.project-card .project-info .pill + .pill {
+  margin-left: 0.3rem;
+}
+
+.publication-card .publication-venue strong {
+  font-size: 1.05rem;
+}
+
+.publication-card .publication-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.publication-card .publication-info p {
+  margin-bottom: 0.35rem;
+  color: #555;
+}
+
+.publication-card .publication-info p:last-child {
+  margin-bottom: 0;
+}
+
+.publication-card .publication-info strong a {
+  color: #333;
+  font-size: 1.05rem;
+}
+
+.publication-card .publication-info em {
+  font-size: 0.9rem;
+  color: #666;
+}
+
+@media (max-width: 767.98px) {
+  .publication-card {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .publication-card .publication-venue {
+    width: 100%;
+    text-align: left;
+  }
+
+  .publication-card .publication-venue br {
+    display: none;
+  }
+
+  .publication-card .publication-venue strong {
+    margin-left: 0.35rem;
+  }
+}
+
+.challenge-card {
+  border: 1px solid #e0e0e0;
+  border-left: 4px solid #00857c;
+  border-radius: 6px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1rem;
+  background: #fafbfc;
+}
+
+
+.challenge-card h3 {
+  margin-top: 0;
+  color: #00857c;
+}
+
+/* Announced but not yet launched: muted, dashed border signals "not filled in yet". */
+.challenge-card.challenge-upcoming {
+  border-style: dashed;
+  border-left-style: solid;
+  border-left-color: #8a94a0;
+  background: #fbfbfc;
+}
+
+.challenge-card.challenge-upcoming h3 {
+  color: #5a6570;
+}
+
+.pill-upcoming {
+  background: #eceef0;
+  color: #5a6570;
+}
+
+.challenge-card .callout {
+  border-left-color: #00857c !important;
+}
+
+.challenge-card .callout .callout-icon::before {
+  color: #00857c;
+}
+
+/* RMSE column: keep the value and its unit on one line ("kg/h" splits at the slash). */
+.challenge-card table td[style*="text-align: right"] {
+  white-space: nowrap;
+}
+
+
+/* Phones: wide tables scroll inside the page instead of widening it. */
+@media (max-width: 767.98px) {
+  #quarto-document-content table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
+
+/* Home: the OPDI mark beside the page title. The sidebar shows the full logo
+   on a wide screen; on a phone the sidebar is folded away, so the mark is
+   the logo there. */
+.home #title-block-header h1.title {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.home #title-block-header h1.title::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 3.4rem;
+  height: 3.4rem;
+  background: url("../logos/opdi-mark.png") center / contain no-repeat;
+}
+
+@media (max-width: 767.98px) {
+  .home #title-block-header h1.title::before {
+    width: 2.6rem;
+    height: 2.6rem;
+  }
+}
+
+/* Home: less space above the section headings. */
+.home #quarto-document-content h2 {
+  margin-top: 1.25rem;
+}
+
+/* Two narrow columns: slightly tighter links, so each card's links stay on
+   one line. */
+@media (min-width: 1100px) and (max-width: 1299.98px) {
+  .pillar-grid .pillar-card > p:last-child .btn-sm {
+    padding-left: 0.45rem;
+    padding-right: 0.45rem;
+    font-size: 0.8rem;
+  }
+
+  .pillar-grid .pillar-card > p:last-child {
+    gap: 0.3rem;
+  }
+}
+
+/* About: the PRC logo, set into the text on the right. */
+.about-prc-logo {
+  float: right;
+  width: 15rem;
+  max-width: 45%;
+  margin: 0.2rem 0 0.75rem 1.5rem;
+}
+
+.about-prc-logo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (max-width: 575.98px) {
+  .about-prc-logo {
+    float: none;
+    display: block;
+    width: 12rem;
+    max-width: 100%;
+    margin: 0 0 1rem;
+  }
+}
+
+
+/* Data overview: the four figures of the release, compact and two by two,
+   no wider than the text; one under the other on a phone. */
+.data-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  max-width: 46rem;
+  margin: 0.75rem 0 1.25rem;
+}
+
+@media (max-width: 575.98px) {
+  .data-stats {
+    grid-template-columns: 1fr;
+  }
+}
+
+.data-stats .bslib-value-box {
+  margin-bottom: 0 !important;
+}
+
+/* Icon on the left, the figure beside it. A flex row, not bslib's grid:
+   below 300px wide bslib moves the icon above the figure. */
+.data-stats .bslib-value-box .value-box-grid {
+  display: flex !important;
+  align-items: center;
+}
+
+.data-stats .bslib-value-box .value-box-showcase {
+  flex: 0 0 2.6rem;
+  padding: 0 0 0 0.8rem !important;
+  max-width: none;
+}
+
+.data-stats .bslib-value-box .value-box-showcase .bi,
+.data-stats .bslib-value-box .value-box-showcase svg {
+  width: 1.4rem !important;
+  height: 1.4rem !important;
+}
+
+.data-stats .bslib-value-box .value-box-area {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0.55rem 0.75rem 0.55rem 0.5rem !important;
+  justify-content: center;
+}
+
+.data-stats .bslib-value-box .card-body {
+  padding: 0 !important;
+}
+
+.data-stats .bslib-value-box .value-box-title {
+  font-size: 0.78rem;
+  margin-bottom: 0.05rem;
+}
+
+/* The number scales with its box, so "06/2026–now" stays on one line. */
+.data-stats .bslib-value-box .value-box-value {
+  font-size: min(1.35rem, calc((100cqi - 4rem) / 7));
+  white-space: nowrap;
+}
+
+/* Data dictionary: in the column tables, Column, Type and Unit take only the
+   width they need and Description takes the rest. Pandoc gives the four
+   columns equal widths, which leaves Column, Type and Unit mostly empty. */
+.dict-columns table {
+  table-layout: auto;
+  width: 100%;
+}
+
+.dict-columns col {
+  width: auto !important;
+}
+
+.dict-columns th:nth-child(-n+3),
+.dict-columns td:nth-child(-n+3) {
+  width: 1%;
+  white-space: nowrap;
+}
+
+/* On a phone a long column name may break, so Description keeps most of the
+   width. */
+@media (max-width: 767.98px) {
+  .dict-columns th:first-child,
+  .dict-columns td:first-child {
+    white-space: normal;
+    width: 28%;
+    overflow-wrap: anywhere;
+  }
+
+  .dict-columns td:first-child code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .dict-columns th,
+  .dict-columns td {
+    padding-left: 0.3rem;
+    padding-right: 0.3rem;
+  }
+}
+
+/* Data quality lookup: a label shows its rule when the pointer rests on it. */
+.acc-badge[title] {
+  cursor: help;
+}
+
+/* Global overview: the region selector above the card. */
+.acc-region {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0.25rem 0 1rem;
+}
+
+.acc-region label {
+  font-weight: 600;
+}
+
+.acc-region-select {
+  width: auto;
+  min-width: 14rem;
+  max-width: 100%;
+}
+
+/* ---- Airport coverage page (content/accuracy/coverage.qmd) ---- */
+.cov-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+  gap: 0.75rem;
+  margin: 1.25rem 0 1.5rem;
+}
+.cov-tile {
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: 0.5rem;
+  background: var(--bs-body-bg, #fff);
+}
+.cov-tile-value { font-size: 1.75rem; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.cov-tile-label { margin-top: 0.15rem; font-weight: 500; }
+.cov-tile-note { margin-top: 0.35rem; font-size: 0.8rem; line-height: 1.35; color: var(--bs-secondary-color, #6c757d); }
+
+.cov-legend {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.9rem;
+  margin: 0 0 0.5rem; font-size: 0.82rem; color: var(--bs-secondary-color, #6c757d);
+}
+.cov-legend-title { font-weight: 600; color: var(--bs-body-color); }
+.cov-key { display: inline-flex; align-items: center; gap: 0.35rem; }
+.cov-key-sep { margin-left: 0.6rem; padding-left: 0.9rem; border-left: 1px solid var(--bs-border-color, #dee2e6); }
+.cov-swatch { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 50%; }
+.cov-swatch-dot { background: #257de0; box-shadow: 0 0 0 2px #fff, 0 0 0 3px #c9ced3; }
+.cov-swatch-ring { background: #fff; border: 2.5px solid #257de0; }
+
+
+/* The airport card of the coverage page (assets/js/coverage-lookup.js) */
+.cov-lookup .acc-view { margin-top: 1rem; }
+.cov-hero {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem;
+  margin: 0.25rem 0 0.75rem;
+}
+.cov-band {
+  display: inline-block; padding: 0.15rem 0.7rem; border-radius: 1rem;
+  color: #fff; font-weight: 600; font-size: 0.9rem;
+}
+.cov-band-none { background: #a3a9ae; }
+.cov-score { font-size: 1.35rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cov-score-bar {
+  display: inline-block; flex: 1 1 8rem; max-width: 14rem; height: 0.55rem;
+  border-radius: 4px; background: var(--acc-track, #e9ecef); overflow: hidden;
+}
+.cov-score-bar > span { display: block; height: 100%; border-radius: 0 4px 4px 0; }
+.cov-band-what { flex: 1 1 100%; font-size: 0.85rem; color: var(--bs-secondary-color, #6c757d); }
+.cov-line {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem;
+  padding: 0.22rem 0; border-bottom: 1px dashed var(--bs-border-color, #dee2e6); font-size: 0.9rem;
+}
+.cov-line:last-child { border-bottom: 0; }
+.cov-line-label { color: var(--bs-secondary-color, #6c757d); }
+.cov-line-value { text-align: right; font-variant-numeric: tabular-nums; }
+.cov-card-links { margin: 0.75rem 0 0; }
+.cov-card-links:empty { display: none; }
+
+/* The link to OpenSky's worldwide coverage map, under the tiles */
+.cov-elsewhere {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem;
+  margin: 0 0 1.75rem; padding: 0.9rem 1.1rem;
+  border: 1px solid var(--bs-border-color, #dee2e6); border-left: 4px solid var(--bs-link-color, #2780e3);
+  border-radius: 0.5rem; background: var(--bs-tertiary-bg, #f8f9fa);
+}
+.cov-elsewhere-text { flex: 1 1 22rem; line-height: 1.5; }
+.cov-elsewhere-btn { flex: 0 0 auto; white-space: nowrap; }
+@media (max-width: 575.98px) { .cov-elsewhere-btn { width: 100%; } }
+
+/* The compact coverage card: four key figures */
+.cov-card { max-width: 46rem; }
+.cov-meaning { margin: 0 0 0.75rem; font-size: 0.92rem; }
+.cov-figs {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 0.5rem;
+  margin: 0.25rem 0 0.25rem;
+}
+.cov-fig { padding: 0.5rem 0.7rem; border: 1px solid var(--bs-border-color, #dee2e6); border-radius: 0.4rem; }
+.cov-fig-value { font-size: 1.15rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cov-fig-label { font-size: 0.78rem; color: var(--bs-secondary-color, #6c757d); }
+.cov-figs { position: relative; }  /* an explanation spans the row of figures */
+
+/* Calendar of the published days (R/release_calendar.R), on the Data overview */
+.cal {
+  --cal-empty: #ebedf0;
+  position: relative;
+  margin: 1.25rem 0 1.75rem;
+  padding: 0.9rem 1rem 0.75rem;
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: 0.5rem;
+}
+body.quarto-dark .cal { --cal-empty: #2d333b; }
+.cal-year + .cal-year { margin-top: 0.9rem; }
+.cal-year-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 0.2rem; }
+.cal-year-name { font-weight: 600; }
+.cal-year-sum { font-size: 0.82rem; color: var(--bs-secondary-color, #6c757d); font-variant-numeric: tabular-nums; }
+.cal-svg { display: block; width: 100%; height: auto; }
+.cal-label { font-size: 9px; fill: var(--bs-secondary-color, #6c757d); }
+.cal-day { stroke: none; }
+.cal-day:hover { stroke: var(--bs-body-color, #212529); stroke-width: 1.5; }
+.cal-none { fill: var(--cal-empty); background: var(--cal-empty); }
+.cal-l1 { fill: #84b9f3; background: #84b9f3; }
+.cal-l2 { fill: #338ced; background: #338ced; }
+.cal-l3 { fill: #1b64be; background: #1b64be; }
+.cal-l4 { fill: #0e3d7e; background: #0e3d7e; }
+.cal-legend {
+  display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0.25rem;
+  margin-top: 0.4rem; font-size: 0.78rem; color: var(--bs-secondary-color, #6c757d);
+}
+.cal-key { display: inline-block; width: 11px; height: 11px; border-radius: 2px; cursor: help; }
+.cal-key.cal-none { margin-left: 0.75rem; }
+.cal-tip {
+  position: absolute; z-index: 20; pointer-events: none; white-space: nowrap;
+  padding: 0.3rem 0.55rem; border-radius: 0.3rem; background: #212529; color: #fff; font-size: 0.78rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+/* Sidebar footer: "Report an issue" and "Contact", under the menu (_quarto.yml) */
+#quarto-sidebar { display: flex; flex-direction: column; }
+#quarto-sidebar .quarto-sidebar-footer {
+  margin-top: auto;
+  padding: 0.75rem 0 0.5rem;
+  border-top: 1px solid var(--bs-border-color, #dee2e6);
+}
+#quarto-sidebar .quarto-sidebar-footer p { margin: 0; }
+.sidebar-footer-link {
+  display: block;
+  padding: 0.2rem 0;
+  color: var(--bs-body-color, #212529);
+  text-decoration: none;
+  font-size: 0.925rem;
+}
+.sidebar-footer-link:hover { color: var(--bs-link-color, #2780e3); }
+.sidebar-footer-link .bi { margin-right: 0.35rem; }
+
+/* "In the code" tables of the algorithm pages (tools/gen_code_refs.py) */
+.code-refs td:first-child code { word-break: normal; overflow-wrap: anywhere; }
+.code-refs td:first-child { min-width: 14rem; }
+.code-ref-file { font-size: 0.8rem; color: var(--bs-secondary-color, #6c757d); }
+.code-ref-file a { color: inherit; }
+.cal-status { margin: -1.25rem 0 1.75rem; font-size: 0.8rem; color: var(--bs-secondary-color, #6c757d); }
+.cal-status:empty { display: none; }
+
+/* Home page: "Powered by the OpenSky Network", in the manner of the pillar cards. */
+.powered-by {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.5rem;
+  border-left: 5px solid #84b9f3;
+  border-radius: 6px;
+  background: #fafbfc;
+}
+.powered-by > p { flex: 0 0 auto; margin: 0; }
+.powered-by-logo {
+  display: block;
+  width: 200px;
+  height: auto;
+}
+.powered-by-text > p:last-child { margin-bottom: 0; }
+@media (max-width: 767.98px) {
+  .powered-by { flex-direction: column; align-items: flex-start; gap: 1rem; }
+  .powered-by-logo { width: 180px; }
+}
+
+/* OPDI Algorithms: the menu of a page that holds several algorithms
+   (assets/js/algorithm-menu.js), in the manner of the chips of Data quality. */
+.algo-menu {
+  margin: 1rem 0 1.75rem;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: 6px;
+  background: #fafbfc;
+}
+.algo-menu-group + .algo-menu-group { margin-top: 0.7rem; }
+.algo-menu-label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--bs-secondary-color, #6c757d);
+}
+.algo-menu ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.algo-menu a {
+  display: inline-block;
+  padding: 0.15rem 0.7rem;
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: 1rem;
+  background: var(--bs-body-bg, #fff);
+  color: var(--bs-body-color, #212529);
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+.algo-menu a:hover,
+.algo-menu a:focus-visible { border-color: var(--bs-link-color, #2780e3); color: var(--bs-link-color, #2780e3); }
+.algo-menu a[aria-current="true"] {
+  background: var(--bs-link-color, #2780e3);
+  border-color: var(--bs-link-color, #2780e3);
+  color: var(--bs-body-bg, #fff);
+}
+/* With JavaScript, one algorithm at a time; without it, all of them. */
+.algo-js .algo-panel:not(.is-active) { display: none; }
+.algo-panel + .algo-panel { margin-top: 2.5rem; }
+.algo-js .algo-panel + .algo-panel { margin-top: 0; }

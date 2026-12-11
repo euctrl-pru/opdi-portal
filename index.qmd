@@ -1,85 +1,232 @@
 ---
-title: Open Performance Data Initiative (OPDI)
-filters:
-  - acronyms
+title: Open Performance Data Initiative
+toc: false
+body-classes: home
 ---
 
 ```{r setup}
+#| include: false
 library(bslib)
 library(bsicons)
 source("R/portal_config.R")
+source("R/sensor_coverage.R")
+source("R/release_stats.R")
 cfg <- portal_cfg
 labs <- portal_labels
+rel <- portal_release
+v2_current <- rel$is_current(cfg)
+
+# The Data card: the first day and the number of flights are read from the
+# release's catalogue on S3 when the page is rendered (R/release_stats.R).
+# Without the catalogue, the values of R/portal_config.R are shown.
+release_st <- release_stats()
+if (!is.null(release_st)) {
+  period_value <- release_period_label(release_st$first_day)
+  flights_value <- release_flights_label(release_st$flights)
+} else if (v2_current) {
+  period_value <- paste0(format(cfg$release_coverage$start, "%m/%Y"), "\u2013now")
+  flights_value <- rel$value_or_tba(cfg$release_counts$flights)
+} else {
+  period_value <- gsub(" - ", "\u2013",
+                       labs$short_month_range(cfg$coverage$start, cfg$coverage$end), fixed = TRUE)
+  flights_value <- cfg$counts$flights
+}
+
+# Sensor counts come from the PocketBase register (cached), so the homepage
+# and the Sensors page always agree. Falls back to portal_config.R.
+sensor_st <- sensor_stats()
+sensor_val <- function(field) {
+  if (is.null(sensor_st)) cfg$sensors[[field]] else sensor_st[[field]]
+}
 ```
 
+Much of the data behind aviation performance analysis is difficult to obtain,
+which makes results hard to reproduce and to build on. The **\acr{OPDI}**, an
+initiative of the \acr{PRC} in collaboration with the
+[\acr{OSN}](https://opensky-network.org/), takes a different route: it builds a
+picture of air traffic from crowd-sourced \acr{ADS-B} signals, and
+publishes the data, the methods and the tools **openly and free to use**. It
+also extends **coverage** where receivers are scarce, and develops **new
+methods** in the open through data challenges.
 
+## The initiative at a glance
+
+::::: {.pillar-grid .column-page-right}
+
+::: {.pillar-card .pillar-data}
+
+### {{< iconify fa6-solid database >}} OPDI Data
+
+Flight performance data derived from \acr{ADS-B}: **worldwide, a flight list and a file of flight events for every day**.
 
 ::: {layout-ncol=2}
-```{r value_period}
+```{r}
+bslib::value_box(
+  title = "Worldwide flights",
+  value = flights_value,
+  showcase = bs_icon("airplane"),
+  theme = value_box_theme(bg = "#003399")
+)
+```
+
+```{r}
 bslib::value_box(
   title = "Period",
-  value = labs$short_month_range(cfg$coverage$start, cfg$coverage$end),
+  value = period_value,
   showcase = bs_icon("calendar-range"),
-  theme = "primary"
-)
-```
-
-```{r value_flights}
-bslib::value_box(
-  title = "Flights",
-  value = cfg$counts$flights, 
-  showcase = bs_icon("airplane"),
-  theme = "primary"
+  theme = value_box_theme(bg = "#003399")
 )
 ```
 :::
+
+[Explore data &rarr;](content/data/explore.qmd){.btn .btn-sm style="background-color:#003399;color:white;border:none;"}
+[Algorithms &rarr;](content/algorithms/index.qmd){.btn .btn-sm .btn-outline-secondary}
+[Download &rarr;](content/data/access.qmd){.btn .btn-sm .btn-outline-secondary}
+
+:::
+
+::: {.pillar-card .pillar-sensors}
+
+### {{< iconify fa6-solid satellite-dish >}} OPDI Sensors
+
+New receivers, placed with the [OpenSky Network](https://opensky-network.org/) mostly **at airports, to improve coverage on the ground** where it is thin.
 
 ::: {layout-ncol=2}
-```{r value_events}
+```{r}
 bslib::value_box(
-  title = "Events",
-  value = cfg$counts$events,
-  showcase = bs_icon("calendar4-event"),
-  theme = "primary"
+  title = "Sensors",
+  value = sensor_val("total_sensors"),
+  showcase = bs_icon("broadcast"),
+  theme = value_box_theme(bg = "#c35a00")
 )
 ```
 
-```{r value_measurements}
+```{r}
 bslib::value_box(
-  title = "Measurements",
-  value = cfg$counts$measurements,
-  showcase = bs_icon("pencil-square"),
-  theme = "primary"
+  title = "Airports",
+  value = sensor_val("total_airports"),
+  showcase = bs_icon("geo-alt"),
+  theme = value_box_theme(bg = "#c35a00")
 )
 ```
 :::
 
-::: {.callout-tip}
-## Second version available
+[Learn more &rarr;](content/sensors/index.qmd){.btn .btn-sm style="background-color:#c35a00;color:white;border:none;"}
+[Extend the network &rarr;](content/sensors/contribute.qmd){.btn .btn-sm .btn-outline-secondary}
+[Sensor data &rarr;](content/sensors/data.qmd){.btn .btn-sm .btn-outline-secondary}
 
-The second iteration of the OPDI flight list, flight events and measurements is now available! Now extended to up until `r format(cfg$coverage$end, "%B %Y")` (incl.). See the description in [Methodology](/methodology.html) and download the data under [Data](/data.html).
-
-In addition, get a preview of the data under [Data Preview](/data-preview.html).
 :::
 
-::: {.callout-note appearance="simple"}
-**Coverage:** `r labs$month_range(cfg$coverage$start, cfg$coverage$end)` (`r cfg$version` datasets, refreshed `r cfg$refresh_label`).
+::: {.pillar-card .pillar-challenges}
+
+### {{< iconify fa6-solid trophy >}} PRC Data Challenges
+
+Data scientists worldwide develop **transparent, reproducible methods** for aviation performance analysis.
+
+::: {layout-ncol=2}
+```{r}
+bslib::value_box(
+  title = "Editions",
+  value = cfg$challenges$editions,
+  showcase = bs_icon("trophy"),
+  theme = value_box_theme(bg = "#00857c")
+)
+```
+
+```{r}
+bslib::value_box(
+  title = paste0("Teams (", cfg$challenges$teams_label, ")"),
+  value = cfg$challenges$total_teams,
+  showcase = bs_icon("people"),
+  theme = value_box_theme(bg = "#00857c")
+)
+```
 :::
 
-## Data
+[View challenges &rarr;](content/data-challenges.qmd){.btn .btn-sm style="background-color:#00857c;color:white;border:none;"}
 
-The flight data made available is published under the **[Open Performance Data Initiative (OPDI)](https://www.opdi.aero/)** as sponsored by
-the **[Performance Review Commission](https://ansperformance.eu/about/prc/)** and in collaboration with the **[OpenSky Network (OSN)](https://opensky-network.org/)**. 
+:::
 
-Download the data [here](/data.html).
+::: {.pillar-card .pillar-resources}
 
-## Concepts
+### {{< iconify fa6-solid book-open >}} Resources
 
-To learn more about the concepts used within the OPDI data tables, see [Concepts](/concepts.html).
+The **papers, datasets and open-source software** behind the \acr{OPDI}, free for anyone to use.
 
-## Methodology
-The description of the algorithms used to identify flights, flight events and compute the measurements are described under [Methodology](/methodology.html).
+::: {layout-ncol=2}
+```{r}
+bslib::value_box(
+  title = "Publications",
+  value = cfg$resources$publications,
+  showcase = bs_icon("journal-text"),
+  theme = value_box_theme(bg = "#37536b")
+)
+```
 
-## About
+```{r}
+bslib::value_box(
+  title = "Software Projects",
+  value = cfg$resources$software,
+  showcase = bs_icon("code-slash"),
+  theme = value_box_theme(bg = "#37536b")
+)
+```
+:::
 
-To learn more about the initiative, see [About](/about.html).
+[Browse resources &rarr;](content/resources.qmd){.btn .btn-sm style="background-color:#37536b;color:white;border:none;"}
+
+:::
+
+:::::
+
+## How it works
+
+The initiative works on three fronts:
+
+- **Open data.** A public dataset of flights, events and measurements, with
+  every step of the derivation documented.
+- **Open methods.** The PRC Data Challenges invite researchers worldwide to
+  develop and validate new analytical approaches in the open.
+- **Open coverage.** Aviation can only be measured if it is observed, so we
+  place \acr{ADS-B} receivers where crowd-sourced coverage is thin.
+
+The initiative is the work of a **community** of individuals — researchers,
+engineers and analysts — from institutions, universities, air navigation service providers
+and the wider open-data world. Everything they build — papers, datasets, source
+code — is **published openly** as **resources** anyone can use.
+
+## Powered by
+
+:::: {.powered-by}
+
+[![](assets/img/opensky-network-logo.png){.powered-by-logo fig-alt="OpenSky Network logo"}](https://opensky-network.org/)
+
+::: {.powered-by-text}
+The [OpenSky Network](https://opensky-network.org/) provides the trajectory
+data that makes OPDI possible: every flight, event and measurement OPDI
+publishes is derived from the position reports its receivers pick up around
+the world. It also provides the infrastructure and the development
+environment: the whole development cycle, from the first test to the
+published files, runs on the OpenSky Network's computing cluster and storage.
+:::
+
+::::
+
+OPDI also draws on these sources:
+
+- [OurAirports](content/resources.qmd#ref-ourairports): the world's airports
+  and runways.
+- [OpenStreetMap](content/resources.qmd#ref-osm-aeroway): airport layouts,
+  with runways, taxiways, aprons and stands.
+- [Point merge systems](content/resources.qmd#ref-opdi-pms): merge points
+  gathered from the EUROCONTROL Point Merge catalogue, aeronautical
+  information publications and navigation data.
+
+The algorithms and derivations are developed by the
+[Performance Review Unit (PRU)](https://ansperformance.eu/), which supports
+the Performance Review Commission. They stand on the
+shoulders of the open-source aviation community: rather than starting from
+scratch, they build on its
+[tools, models and open data](content/resources.qmd#open-source-foundations),
+with select sections of them rewritten in PySpark to run at the scale of the
+whole world.
