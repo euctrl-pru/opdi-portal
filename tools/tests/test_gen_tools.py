@@ -110,7 +110,7 @@ def test_every_staged_item_has_a_name_and_a_page():
     items = {r["item"] for r in g.read(g.ROOT, "item_accuracy.csv")}
     assert items <= set(g.ITEM_NAME)
     for page in set(g.ITEM_PAGE.values()):
-        assert (g.ROOT / "content" / "algorithms" / f"{page}.qmd").is_file(), page
+        assert (g.ROOT / "content" / "algorithms" / g.algorithm_groups.part_file(page)).is_file(), page
 
 
 def lookup(scope):
@@ -329,11 +329,10 @@ def test_code_refs_cover_every_algorithm_page():
     import gen_code_refs as g
     import check_site
     spec = yaml.safe_load((g.ROOT / g.SOURCE).read_text(encoding="utf-8"))
-    pages = {p.stem for p in (g.ROOT / "content/algorithms").glob("*.qmd")
-             if p.name not in check_site.ALGORITHM_PAGES_WITHOUT_TEMPLATE}
-    assert set(spec["pages"]) == pages
+    pages = {check_site.algorithm_slug(p) for p in check_site.algorithm_pages(g.ROOT)}
+    assert set(spec["pages"]) == pages == set(g.algorithm_groups.ALGORITHMS)
     assert len(spec["commit"]) == 40
     for page in pages:
-        text = (g.ROOT / "content/algorithms" / f"{page}.qmd").read_text(encoding="utf-8")
+        text = (g.ROOT / "content/algorithms" / g.algorithm_groups.part_file(page)).read_text(encoding="utf-8")
         assert f"{{{{< include _generated/code_{page}.md >}}}}" in text, page
         assert (g.ROOT / g.OUT_DIR / f"code_{page}.md").is_file(), page

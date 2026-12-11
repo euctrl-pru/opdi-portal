@@ -43,12 +43,13 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import algorithm_groups  # noqa: E402  (which algorithm is on which page)
+
 ROOT = Path(__file__).resolve().parent.parent
 ACC = Path("assets/accuracy")
 OUT_DIR = Path("content/accuracy/_generated")
 NUMBERS_CSV = Path("assets/pages/accuracy_numbers.csv")
-#: The labels of every item, for the Algorithms index.
-ALGORITHMS_LABELS = Path("content/algorithms/_generated/labels.md")
 NUMBER_COLUMNS = ("page", "measure_id", "label", "value", "n", "source_file")
 
 POOLED = "all three days"  # replaced by the label found in the table, see pooled_label()
@@ -157,6 +158,9 @@ ITEMS: tuple[tuple[str, str, str], ...] = (
     ("runway-crossing-entry", "`runway-crossing-entry`", "runway-crossings"),
     ("runway-crossing-vacated", "`runway-crossing-vacated`", "runway-crossings"),
     ("AOBT", "`AOBT`", "block-times"),
+    ("AOBT (first seen on stand)", "`AOBT` with `info.first_seen_on` = `stand`", "block-times"),
+    ("AOBT (first seen on apron)", "`AOBT` with `info.first_seen_on` = `apron`", "block-times"),
+    ("AOBT (first seen on taxiway)", "`AOBT` with `info.first_seen_on` = `taxiway`", "block-times"),
     ("AOBT stand (info.stand)", "`AOBT` stand (`info.stand`)", "block-times"),
     ("AIBT", "`AIBT`", "block-times"),
     ("AIBT stand (info.stand)", "`AIBT` stand (`info.stand`)", "block-times"),
@@ -312,7 +316,7 @@ def accuracy_text(r: dict) -> str:
 
 
 def link(item: str, prefix: str = "../algorithms/") -> str:
-    return f"[{ITEM_NAME[item]}]({prefix}{ITEM_PAGE[item]}.qmd)"
+    return f"[{ITEM_NAME[item]}]({algorithm_groups.link(ITEM_PAGE[item], prefix)})"
 
 
 # ---------------------------------------------------------------------------
@@ -367,14 +371,7 @@ def overall_tables(items: list[dict], spread: list[dict]) -> dict[str, str]:
             for s in spread if s["stable"] != "True"]
     unstable = table(["Item", "Reference", "Share"] + day_heads() + ["Largest minus smallest"],
                      rows, "The shares that move by 5 points or more from one day to another.")
-    rows = [[link(r["item"], ""), r["availability_own_label"],
-             ref_label(r["reference"]) if r["reference"] != "no reference" else "none",
-             r["availability_ref_label"], r["accuracy_label"]] for r in pooled]
-    labels = table(["Item", "Availability among OPDI's flights", "Reference",
-                    "Availability against the reference", "Accuracy"], rows,
-                   f"Labels of every item, the {POOLED.removeprefix('all ')} together. The numbers behind them are on "
-                   "Data quality.")
-    return {"overall_no_reference": noref, "algorithms_labels": labels,
+    return {"overall_no_reference": noref,
             "overall_stability": stability, "overall_unstable": unstable}
 
 
@@ -562,7 +559,7 @@ ITEM_SIDE: dict[str, str] = {}
 
 
 def _item_entries(names) -> dict:
-    return {item: {"name": ITEM_NAME[item], "page": f"../algorithms/{ITEM_PAGE[item]}.qmd",
+    return {item: {"name": ITEM_NAME[item], "page": algorithm_groups.link(ITEM_PAGE[item], "../algorithms/"),
                    "group": item_group(ITEM_PAGE[item]),
                    "limits": f"limitations.qmd#{LIMITATION_ANCHOR[ITEM_PAGE[item]]}",
                    "side": ITEM_SIDE.get(item, "any")} for item in names}
@@ -968,6 +965,12 @@ def numbers(items: list[dict], spread: list[dict], eu: dict, world: dict) -> lis
     add(lim, "aobt_median", "AOBT median difference, s", "AOBT", "airport records", "median_abs_diff_s")
     add(lim, "aobt_mean_signed", "AOBT mean signed difference within 300 s, s", "AOBT", "airport records",
         "mean_signed_diff_within_300s_s")
+    for where in ("stand", "apron", "taxiway"):
+        item = f"AOBT (first seen on {where})"
+        add(lim, f"aobt_{where}_w60", f"AOBT first seen on: {where}, within 60 s, %", item, "airport records",
+            "within_60s_pct")
+        add(lim, f"aobt_{where}_median", f"AOBT first seen on: {where}, median difference, s", item,
+            "airport records", "median_abs_diff_s")
 
     src_eu = str(ACC / "airport_accuracy_europe.csv")
     for key in ("airports", "with_records", "without_records", "ground", "no_times"):
@@ -980,54 +983,6 @@ def numbers(items: list[dict], spread: list[dict], eu: dict, world: dict) -> lis
     src_w = str(ACC / "airport_accuracy_world.csv")
     for key in ("airports", "outside", "in_europe", "with_records"):
         out.append(["accuracy/index", f"world_{key}", f"world airports: {key}", world[key], "", src_w])
-    return out
-
-
-#: Day and reading of offblock_causes.csv the pages quote: the day whose
-#: position reports were read first, with the default settings.
-CAUSES_DAY = "2026-06-14"
-
-
-def off_block_numbers(first_seen: list[dict], causes: list[dict], divided: list[dict]) -> list[list]:
-    """Numbers of the off-block tables and of tracks_divided.csv, for the Limitations page."""
-    lim = "accuracy/limitations"
-    out = []
-    src = str(ACC / "offblock_first_seen_on.csv")
-    pooled = {r["first_seen_on"]: r for r in first_seen if r["day"] == "3 days"}
-    for where in ("stand", "apron", "taxiway"):
-        r = pooled.get(where)
-        if r:
-            out.append([lim, f"aobt_{where}_w60", f"AOBT first seen on: {where}, within 60 s, %",
-                        num(r["pct_within_60s"]), r["off_block_times"], src])
-            out.append([lim, f"aobt_{where}_median", f"AOBT first seen on: {where}, median difference, s",
-                        num(r["median_abs_diff_s"]), r["off_block_times"], src])
-    r = pooled.get("all")
-    if r:
-        out.append([lim, "aobt_at_stand_w60", "AOBT when received at the stand before off-block, within 60 s, %",
-                    num(r["pct_within_60s_when_received_at_stand"]), r["n_received_at_stand"], src])
-        out.append([lim, "aobt_at_stand_median", "AOBT when received at the stand before off-block, median difference, s",
-                    num(r["median_abs_diff_s_when_received_at_stand"]), r["n_received_at_stand"], src])
-    src = str(ACC / "offblock_causes.csv")
-    day = {(r["item"], r["scope"]): r for r in causes
-           if r["day"] == CAUSES_DAY and r["read_from"] == "reports" and r["method"] == "current"
-           and not r["airport"]}
-    for mid, label, key in (
-            ("dep_at_stand", "recorded off-blocks received before the off-block time, %", ("off-block", "all airports")),
-            ("dep_at_stand_received", "the same at airports whose stands are received, %",
-             ("off-block", "airports whose stands are received")),
-            ("arr_at_stand_received", "recorded in-blocks received after the in-block time, at airports whose "
-             "stands are received, %", ("in-block", "airports whose stands are received"))):
-        r = day.get(key)
-        if r:
-            out.append([lim, mid, f"{label} ({CAUSES_DAY})", num(r["pct_received_at_stand"]), r["records"], src])
-    if divided:
-        src = str(ACC / "tracks_divided.csv")
-        per_day = [int(r["tracks_divided_into_flights"]) for r in divided]
-        tracks = sum(int(r["tracks"]) for r in divided)
-        out.append([lim, "divided_min", "tracks divided into flights, fewest on a day", min(per_day), "", src])
-        out.append([lim, "divided_max", "tracks divided into flights, most on a day", max(per_day), "", src])
-        out.append([lim, "divided_pct", "tracks divided into flights, % of the tracks of the three days",
-                    round(100 * sum(per_day) / tracks, 1), tracks, src])
     return out
 
 
@@ -1058,9 +1013,7 @@ def build(root: Path) -> dict[Path, str]:
     eu_pages, eu = europe_tables(eu_rows, airports)
     world = world_facts(world_rows)
     pages.update(eu_pages)
-    labels = pages.pop("algorithms_labels")
     wanted = {root / OUT_DIR / f"{name}.md": HEADER + text for name, text in pages.items()}
-    wanted[root / ALGORITHMS_LABELS] = HEADER + labels
     wanted[root / VARIABLES] = variables_text()
     out = io.StringIO()
     writer = csv.writer(out, lineterminator="\n")
@@ -1068,9 +1021,6 @@ def build(root: Path) -> dict[Path, str]:
     writer.writerows(numbers(items, spread, eu, world))
     all_rows = read_gz(root, ALL_AIRPORTS)
     writer.writerows(all_airport_numbers(all_rows))
-    writer.writerows(off_block_numbers(read_optional(root, "offblock_first_seen_on.csv"),
-                                       read_optional(root, "offblock_causes.csv"),
-                                       read_optional(root, "tracks_divided.csv")))
     wanted[root / NUMBERS_CSV] = out.getvalue()
     if all_rows:
         airports_lookup, airport_files = all_airports_payload(all_rows, airports)

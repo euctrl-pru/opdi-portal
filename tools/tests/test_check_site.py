@@ -228,11 +228,12 @@ FIG_HEADER = "page,measure_id,label,value,unit,n,kind,badge,reference,source_fil
 
 
 def algorithm_page(figures="Found for 80.3 % of 19,062 records.", drop=None):
-    parts = ["---", 'title: "Holding"', "---", ""]
+    """content/algorithms/_holding.qmd: one algorithm, its sections at the third level."""
+    parts = []
     for heading in ALGO:
         if heading == drop:
             continue
-        parts += [f"## {heading}", "", figures if heading == "Availability and accuracy" else "Text.", ""]
+        parts += [f"### {heading}", "", figures if heading == "Availability and accuracy" else "Text.", ""]
     return "\n".join(parts)
 
 
@@ -240,7 +241,9 @@ def algorithm_page(figures="Found for 80.3 % of 19,062 records.", drop=None):
 def algo_site(site):
     folder = site / "content" / "algorithms"
     folder.mkdir()
-    (folder / "holding.qmd").write_text(algorithm_page())
+    (folder / "_holding.qmd").write_text(algorithm_page())
+    (folder / "flight-events.qmd").write_text(
+        '---\ntitle: "Flight events"\n---\n\n## Holding patterns {#holding}\n\n{{< include _holding.qmd >}}\n')
     (site / "assets" / "algorithms").mkdir()
     (site / "assets" / "algorithms" / "item_figures.csv").write_text(
         FIG_HEADER + "\nholding,found,Recorded holds found,80.3,%,19062,availability,high,"
@@ -253,12 +256,12 @@ def test_algorithm_page_on_template_passes(algo_site):
 
 
 def test_algorithm_page_missing_heading_fails(algo_site):
-    (algo_site / "content" / "algorithms" / "holding.qmd").write_text(algorithm_page(drop="Based on"))
+    (algo_site / "content" / "algorithms" / "_holding.qmd").write_text(algorithm_page(drop="Based on"))
     assert "headings" in kinds(algo_site)
 
 
 def test_algorithm_figure_not_in_csv_fails(algo_site):
-    (algo_site / "content" / "algorithms" / "holding.qmd").write_text(
+    (algo_site / "content" / "algorithms" / "_holding.qmd").write_text(
         algorithm_page(figures="Found for 81.0 % of the records."))
     assert "numbers" in kinds(algo_site)
 
@@ -280,8 +283,8 @@ def test_track_identifier_fails_but_documented_example_passes(site):
 
 def test_pointer_page_is_exempt_from_methods_template(algo_site):
     (algo_site / "content" / "methods" / "holding.qmd").write_text(
-        "---\ntitle: Holding\nmoved-to: ../algorithms/holding.qmd\n---\n\n"
-        "See [Holding](../algorithms/holding.qmd).\n")
+        "---\ntitle: Holding\nmoved-to: ../algorithms/flight-events.qmd#holding\n---\n\n"
+        "See [Holding](../algorithms/flight-events.qmd#holding).\n")
     assert kinds(algo_site) == []
     (algo_site / "content" / "methods" / "holding.qmd").write_text(
         "---\ntitle: Holding\nmoved-to: ../algorithms/nothing.qmd\n---\n\nMoved.\n")
@@ -350,7 +353,7 @@ def test_link_to_a_study_fails(site):
 
 
 def test_full_study_heading_fails(algo_site):
-    page = algo_site / "content" / "algorithms" / "holding.qmd"
+    page = algo_site / "content" / "algorithms" / "_holding.qmd"
     page.write_text(page.read_text() + "\n## Full study\n\nText.\n")
     assert "studies" in kinds(algo_site)
 

@@ -27,6 +27,9 @@ import urllib.request
 import zlib
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import algorithm_groups  # noqa: E402  (which algorithm is on which page)
+
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -123,8 +126,8 @@ def build(root: Path, clone: Path | None) -> dict[Path, str]:
     inventory = docs_inventory(docs)
     texts, lines, missing = {}, {}, []
     for page, entries in spec["pages"].items():
-        if not (root / "content/algorithms" / f"{page}.qmd").exists():
-            missing.append(f"{page}: no page content/algorithms/{page}.qmd")
+        if not (root / "content/algorithms" / algorithm_groups.part_file(page)).exists():
+            missing.append(f"{page}: no file content/algorithms/{algorithm_groups.part_file(page)}")
         for e in entries:
             path, symbol = e["path"], e["symbol"]
             if path not in texts:

@@ -9,13 +9,12 @@ aliases:
 OPDI is a chain of numbered steps. Each step reads the tables written by the
 steps before it and writes its own. The chain runs once per day of data. This
 page describes the steps with their default settings. The
-pages listed in [OPDI Algorithms](index.qmd) describe each algorithm in detail.
+algorithms of [OPDI Algorithms](index.qmd) describe each step in detail.
 
-On the OpenSky Network's cluster, with 12 Spark executors (worker processes
-of 2 processor cores each), one worldwide day takes about 6,200 s (1.7 hours)
-from step 01 to step 09; most of it is spent building the tracks (step 02) and
-the events (step 04). Part of this figure was scaled up from a measurement
-over part of the day.
+On the OpenSky Network's cluster, with Spark executors (worker processes) of
+4 processor cores each, one worldwide day takes roughly one hour from step 01
+to step 09. Most of it is spent building the tracks (steps 02 and 02a) and
+finding the events (step 04).
 
 ## Overview
 
@@ -23,22 +22,22 @@ over part of the day.
 %%| label: fig-pipeline
 %%| fig-cap: "From the OpenSky Network archive to the published files. Rectangles are steps; cylinders are the tables they write."
 flowchart TD
-    OSN[(OpenSky Network archive<br/>state vectors, one per second)]
-    REF["<b>00</b> Reference data<br/>airports, runways, airport layouts,<br/>FIR volumes, aircraft database"]
-    R0[(Reference tables)]
+    OSN[("<b>OpenSky Network</b><br/>archive of state vectors,<br/>one a second,<br/>and ADS-C reports")]
+    REF["<b>00</b> Reference data<br/>airports, runways, layouts,<br/>airspace, aircraft"]
+    R0[("<b>Reference tables</b><br/>airports, zones, layouts,<br/>airspace, aircraft")]
     S1["<b>01</b> Read state vectors<br/>thin to one per 5 seconds"]
-    T1[(State vectors)]
+    T1[("<b>State vectors</b><br/>one per aircraft<br/>and 5 seconds")]
     S2["<b>02</b> Build tracks<br/>one track per flight"]
-    T2[(Tracks)]
+    T2[("<b>Tracks</b><br/>state vectors<br/>with a track id")]
     S2a["<b>02a</b> Clean tracks<br/>empty implausible values"]
-    T2a[(Cleaned tracks)]
-    S3["<b>03</b> Flight list<br/>departure and destination airports"]
-    T3[(Flight list)]
-    S4["<b>04</b> Events and measurements"]
-    T4[(Events)]
-    S4b["<b>04b</b> Milestones into the flight list"]
-    S9["<b>09</b> Publish"]
-    PUB[(Published files<br/>flight list and flight events, per day)]
+    T2a[("<b>Cleaned tracks</b><br/>used by later steps")]
+    S3["<b>03</b> Flight list<br/>departure and<br/>destination airports"]
+    T3[("<b>Flight list</b><br/>one row per flight")]
+    S4["<b>04</b> Events<br/>and measurements<br/>runway, surface,<br/>vertical, airspace"]
+    T4[("<b>Events</b><br/>with measurements")]
+    S4b["<b>04b</b> Milestones<br/>into the flight list<br/>block, runway, ring times"]
+    S9["<b>09</b> Publish<br/>one file of each per day"]
+    PUB[("<b>Published files</b><br/>flight list and<br/>flight events, per day")]
 
     OSN --> S1 --> T1 --> S2 --> T2 --> S2a --> T2a --> S3 --> T3
     REF --> R0
@@ -84,7 +83,7 @@ vectors OPDI keeps.
 
 The whole world is read by default. For each aircraft, one state vector is
 kept per 5-second window: the newest. See
-[Trajectory cleaning](cleaning.qmd#how-it-is-computed).
+[Trajectory cleaning](flight-list.qmd#cleaning-how-it-is-computed).
 
 ## 02 Build tracks
 
@@ -93,7 +92,7 @@ vectors with a track identifier.
 
 The state vectors of each aircraft are split into tracks, one per flight, and
 each track gets its identifier (published as `flight_id`). See
-[Track identity](tracks.qmd). The step also adds, for each state
+[Track identity](flight-list.qmd#tracks). The step also adds, for each state
 vector, its H3 cells at resolutions 7 and 12, and empties altitudes that change
 faster than 200 ft/s from the previous sample.
 
@@ -105,7 +104,7 @@ midnight therefore belongs, whole, to the day it started.
 
 **Reads** the tracks. **Writes** the cleaned tracks: the same rows, with
 duplicate rows removed and repeated, impossible or isolated values emptied.
-See [Trajectory cleaning](cleaning.qmd).
+See [Trajectory cleaning](flight-list.qmd#cleaning).
 
 ## 03 Flight list
 
@@ -113,7 +112,7 @@ See [Trajectory cleaning](cleaning.qmd).
 database. **Writes** the flight list: one row per track.
 
 Each row gets the departure and destination airports (see
-[Departure and destination airports](airports.qmd)), the first and last time
+[Departure and destination airports](flight-list.qmd#airports)), the first and last time
 the flight was seen, and the aircraft data.
 
 ## 04 Events and measurements
@@ -125,7 +124,7 @@ All event families run here: take-off and landing, runway and block times,
 airport surface events, vertical events, distance rings, holding, point merge,
 FIR crossings, and first and last seen. Each event gets the distance flown and
 time passed since the track's `first_seen` (see
-[Measurements](distance-flown.qmd)). Events that compare neighbouring samples
+[Measurements](flight-measurements.qmd#distance-flown)). Events that compare neighbouring samples
 work separately on each stretch of a track between two reception gaps.
 Before anything is written, the plausibility checks
 leave out the events that the track itself contradicts, such as an in-block
@@ -147,7 +146,7 @@ one row holds the whole flight: actual take-off and landing times
 stands, and the times of crossing circles of 40, 50, 60, 100, 110 and 120 NM
 around the airports. This step detects nothing new; a column is empty when the event
 behind it is missing. A track that holds several flights gets one row per
-flight here (see [Tracks and flight identity](tracks.qmd#flights-of-a-track)).
+flight here (see [Tracks and flight identity](flight-list.qmd#flights-of-a-track)).
 
 It also adds quality columns: `track_duration_min`, `superseded_dep` and
 `superseded_arr` (a row that is a piece of a movement already counted on

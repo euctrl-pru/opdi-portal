@@ -1,0 +1,70 @@
+<!-- First seen and last seen: one algorithm of OPDI Algorithms, included by flight-list.qmd (see tools/algorithm_groups.py). -->
+
+### In one sentence {#first-last-seen-in-one-sentence}
+
+`first_seen` and `last_seen` are the first and last time the aircraft of a
+track was really heard, as events and as columns of the flight list.
+
+### What it needs {#first-last-seen-what-it-needs}
+
+The cleaned reports of the track (see
+[Cleaning of position reports](flight-list.qmd#cleaning)).
+
+### How it is computed {#first-last-seen-how-it-is-computed}
+
+1. Take the reports of the track with a **measured position**: one that the
+   cleaning did not empty. OpenSky keeps sending an aircraft's last state for
+   about 300 s after it was last heard; cleaning empties these repeated values,
+   so the last measured position is the last time the aircraft was heard.
+2. `first_seen` is the first of these reports and `last_seen` the last.
+3. A track with no measured position at all uses its first and last report
+   with another measured value: a barometric altitude between −2,000 ft and
+   60,000 ft (the range the events use), a speed, a heading or a vertical
+   rate. The GPS altitude does not count. A track with none of these uses its
+   first and last report.
+4. Each event takes the position, altitude and measurements of its report.
+5. `track_duration_min` is `last_seen` minus `first_seen`, in minutes.
+6. On a track that holds several flights (see
+   [Tracks and flight identity](flight-list.qmd#flights-of-a-track)), the column
+   `first_seen` of a flight that is not the first of its track is the time at
+   which the track was divided, and so is `last_seen` of a flight that is not
+   the last.
+
+The flight list and the events read the same values in the same way, so
+the `first_seen` and `last_seen` of a track are identical in both. Every track has one `first_seen` and one `last_seen` event.
+
+### Based on {#first-last-seen-based-on}
+
+Developed for OPDI.
+
+### In the code {#first-last-seen-in-the-code}
+
+{{< include _generated/code_first-last-seen.md >}}
+
+### What is published {#first-last-seen-what-is-published}
+
+Event types `first_seen` and `last_seen`, with position, altitude,
+`distance_flown_nm` and `time_passed_s`; their `info` is empty. Flight list
+columns `first_seen`, `last_seen` and `track_duration_min`.
+
+### Use cases {#first-last-seen-use-cases}
+
+- **Where reception starts and ends**: maps of `first_seen` and `last_seen`
+  positions show where the receivers lose aircraft.
+- **Filter fragments**: a very short `track_duration_min` is often a piece of
+  a flight on the ground; choose your own limit.
+- **Time passed**: every event's `time_passed_s` counts from `first_seen` (see
+  [Time passed](flight-measurements.qmd#time-passed)).
+
+### Limitations {#first-last-seen-limitations}
+
+They describe reception, not the flight: an aircraft is first seen where a
+receiver first hears it, at the stand, on the runway or in the air. See
+[Limitations: first and last seen](../accuracy/limitations.qmd#lim-first-last-seen).
+
+### Availability and accuracy {#first-last-seen-availability-and-accuracy}
+
+Every track has both. They are not compared with a reference, because no
+record gives when a receiver heard an aircraft.
+
+{{< include _generated/figures_first-last-seen.md >}}

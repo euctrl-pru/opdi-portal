@@ -69,23 +69,33 @@ count per kind. The kinds are:
 
 Checks that concern pages which do not exist yet find nothing to check.
 
-## Writing an algorithm page
+## Writing an algorithm
 
-An algorithm page is a file `content/algorithms/<item>.qmd`, one per
-published item or per pair of items that are two ends of one thing. Two
-files in that folder are free-form: `index.qmd` (the list of every item) and
-`processing-steps.qmd`. Every other page must have exactly these
-second-level headings, in this order:
+An algorithm is a file `content/algorithms/_<slug>.qmd`, one per published
+item or per pair of items that are two ends of one thing. It is not a page of
+its own: `algorithm_groups.py` says on which of the three pages it goes
+(`flight-list.qmd`, `flight-events.qmd`, `flight-measurements.qmd`). That page
+includes it under a second-level heading with its name and the identifier
+`#<slug>`, and shows one algorithm at a time with a menu
+(`assets/js/algorithm-menu.js`). Link an algorithm as `<page>.qmd#<slug>` and
+a section of it as `<page>.qmd#<slug>-<section>`. The old addresses
+(`content/algorithms/<slug>.html`) are small redirect pages, copied with the
+site, that send old section anchors to their new names.
 
-1. `## In one sentence`
-2. `## What it needs`
-3. `## How it is computed`
-4. `## Based on`
-5. `## In the code`
-6. `## What is published`
-7. `## Use cases`
-8. `## Limitations`
-9. `## Availability and accuracy`
+To add an algorithm: write `_<slug>.qmd`, add the slug to `algorithm_groups.py`,
+and add its panel and its menu entry to the page. Every algorithm must have
+exactly these third-level headings, each with the identifier
+`{#<slug>-<section>}`, in this order:
+
+1. `### In one sentence`
+2. `### What it needs`
+3. `### How it is computed`
+4. `### Based on`
+5. `### In the code`
+6. `### What is published`
+7. `### Use cases`
+8. `### Limitations`
+9. `### Availability and accuracy`
 
 `Based on` names the tool or method the algorithm comes from, with a
 link, only where the code or its docstrings record it; otherwise "Developed
@@ -97,11 +107,12 @@ script fails on a name that is not defined there. `Limitations` links to the ite
 sub-headings "When it is missing", "When it can be wrong" and "What not to
 conclude from it".
 
-### Numbers of the algorithm pages
+### Numbers of the algorithms
 
-Every number under `## Availability and accuracy` must be a row of
-`assets/algorithms/item_figures.csv` for the same page. The rows and the
-tables are written by `gen_item_figures.py`; a page shows its table with
+Every number under `### Availability and accuracy` must be a row of
+`assets/algorithms/item_figures.csv` for the same algorithm (its slug). The
+rows and the tables are written by `gen_item_figures.py`; an algorithm shows
+its table with
 
 ```markdown
 {{< include _generated/figures_<item>.md >}}
@@ -148,7 +159,7 @@ for the off-block tables and the divided tracks) and run it.
 
 ## Writing a methods page
 
-The pages under `content/methods/` now point to the algorithm pages. The rules
+The pages under `content/methods/` now point to the algorithms. The rules
 below remain for a methods page that is not a pointer.
 
 A methods page is a file `content/methods/<page>.qmd`, for example

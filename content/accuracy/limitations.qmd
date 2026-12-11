@@ -7,13 +7,19 @@ aliases:
 toc-depth: 2
 ---
 
+```{r}
+#| include: false
+# The figures of this page come from the accuracy tables, read at render time.
+source("../../R/accuracy_numbers.R")
+```
+
 OPDI is built from the position reports that the OpenSky Network's receivers
 pick up: where no receiver hears an aircraft, nothing can be computed, and
 most limits come from that. A found event can still be wrong; a missing one
 says nothing about what the aircraft did
 ([found is not the same as correct](index.qmd#two-measures-availability-and-accuracy)).
 The shares and times on this page are over every day of {{< var accuracy.period >}}
-taken together, except where a figure gives its own days.
+taken together.
 
 ## Summary
 
@@ -39,12 +45,14 @@ taken together, except where a figure gives its own days.
 
 ### ADS-B reception {#ads-b-reception}
 
-Everything in OPDI comes from **ADS-B** (Automatic Dependent
+OPDI's positions come almost entirely from **ADS-B** (Automatic Dependent
 Surveillance–Broadcast): radio messages in which an aircraft broadcasts its
 position, altitude and speed. The OpenSky receivers, run by volunteers and
 institutions, are on the ground, unevenly spread, and hear aircraft in line
 of sight: a few hundred kilometres away at cruise altitude, only close by
-near the ground.
+near the ground. **ADS-C** (Automatic Dependent Surveillance–Contract)
+reports, which OpenSky receives as a separate feed, are added as a second
+source.
 
 - No receiver near, no data: often over oceans, deserts and other areas with
   few receivers, and on the ground at many airports.
@@ -53,8 +61,11 @@ near the ground.
   or surface event mostly means the surface was not heard, not that nothing
   happened ([airports where ground events are nearly absent](index.qmd#ground-reception)).
 - Aircraft without ADS-B, or not broadcasting it, are not in the data.
-- ADS-C reports, sent by satellite mainly over the oceans, are not used,
-  so the ocean gaps stay.
+- ADS-C reports are sent by satellite or datalink, mainly over oceans and
+  remote areas, and are merged into the tracks. They are sparse (one report
+  every few minutes) and come from cruise altitude, never from the ground. So
+  they extend tracks and narrow the ocean gaps without closing them, and add
+  nothing near airports.
 - Counts from OPDI (flights per airport, movements per runway) are lower
   bounds, not totals. The share of an airport's traffic OPDI sees varies by
   airport and by day ([OPDI Sensors: where next](../sensors/expansion.qmd)
@@ -63,14 +74,14 @@ near the ground.
 ### Flights are tracks
 
 OPDI uses no flight plans. A **flight** is a **track**: the position reports
-of one aircraft that belong together ([Track identity](../algorithms/tracks.qmd)),
+of one aircraft that belong together ([Track identity](../algorithms/flight-list.qmd#tracks)),
 from where reception starts to where it ends. A track that holds several
 flights is divided, and the flight list has one row per flight.
 
 - Every track has a row in the flight list, with no minimum duration.
   Departure and destination airports come from the track and are empty when
   it begins or ends away from an airport; a track with no airport has both
-  empty ([Departure and destination airports](../algorithms/airports.qmd)).
+  empty ([Departure and destination airports](../algorithms/flight-list.qmd#airports)).
   A very short track is often a piece of a flight whose other pieces are
   on other rows (see the next items).
   Small airfields and heliports are not candidate airports: their flights
@@ -79,9 +90,8 @@ flights is divided, and the flight list has one row per flight.
   against a schedule cannot be computed from OPDI alone.
 - A flight split into two tracks gives two rows in the flight list.
 - A track with a landing followed at least five minutes later by a take-off
-  holds several flights: on 10, 14 and 17 June 2026, [0.5 %]{.measured}
-  of the tracks, [874 to 937]{.measured} a day. Each flight has its own row
-  ([how a track is divided](../algorithms/tracks.qmd#flights-of-a-track)). A
+  holds several flights, each with its own row
+  ([how a track is divided](../algorithms/flight-list.qmd#flights-of-a-track)). A
   touch-and-go, a go-around and a rejected take-off do not divide a track.
 - Placeholder addresses sent by some transponders (`000000`, `000001`,
   `ffffff`) can merge several aircraft into one track, which is not
@@ -149,7 +159,7 @@ in that day's files ([Data](../data/index.qmd#which-day-a-flight-belongs-to)).
 
 - The number of rows is not the number of flights flown: a flight heard in
   pieces has several rows. Count with the
-  [movement columns](../algorithms/movements.qmd).
+  [movement columns](../algorithms/flight-list.qmd#movements).
 - A `flight_id` ending in `-L<number>` is one flight of a track that holds
   several. To join flights to tracks, remove that ending.
 - `flt_id` is the call sign broadcast most often, which may differ from the
@@ -164,8 +174,8 @@ in that day's files ([Data](../data/index.qmd#which-day-a-flight-belongs-to)).
   track first heard in the air descends.
 - `ades` is empty when the track ends without descending near a candidate
   airport (reception lost in cruise or far out).
-- [25.5 %]{.measured} of the flights had no
-  `adep` and [36.6 %]{.measured} no `ades`.
+- [`r acc_num("adep_missing")`]{.measured} of the flights had no
+  `adep` and [`r acc_num("ades_missing")`]{.measured} no `ades`.
 - At a few busy European airports OPDI names the airport as destination of
   only a small share of the recorded arrivals, because the OpenSky data hold
   no reports near the ground there
@@ -179,8 +189,10 @@ in that day's files ([Data](../data/index.qmd#which-day-a-flight-belongs-to)).
 
 ### What not to conclude from it
 
-- An empty airport is not always an overflight: it can be a flight to a small
-  airfield, or one whose end was not received.
+- An empty `adep` or `ades` does not mean the aircraft never took off or
+  landed. Most often that end of the flight was not received (no receiver
+  near the ground there), or the airport is a small airfield or heliport,
+  which OPDI never names.
 - `adep_source` and `ades_source` say how sure the answer is;
   `runway_event` is the most reliable.
 
@@ -190,7 +202,7 @@ in that day's files ([Data](../data/index.qmd#which-day-a-flight-belongs-to)).
 
 - When the address is not in the OpenSky aircraft database of October 2024:
   aircraft registered later, military aircraft and many light aircraft.
-- [18.4 %]{.measured} of the flights the
+- [`r acc_num("type_missing")`]{.measured} of the flights the
   Network Manager records had no type in OPDI.
 
 ### When it can be wrong
@@ -267,9 +279,9 @@ the airport.
 
 - Runway-window times (`info.method` = `legacy`) are the first or last report
   of the climb or descent, so less precise:
-  [94.4 %]{.measured} of the runway-pass take-off times and
-  [90.2 %]{.measured} of the runway-window ones were within 60 s of the
-  EUROCONTROL APDF airport data; for landings, [96.3 %]{.measured} and [89.2 %]{.measured}.
+  [`r acc_num("atot_acdm_w60")`]{.measured} of the runway-pass take-off times and
+  [`r acc_num("atot_legacy_w60")`]{.measured} of the runway-window ones were within 60 s of the
+  EUROCONTROL APDF airport data; for landings, [`r acc_num("aldt_acdm_w60")`]{.measured} and [`r acc_num("aldt_legacy_w60")`]{.measured}.
 - Where reception starts at lift-off or ends over the threshold, the time
   comes from a report up to 1,500 ft above the ground; `info.at_track_edge`
   marks the track's first or last report.
@@ -322,19 +334,17 @@ the airport.
 - Often: they need reception at the stand and on the taxiway, and a stand
   passage in the track. An arrival with no position or speed after the
   landing roll gets no in-block time.
-- [39.4 %]{.measured} of the recorded
-  off-blocks had an `AOBT` and [37.6 %]{.measured} of the recorded in-blocks
+- [`r acc_num("aobt_ref")`]{.measured} of the recorded
+  off-blocks had an `AOBT` and [`r acc_num("aibt_ref")`]{.measured} of the recorded in-blocks
   an `AIBT`.
 - **The main limit:** an off-block time needs the aircraft to be received on
-  its stand before it leaves. On 14 June 2026 that was so for
-  [15 %]{.measured} of the departures in the EUROCONTROL APDF airport data.
-- At [31]{.measured} of the 100 busiest European airports almost no aircraft
+  its stand before it leaves, and many are not.
+- At [`r acc_num("eu_ground", "", 0)`]{.measured} of the `r acc_num("eu_airports", "", 0)` busiest European airports almost no aircraft
   is received on the ground
   ([where ground events are nearly absent](index.qmd#ground-reception)).
-- At the airports whose stands are received, on 14 June 2026,
-  [38 %]{.measured} of the departures are received before off-block, against [73 %]{.measured} of the
-  arrivals after in-block: the transponder is switched on during or after
-  push-back.
+- Even at airports whose stands are received, departures are received on
+  the stand less often than arrivals: the transponder is often switched on
+  during or after push-back.
 
 ### When it can be wrong
 
@@ -343,19 +353,17 @@ the airport.
   received: late. A stand with few reports with a position also makes it
   late.
 - `info.first_seen_on` says where the aircraft was when first received on the
-  ground. Within 60 s of the EUROCONTROL APDF airport data, on 10, 14 and
-  17 June 2026:
-  [67.4 %]{.measured} of the off-block times first seen on a stand (median
-  difference [39 s]{.measured}), [63.1 %]{.measured} on an apron
-  ([44 s]{.measured}) and [9.6 %]{.measured} on a taxiway
-  ([329 s]{.measured}). Leave out the times first seen on a taxiway.
-- Off-block times are often late: [47.9 %]{.measured} are within 60 s of the
-  EUROCONTROL APDF airport data, with a median difference of [65 s]{.measured}, and over
-  the differences of up to 300 s they are on average [62.9 s]{.measured}
-  later. When the aircraft was received at the stand before off-block
-  (10, 14 and 17 June 2026), [78.7 %]{.measured} are within 60 s (median [29 s]{.measured}). In-block
-  times are closer: a median of [34 s]{.measured}, and on average
-  [22.0 s]{.measured} earlier over the differences of up to 300 s.
+  ground. Within 60 s of the EUROCONTROL APDF airport data:
+  [`r acc_num("aobt_stand_w60")`]{.measured} of the off-block times first seen on a stand (median
+  difference [`r acc_num("aobt_stand_median", " s", 0)`]{.measured}), [`r acc_num("aobt_apron_w60")`]{.measured} on an apron
+  ([`r acc_num("aobt_apron_median", " s", 0)`]{.measured}) and [`r acc_num("aobt_taxiway_w60")`]{.measured} on a taxiway
+  ([`r acc_num("aobt_taxiway_median", " s", 0)`]{.measured}). Leave out the times first seen on a taxiway.
+- Off-block times are often late: [`r acc_num("aobt_w60")`]{.measured} are within 60 s of the
+  EUROCONTROL APDF airport data, with a median difference of [`r acc_num("aobt_median", " s", 0)`]{.measured}, and over
+  the differences of up to 300 s they are on average [`r acc_num("aobt_mean_signed", " s")`]{.measured}
+  later. In-block
+  times are closer: a median of [`r acc_num("aibt_median", " s", 0)`]{.measured}, and on average
+  [`r acc_num("aibt_mean_earlier", " s")`]{.measured} earlier over the differences of up to 300 s.
 - A tow or a change of stand within 10 minutes before the departure is taken
   as the push-back.
 - The off-block time is 10 to 20 s after the wheels start to turn.

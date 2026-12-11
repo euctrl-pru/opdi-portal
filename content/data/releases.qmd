@@ -118,14 +118,14 @@ arrival (`movement_dep`, `movement_arr`). Column names are in lower case.
 When an aircraft is out of range of every receiver for more than 30 minutes,
 for example over an ocean, release v1.4.0 started a new flight after the gap.
 Release v2.0.0 keeps one flight when the data on both sides fit one continuous
-flight (see [Track identity](../algorithms/tracks.qmd)). Long flights are
+flight (see [Track identity](../algorithms/flight-list.qmd#tracks)). Long flights are
 therefore more often one row, with both airports.
 
 ### Other changes
 
 - **Cleaner positions**: repeated, impossible and isolated values are removed
   before any event is detected (see
-  [Trajectory cleaning](../algorithms/cleaning.qmd)).
+  [Trajectory cleaning](../algorithms/flight-list.qmd#cleaning)).
 - **Documented and checked methods**: each has a page in
   [OPDI Algorithms](../algorithms/index.qmd) on how it works, what it was compared
   with, how accurate it is and where it fails.
@@ -141,9 +141,9 @@ them.
 
 | Name | In release v1.4.0 | In release v2.0.0 |
 |---|---|---|
-| `top-of-climb`, `top-of-descent` | The start and end of the cruise, from flight phases. | The method of EUROCONTROL's vertical flight efficiency indicators (see [Vertical events](../algorithms/tops.qmd)). |
+| `top-of-climb`, `top-of-descent` | The start and end of the cruise, from flight phases. | The method of EUROCONTROL's vertical flight efficiency indicators (see [Vertical events](../algorithms/flight-events.qmd#tops)). |
 | `flight_id` (`ID`) | Built from the address, the call sign and the month. | Built from the address and the time of the first position (see [Dictionary](dictionary.qmd#identifiers)). The identifiers of the two releases do not match. |
-| `adep`, `ades` | Nearest airport within 30 NM, from positions below 4,000 ft. | A new method that can also leave an airport undecided (see [Departure and destination airports](../algorithms/airports.qmd)). |
+| `adep`, `ades` | Nearest airport within 30 NM, from positions below 4,000 ft. | A new method that can also leave an airport undecided (see [Departure and destination airports](../algorithms/flight-list.qmd#airports)). |
 
 ## Moving from v1.4.0 {#moving-from-v1}
 

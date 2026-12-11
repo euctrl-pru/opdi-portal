@@ -85,7 +85,7 @@ METHOD_HEADINGS = (
 #: Methods pages that do not follow the eight-heading template.
 METHOD_PAGES_WITHOUT_TEMPLATE = ("index.qmd", "pipeline.qmd", "validation-summary.qmd")
 
-#: The headings of an algorithm page (content/algorithms/<item>.qmd), in order.
+#: The sections of an algorithm (content/algorithms/_<slug>.qmd, third-level headings), in order.
 ALGORITHM_HEADINGS = (
     "In one sentence",
     "What it needs",
@@ -98,8 +98,6 @@ ALGORITHM_HEADINGS = (
     "Availability and accuracy",
 )
 
-#: Pages of content/algorithms/ that are not on the template.
-ALGORITHM_PAGES_WITHOUT_TEMPLATE = ("index.qmd", "processing-steps.qmd")
 
 #: Pages whose every number, outside the tables they include, must be a row
 #: of PAGE_NUMBERS_CSV for that page (key: path under content/ without suffix).
@@ -588,18 +586,29 @@ def moved_to(page: Path) -> str:
 
 
 def algorithm_pages(root: Path) -> list[Path]:
+    """The files of the algorithms, content/algorithms/_<slug>.qmd.
+
+    The pages of OPDI Algorithms (Flight list, Flight events, Flight
+    measurements) include them, one per algorithm, under a second-level
+    heading with the algorithm's name; their sections are third-level
+    headings (tools/algorithm_groups.py).
+    """
     folder = root / "content" / "algorithms"
     if not folder.is_dir():
         return []
-    return [p for p in sorted(folder.glob("*.qmd"))
-            if p.name not in ALGORITHM_PAGES_WITHOUT_TEMPLATE and not p.name.startswith("_")]
+    return [p for p in sorted(folder.glob("_*.qmd")) if p.is_file()]
 
 
-def h2_sections(page: Path) -> list[tuple[str, int, list[tuple[str, Path, int]]]]:
-    """Second-level sections of a page: (heading text, line, lines below it)."""
+def algorithm_slug(page: Path) -> str:
+    """content/algorithms/_go-around.qmd -> go-around"""
+    return page.stem.lstrip("_")
+
+
+def h2_sections(page: Path, level: int = 2) -> list[tuple[str, int, list[tuple[str, Path, int]]]]:
+    """Sections of a page at a heading level (second by default): (heading text, line, lines below it)."""
     sections = []
     for line, source, number in expanded_body(page):
-        m = re.match(r"^##\s+(.*?)\s*$", line)
+        m = re.match(r"^#{%d}\s+(.*?)\s*$" % level, line)
         if m:
             text = ATTRS_AT_END.sub("", m.group(1)).strip()
             sections.append((text, number, []))
@@ -612,7 +621,7 @@ def check_headings(root: Path) -> list[Failure]:
     failures = []
     for page, template, name in ([(p, METHOD_HEADINGS, "methods") for p in method_pages(root)]
                                  + [(p, ALGORITHM_HEADINGS, "algorithm") for p in algorithm_pages(root)]):
-        found = tuple(text for text, _, _ in h2_sections(page))
+        found = tuple(text for text, _, _ in h2_sections(page, 3 if name == "algorithm" else 2))
         if found != template:
             missing = [h for h in template if h not in found]
             extra = [h for h in found if h not in template]
@@ -624,7 +633,7 @@ def check_headings(root: Path) -> list[Failure]:
             if not missing and not extra:
                 detail.append("order differs from the template")
             failures.append(Failure("headings", rel(root, page), 0,
-                                    f"the second-level headings must be the eight of the {name} "
+                                    f"the section headings must be those of the {name} "
                                     "template, in order (" + "; ".join(detail) + ")"))
     return failures
 
@@ -685,13 +694,14 @@ def check_numbers(root: Path) -> list[Failure]:
     failures = []
     jobs = []
     if method_pages(root):
-        jobs.append((method_pages(root), read_measures(root), NUMBER_SECTIONS, MEASURES_CSV))
+        jobs.append((method_pages(root), read_measures(root), NUMBER_SECTIONS, MEASURES_CSV, 2))
     if algorithm_pages(root):
-        jobs.append((algorithm_pages(root), read_measures(root, FIGURES_CSV), FIGURE_SECTIONS, FIGURES_CSV))
-    for pages_, measures, sections, csv_path in jobs:
+        jobs.append((algorithm_pages(root), read_measures(root, FIGURES_CSV), FIGURE_SECTIONS, FIGURES_CSV, 3))
+    for pages_, measures, sections, csv_path, level in jobs:
         for page in pages_:
-            allowed = allowed_numbers([r for r in measures if r.get("page") == page.stem])
-            for heading, _, lines in h2_sections(page):
+            key = algorithm_slug(page) if level == 3 else page.stem
+            allowed = allowed_numbers([r for r in measures if r.get("page") == key])
+            for heading, _, lines in h2_sections(page, level):
                 if heading not in sections:
                     continue
                 for line, source, number in lines:
@@ -699,7 +709,7 @@ def check_numbers(root: Path) -> list[Failure]:
                         if not number_matches(written, allowed):
                             failures.append(Failure(
                                 "numbers", rel(root, source), number,
-                                f"{written} in '{heading}' is not in {csv_path} for page '{page.stem}'"))
+                                f"{written} in '{heading}' is not in {csv_path} for page '{key}'"))
     failures += check_registered_numbers(root)
     return failures
 
@@ -829,15 +839,20 @@ def check_identifiers(root: Path) -> list[Failure]:
 
 
 def check_pointers(root: Path) -> list[Failure]:
-    """A page with `moved-to:` must name an existing page and link to it."""
+    """A page with `moved-to:` must name an existing page (and anchor) and link to it."""
     failures = []
+    id_cache: dict = {}
     for page in pages(root):
         target = moved_to(page)
         if not target:
             continue
-        resolved = (page.parent / target).resolve()
+        file_part, _, anchor = target.partition("#")
+        resolved = (page.parent / file_part).resolve()
         if not resolved.is_file():
             failures.append(Failure("pointer", rel(root, page), 0, f"moved-to: {target} does not exist"))
+        elif anchor and anchor not in page_identifiers(resolved, id_cache):
+            failures.append(Failure("pointer", rel(root, page), 0,
+                                    f"moved-to: {target}: no heading or element #{anchor}"))
         elif f"]({target}" not in page.read_text(encoding="utf-8"):
             failures.append(Failure("pointer", rel(root, page), 0, f"the page does not link to {target}"))
     return failures
