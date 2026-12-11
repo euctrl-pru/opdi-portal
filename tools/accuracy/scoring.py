@@ -432,6 +432,9 @@ def top_airports(counts: pd.Series, n: int, europe_only: bool) -> pd.DataFrame:
 #: Scorecard record items -> (item here, reference it is compared with).
 RECORD_ITEMS = {
     "AOBT": ("AOBT", "off-block time"),
+    "AOBT (first seen on stand)": ("AOBT (first seen on stand)", "off-block time"),
+    "AOBT (first seen on apron)": ("AOBT (first seen on apron)", "off-block time"),
+    "AOBT (first seen on taxiway)": ("AOBT (first seen on taxiway)", "off-block time"),
     "AIBT": ("AIBT", "in-block time"),
     "ATOT": ("ATOT", "take-off time"),
     "ATOT (acdm)": ("ATOT (acdm)", "take-off time"),
@@ -459,6 +462,9 @@ RECORD_ITEMS = {
 #: Record kind of each item compared with airport records.
 RECORD_KIND = {
     "AOBT": "AOBT",
+    "AOBT (first seen on stand)": "AOBT",
+    "AOBT (first seen on apron)": "AOBT",
+    "AOBT (first seen on taxiway)": "AOBT",
     "AIBT": "AIBT",
     "ATOT": "ATOT",
     "ATOT (acdm)": "ATOT",

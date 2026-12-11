@@ -672,6 +672,7 @@ def test_events_take_the_nearest_record_and_parking_events_one_per_record():
             "stand": [None, None, None, None],
             "method": ["acdm", None, None, None],
             "direction": [None, None, None, "outbound"],
+            "first_seen_on": [None, None, None, None],
         }
     )
     con = _con(flx=flx, pop=pop, e=e)

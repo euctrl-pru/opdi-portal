@@ -76,6 +76,9 @@ MEASUREMENT_COLUMNS = {
 #: ``corrections_scorecard.record_items``.
 RECORD_EVENT_ITEMS = {
     "AOBT": ("type = 'AOBT'", "AOBT", "dep", False),
+    "AOBT (first seen on stand)": ("type = 'AOBT' AND first_seen_on = 'stand'", "AOBT", "dep", False),
+    "AOBT (first seen on apron)": ("type = 'AOBT' AND first_seen_on = 'apron'", "AOBT", "dep", False),
+    "AOBT (first seen on taxiway)": ("type = 'AOBT' AND first_seen_on = 'taxiway'", "AOBT", "dep", False),
     "AIBT": ("type = 'AIBT'", "AIBT", "arr", False),
     "ATOT": ("type = 'ATOT'", "ATOT", "dep", False),
     "ATOT (acdm)": ("type = 'ATOT' AND method = 'acdm'", "ATOT", "dep", False),
@@ -228,7 +231,8 @@ def load_events(con, path: Path, day: dt.date) -> None:
 
     ``apt`` is the airport the event names (``apt_icao``, else the airport of
     the OpenStreetMap element, ``osm_airport``); ``runway``, ``stand``,
-    ``method`` and ``direction`` come from ``info`` too.
+    ``method``, ``direction`` and ``first_seen_on`` (where the aircraft was
+    first received on the ground, for block times) come from ``info`` too.
     """
     meas = ", ".join(MEASUREMENT_COLUMNS)
 
@@ -246,6 +250,7 @@ def load_events(con, path: Path, day: dt.date) -> None:
                coalesce({info('apt_icao')}, {info('osm_airport')}) AS apt,
                {info('runway')} AS runway, {info('stand')} AS stand,
                {info('method')} AS method, {info('direction')} AS direction,
+               {info('first_seen_on')} AS first_seen_on,
                {meas}
         FROM src
         """
