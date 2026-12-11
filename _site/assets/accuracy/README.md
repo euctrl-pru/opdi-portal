@@ -14,14 +14,13 @@ files. To make them again:
 `airport_accuracy_all.csv` (every airport with at least 30 movements) is
 made by the same command but not kept in the repository: it is too large.
 
-Three files come from an earlier study in the `opdi` repository
+Two files come from an earlier study in the `opdi` repository
 (`benchmarks/airport_accuracy.py`, branch `industrialisation`) on 10, 14
-and 17 June 2026. `offblock_causes.csv` and `tracks_divided.csv` need data
-the published files do not hold (the position reports, and the tracks before
-they are divided into flights); `offblock_first_seen_on.csv` could be made
-from the published files but the tool does not make it yet.
-Their entries in `_manifest.json` are under `other_files`; the pages that
-quote them give those days.
+and 17 June 2026: `offblock_causes.csv` and `tracks_divided.csv`. They need
+data the published files do not hold (the position reports, and the tracks
+before they are divided into flights), so the tool cannot make them for
+other days. Their entries in `_manifest.json` are under `other_files`; no
+page quotes them.
 
 The files hold counts and shares only: no flight, track id or call sign.
 
@@ -89,8 +88,12 @@ against a reference is slightly low at the ends of each day.
   (`xing-40nm inbound` is the crossing of the 40 NM circle around the
   destination on the way in, `outbound` around the departure airport on the
   way out). `ATOT (acdm)` / `ATOT (legacy)` and `ALDT (acdm)` / `ALDT (legacy)`
-  are the take-off and landing times by the method that produced them (only
-  in `item_accuracy.csv`).
+  are the take-off and landing times by the method that produced them, and
+  `AOBT (first seen on stand)`, `(apron)` and `(taxiway)` the off-block times
+  by where the aircraft was first received on the ground
+  (`info.first_seen_on`); an aircraft first received on a taxiway had left
+  its stand already, so its off-block time is the start of the taxi (only in
+  `item_accuracy.csv`).
 - `ATOT runway (info.runway)`, `ALDT runway (info.runway)`,
   `AOBT stand (info.stand)`, `AIBT stand (info.stand)`: the runway or stand
   named in the event's `info`.
@@ -254,24 +257,6 @@ recorded in-block time), and among those records only
 `pct_within_60s_when_received_at_stand` and
 `median_abs_diff_s_when_received_at_stand`: what the method achieves when
 the data exist.
-
-### offblock_first_seen_on.csv
-
-The accuracy of the off-block times by where the aircraft was first received
-on the ground, which the off-block event says in `info.first_seen_on`. Made
-by the same `tables` command as `offblock_causes.csv`. One row per `day`
-(and `3 days` together) and `first_seen_on`: `stand`, `apron`, `taxiway`,
-`other`, `not given` (the event has no value: the track holds the landing
-before this departure, or passes no part of an airport layout) and `all`.
-Counted are the off-block times that have an airport record:
-`off_block_times`, `pct_within_60s`, `median_abs_diff_s`; and among them
-those received at the stand (a received report before the recorded off-block
-time): `n_received_at_stand`, `pct_within_60s_when_received_at_stand`,
-`median_abs_diff_s_when_received_at_stand`. An aircraft first received on a
-taxiway had left its stand before its transponder was received, so its
-off-block time is the start of the taxi: 9.6% of those times are within 60 s
-of the record over the three days, against 67.4% of those first received on
-a stand.
 
 ### tracks_divided.csv
 
