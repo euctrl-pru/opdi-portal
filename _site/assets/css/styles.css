@@ -805,7 +805,13 @@ body.quarto-dark .cal { --cal-empty: #2d333b; }
 }
 
 /* Sidebar footer: "Report an issue" and "Contact", under the menu (_quarto.yml) */
-#quarto-sidebar { display: flex; flex-direction: column; }
+/* Only where the sidebar is shown: on a phone or small window it is a Bootstrap
+   .collapse, which must stay display: none while folded. */
+@media (min-width: 992px) {
+  #quarto-sidebar { display: flex; flex-direction: column; }
+}
+#quarto-sidebar.show,
+#quarto-sidebar.collapsing { display: flex; flex-direction: column; }
 #quarto-sidebar .quarto-sidebar-footer {
   margin-top: auto;
   padding: 0.75rem 0 0.5rem;
