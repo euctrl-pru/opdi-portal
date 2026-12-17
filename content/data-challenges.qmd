@@ -7,7 +7,15 @@ title: "PRC Data Challenges"
 library(bslib)
 library(bsicons)
 source("../R/portal_config.R")
+source("../R/challenge_repos.R")
 cfg <- portal_cfg
+# Open-source projects: public repositories in each edition's GitHub
+# organisation, counted when the page is rendered (R/challenge_repos.R).
+repos <- challenge_repos(cfg)
+repos_total <- if (anyNA(repos$repos)) "n/a" else format(sum(repos$repos), big.mark = ",")
+repos_label <- paste0(min(repos$year), "-", max(repos$year))
+repos_links <- paste0("[", repos$year, "](", repos$url, ") (", repos$repos, ")", collapse = ", ")
+repos_2026 <- repos$repos[repos$year == 2026]
 ```
 
 ::: {layout-ncol=2}
@@ -40,15 +48,15 @@ bslib::value_box(
 
 ```{r}
 bslib::value_box(
-  title = paste0("Submissions (", cfg$challenges$submissions_label, ")"),
-  value = cfg$challenges$total_submissions,
-  showcase = bs_icon("upload"),
+  title = paste0("Open-source solutions (", repos_label, ")"),
+  value = repos_total,
+  showcase = bs_icon("github"),
   theme = value_box_theme(bg = "#00857c")
 )
 ```
 :::
 
-Teams and countries cover all three editions: the teams that registered, and the countries in the published team lists of 2025 and 2026 (the 2024 list gives none, so at least 75). Submissions cover 2024 and 2025; the count of 2026 has not been published.
+Teams and countries cover all three editions: the teams that registered, and the countries in the published team lists of 2025 and 2026 (the 2024 list gives none, so at least 75). Open-source solutions are the teams' code repositories, published on GitHub for each edition: `r repos_links`.
 
 ## About
 
@@ -71,7 +79,7 @@ Participants predicted the taxi-out time of departing flights at ten major Europ
 
 The dataset holds 4,167,797 airport movements, matched to the flight list of the EUROCONTROL Network Manager (the service that processes flight plans for European airspace). Unlike the two earlier editions, it contains no ADS-B trajectories (the positions that aircraft broadcast and the OpenSky Network collects).
 
-It was by far the largest edition: [510 teams from 67 countries](https://ansperformance.eu/study/data-challenge/dc2026/teams/) registered, almost three times as many as in 2025 (179), most of them from India (78), the United States (63) and the United Kingdom (40). [64 teams](https://github.com/prc-data-challenge-2026) published their code.
+It was by far the largest edition: [510 teams from 67 countries](https://ansperformance.eu/study/data-challenge/dc2026/teams/) registered, almost three times as many as in 2025 (179), most of them from India (78), the United States (63) and the United Kingdom (40). [`r repos_2026` teams](https://github.com/prc-data-challenge-2026) published their code.
 
 **Winners** (ranked by RMSE in seconds on the departures of January and July 2026, announced at the [14th OpenSky Symposium](https://symposium.opensky-network.org/), CRIDA, Madrid, 29-30 October 2026):
 

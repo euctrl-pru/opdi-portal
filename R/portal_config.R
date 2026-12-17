@@ -190,15 +190,14 @@ portal_cfg <- list(
     # Teams: registered teams, 132 + 179 + 510 (the official team lists).
     # Countries: 75 distinct countries in the team lists of 2025 and 2026; the
     # 2024 list gives no countries, so "75+".
-    # Submissions: 2024 and 2025 only; the 2026 count has not been published.
+    # Open-source solutions (team repositories) are counted on GitHub when the
+    # site is rendered: R/challenge_repos.R.
     # Checked on 9 December 2026 against ansperformance.eu/study/data-challenge/.
     totals_label = "2024-2026",
     total_teams = "821",
     teams_label = "2024-2026",
     total_countries = "75+",
     countries_label = "2024-2026",
-    total_submissions = "2,600+",
-    submissions_label = "2024-2025",
     items = list(
       list(
         id = "dc2024",
@@ -243,8 +242,6 @@ portal_cfg <- list(
         finalists = NA_integer_,
         countries = 67,
         submissions = NA_character_,
-        # Public team repositories in the GitHub organisation.
-        repositories = 64,
         movements = 4167797,
         description = "Participants predicted the taxi-out time (from off-block to take-off, in seconds) of departing flights at ten major European airports, from airport movement data matched to the Network Manager flight list.",
         url = "https://ansperformance.eu/study/data-challenge/dc2026/",
