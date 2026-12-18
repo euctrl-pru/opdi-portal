@@ -1,0 +1,108 @@
+{
+ "source_repository": "https://github.com/euctrl-pru/opensky-airport-coverage",
+ "source_commit": "70f54e6fbdaa5ff3e0181f54db7a8c5657af6e09",
+ "source_commit_date": "2026-09-02",
+ "copied_utc": "2026-12-08",
+ "files_copied": [
+  "airport_stats_2026.csv",
+  "ranking_tier_a_2026.csv",
+  "ranking_tier_b_2026.csv"
+ ],
+ "source_manifest_entries": {
+  "flight_offsets_2026.parquet": {
+   "argv": [
+    "--period",
+    "2026",
+    "--executors",
+    "10"
+   ],
+   "bytes": 11354486,
+   "code_fingerprint": "5f9059c936dbded7",
+   "code_paths": [
+    "/home/jupyter/work/opdi-workspace/opensky-airport-coverage/scripts/run_offsets.py",
+    "/home/jupyter/work/opdi-workspace/opensky-airport-coverage/src/oac/continuity.py",
+    "/home/jupyter/work/opdi-workspace/opensky-airport-coverage/src/oac/offsets.py",
+    "/home/jupyter/work/opdi-workspace/opensky-airport-coverage/src/oac/truth.py"
+   ],
+   "git_dirty": false,
+   "git_sha": "8077c4a",
+   "input_tables": {
+    "s3a://eurocontrol/opdi/research/tracks_clean_2026": {
+     "bytes": 10589513497,
+     "newest": "2026-08-28T00:20:45.989000+00:00",
+     "objects": 201
+    }
+   },
+   "inputs": {
+    "assignment_bytes": 332514170,
+    "assignment_objects": 64,
+    "ground_truth_flights": 93150,
+    "state_vectors": 153407259
+   },
+   "notes": "arm=recommended, days=['2026-06-05', '2026-06-06', '2026-06-07']. Signed: off_s = trk_start - ATOT (negative = before wheels-off), land_s = trk_end - ALDT (positive = past touchdown). Ground occupancy binned at 30 s.",
+   "produced_utc": "2026-08-28T13:09:56+00:00",
+   "script": "scripts/run_offsets.py",
+   "sha256_16": "917531762ad04289"
+  },
+  "airport_stats_2026.csv": {
+   "argv": [],
+   "bytes": 402241,
+   "code_fingerprint": "b961d3d736dd9270",
+   "code_paths": [
+    "/home/jupyter/work/opdi-workspace/opensky-airport-coverage/scripts/aggregate.py",
+    "/home/jupyter/work/opdi-workspace/opensky-airport-coverage/src/oac/aggregate.py",
+    "/home/jupyter/work/opdi-workspace/opensky-airport-coverage/src/oac/rank.py"
+   ],
+   "git_dirty": true,
+   "git_sha": "c76d97e",
+   "inputs": {
+    "aerodromes": 807,
+    "flights": 93150
+   },
+   "notes": "period=2026. Both sides; suffixes _dep/_arr where they collide.",
+   "produced_utc": "2026-08-28T15:59:12+00:00",
+   "script": "scripts/aggregate.py",
+   "sha256_16": "53f46e22234be28a"
+  },
+  "ranking_tier_a_2026.csv": {
+   "argv": [],
+   "bytes": 78838,
+   "code_fingerprint": "b961d3d736dd9270",
+   "code_paths": [
+    "/home/jupyter/work/opdi-workspace/opensky-airport-coverage/scripts/aggregate.py",
+    "/home/jupyter/work/opdi-workspace/opensky-airport-coverage/src/oac/aggregate.py",
+    "/home/jupyter/work/opdi-workspace/opensky-airport-coverage/src/oac/rank.py"
+   ],
+   "git_dirty": true,
+   "git_sha": "c76d97e",
+   "inputs": {
+    "aerodromes": 89,
+    "min_n": 20
+   },
+   "notes": "period=2026, tier A. Ranked on coverage_index.",
+   "produced_utc": "2026-08-28T15:59:12+00:00",
+   "script": "scripts/aggregate.py",
+   "sha256_16": "9c1e97634b1809a0"
+  },
+  "ranking_tier_b_2026.csv": {
+   "argv": [],
+   "bytes": 223800,
+   "code_fingerprint": "b961d3d736dd9270",
+   "code_paths": [
+    "/home/jupyter/work/opdi-workspace/opensky-airport-coverage/scripts/aggregate.py",
+    "/home/jupyter/work/opdi-workspace/opensky-airport-coverage/src/oac/aggregate.py",
+    "/home/jupyter/work/opdi-workspace/opensky-airport-coverage/src/oac/rank.py"
+   ],
+   "git_dirty": true,
+   "git_sha": "c76d97e",
+   "inputs": {
+    "aerodromes": 352,
+    "min_n": 20
+   },
+   "notes": "period=2026, tier B. Ranked on detection_pct; no capture term exists.",
+   "produced_utc": "2026-08-28T15:59:12+00:00",
+   "script": "scripts/aggregate.py",
+   "sha256_16": "6de9026c0073a1b1"
+  }
+ }
+}

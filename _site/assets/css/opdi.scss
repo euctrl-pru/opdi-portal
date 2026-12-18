@@ -1,0 +1,235 @@
+/*-- scss:defaults --*/
+
+// Colours from the OPDI logo: navy #00376F, sky #4B98D0. Everything else is
+// neutral. tools/tests/test_design_tokens.py checks the contrast of the
+// --opdi-* colours below.
+$opdi-navy: #00376F;
+$opdi-ink: #1f2937;
+$opdi-muted: #5b6573;
+$opdi-rule: #d9dee5;
+$opdi-teal: #0F766E;
+$opdi-amber: #B45309;
+$opdi-red: #B42318;
+
+// Callouts other than "note" use the palette, not Cosmo's bright colours.
+$callout-color-tip: $opdi-teal;
+$callout-color-warning: $opdi-amber;
+$callout-color-caution: $opdi-amber;
+$callout-color-important: $opdi-red;
+
+$primary: $opdi-navy;
+$body-color: $opdi-ink;
+$link-color: $opdi-navy;
+$link-hover-color: #0b5394;
+$headings-color: $opdi-ink;
+$headings-font-weight: 600;
+$font-family-sans-serif: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+$font-family-monospace: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+$font-size-root: 17px;
+$line-height-base: 1.6;
+$code-color: $opdi-ink;
+$border-radius: 4px;
+$border-radius-sm: 3px;
+$border-radius-lg: 4px;
+$border-color: $opdi-rule;
+$table-border-color: $opdi-rule;
+$btn-font-weight: 500;
+
+/*-- scss:rules --*/
+
+:root {
+  --opdi-navy: #00376F;
+  --opdi-sky: #4B98D0;
+  --opdi-teal: #0F766E;
+  --opdi-amber: #B45309;
+  --opdi-ink: #1f2937;
+  --opdi-muted: #5b6573;
+  --opdi-rule: #d9dee5;
+  --opdi-tint: #f5f7fa;
+}
+
+// ---- Text -----------------------------------------------------------------
+
+#quarto-document-content {
+  font-feature-settings: "kern", "liga";
+}
+
+#quarto-document-content > p,
+#quarto-document-content > ul,
+#quarto-document-content > ol,
+#quarto-document-content section > p,
+#quarto-document-content section > ul,
+#quarto-document-content section > ol {
+  max-width: 72ch;
+}
+
+h1.title {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+#quarto-document-content h2 {
+  margin-top: 2.25rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--opdi-rule);
+  font-size: 1.5rem;
+}
+
+#quarto-document-content h3 {
+  margin-top: 1.75rem;
+  font-size: 1.2rem;
+}
+
+#quarto-document-content h4 {
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--opdi-muted);
+}
+
+.quarto-title-meta-heading,
+.description,
+.quarto-title .subtitle {
+  color: var(--opdi-muted);
+}
+
+a {
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+
+// Inline code: calm, not pink.
+p code:not(.sourceCode),
+li code:not(.sourceCode),
+td code:not(.sourceCode),
+th code:not(.sourceCode) {
+  color: var(--opdi-ink);
+  background: var(--opdi-tint);
+  border: 1px solid #e6eaef;
+  border-radius: 3px;
+  padding: 0.05em 0.3em;
+  font-size: 0.88em;
+}
+
+// ---- Tables ---------------------------------------------------------------
+
+#quarto-document-content table {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.92rem;
+}
+
+#quarto-document-content table > thead > tr > th {
+  font-weight: 600;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--opdi-muted);
+  border-bottom: 1px solid var(--opdi-ink);
+}
+
+#quarto-document-content .table-striped > tbody > tr:nth-of-type(odd) > * {
+  --bs-table-accent-bg: transparent;
+  --bs-table-striped-bg: transparent;
+}
+
+#quarto-document-content .table-hover > tbody > tr:hover > * {
+  --bs-table-accent-bg: var(--opdi-tint);
+  --bs-table-hover-bg: var(--opdi-tint);
+}
+
+// ---- Callouts -------------------------------------------------------------
+
+.callout {
+  border-left-width: 2px !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.callout.callout-style-default > .callout-header {
+  background: transparent !important;
+  font-weight: 600;
+}
+
+.callout-note {
+  border-left-color: var(--opdi-navy) !important;
+}
+
+.callout-note .callout-icon::before {
+  filter: grayscale(1) brightness(0.4);
+}
+
+// ---- Sidebar and table of contents ---------------------------------------
+
+.sidebar-navigation .sidebar-item .sidebar-link {
+  color: #3a4452;
+}
+
+.sidebar-navigation .sidebar-link.active,
+.sidebar-navigation .sidebar-link.active .menu-text {
+  color: var(--opdi-navy) !important;
+  font-weight: 500;
+}
+
+.sidebar-logo {
+  max-width: 180px;
+}
+
+// The sidebar logo also shows in the phone menu.
+@media (max-width: 991.98px) {
+  #quarto-sidebar .sidebar-logo {
+    display: inline !important;
+    max-width: 150px;
+    margin: 0.5rem 0 0.75rem;
+  }
+}
+
+#TOC .nav-link.active,
+#TOC .nav-link.active:hover {
+  color: var(--opdi-navy);
+  border-left-color: var(--opdi-navy);
+}
+
+// ---- Footer ---------------------------------------------------------------
+
+.nav-footer {
+  border-top: 1px solid var(--opdi-rule);
+  color: var(--opdi-muted);
+  font-size: 0.85rem;
+  background: #fff;
+}
+
+.nav-footer a {
+  color: var(--opdi-muted);
+}
+
+
+// ---- Buttons ---------------------------------------------------------------
+
+.btn {
+  border-radius: 3px;
+  box-shadow: none !important;
+}
+
+// The list of acronyms that the acronyms filter adds at the end of a page.
+h1.loa {
+  font-size: 1.5rem;
+  margin-top: 2.5rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--opdi-rule);
+}
+
+.nav-footer-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  text-align: left;
+}
+
+.nav-footer-left p {
+  margin: 0;
+}
+
+.nav-footer-right {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}

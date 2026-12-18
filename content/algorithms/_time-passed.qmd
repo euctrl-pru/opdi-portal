@@ -1,0 +1,51 @@
+<!-- Time passed: one algorithm of OPDI Algorithms, included by flight-measurements.qmd (see tools/algorithm_groups.py). -->
+
+### In one sentence {#time-passed-in-one-sentence}
+
+`time_passed_s` is the time from the track's `first_seen` event to the event,
+in seconds.
+
+### What it needs {#time-passed-what-it-needs}
+
+The `first_seen` event of the track (see
+[First seen and last seen](flight-list.qmd#first-last-seen)) and the time of the event.
+
+### How it is computed {#time-passed-how-it-is-computed}
+
+1. Take the time of the track's `first_seen` event.
+2. Subtract it from the time of the event: whole seconds for an event at a
+   report, a fraction for an interpolated event.
+3. An event earlier than `first_seen` gets no value.
+
+### Based on {#time-passed-based-on}
+
+Developed for OPDI.
+
+### In the code {#time-passed-in-the-code}
+
+{{< include _generated/code_time-passed.md >}}
+
+### What is published {#time-passed-what-is-published}
+
+Column `time_passed_s` of the flight events file, on every event that has a
+value.
+
+### Use cases {#time-passed-use-cases}
+
+- **Time between two events** of one flight: the difference of their
+  `time_passed_s`, for example taxi-out from `AOBT` to `ATOT`.
+- **Time in a region**: the difference between two consecutive `xing-fir`
+  events.
+
+### Limitations {#time-passed-limitations}
+
+It counts from the first report of the track, not from the off-block, the
+take-off or the start of the flight.
+See [Limitations: measurements](../accuracy/limitations.qmd#lim-measurements).
+
+### Availability and accuracy {#time-passed-availability-and-accuracy}
+
+Exact by definition: it is the difference of two published times. Not
+compared with a reference.
+
+{{< include _generated/figures_time-passed.md >}}

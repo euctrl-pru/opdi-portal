@@ -1,0 +1,81 @@
+# Every day: read the release catalogue from S3 and render the two pages that
+# show its figures (the home page and the Data overview, with the calendar of
+# published days), then commit them when anything changed. The site is
+# deployed from the committed _site/, so the commit is what goes live.
+#
+# Why a render, and not only the browser: the pages also check the public
+# catalogue when they load (assets/js/release-live.js), but the public bucket
+# holds the last months only; days published earlier (for example a month
+# filled in later) reach the pages only through this render.
+#
+# Secrets (Settings > Secrets and variables > Actions), as in .env:
+#   OPDI_RELEASE_URL, OPDI_S3_ENDPOINT, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY
+#
+# Runs on the default branch only (GitHub's rule for scheduled workflows);
+# "Run workflow" on the Actions tab runs it at once.
+name: Daily release figures
+
+on:
+  schedule:
+    - cron: "30 6 * * *"   # 06:30 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-figures
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OPDI_RELEASE_URL: ${{ secrets.OPDI_RELEASE_URL }}
+      OPDI_S3_ENDPOINT: ${{ secrets.OPDI_S3_ENDPOINT }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: quarto-dev/quarto-actions/setup@v2
+        with:
+          version: 1.7.29
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true   # binary packages, arrow with S3 support
+
+      - name: Install the R packages of the two pages
+        run: |
+          Rscript -e 'install.packages(c("arrow", "bslib", "bsicons", "htmltools", "jsonlite", "httr2", "knitr", "rmarkdown"))'
+          Rscript -e 'stopifnot(arrow::arrow_with_s3())'
+
+      # Fail loudly when the catalogue cannot be read: otherwise the render
+      # would quietly reuse the stored figures and nothing would change.
+      - name: Read the release catalogue
+        run: |
+          Rscript -e 'source("R/portal_config.R"); source("R/release_stats.R");
+                      cat_df <- read_release_catalogue();
+                      if (is.null(cat_df) || !nrow(cat_df)) stop("the release catalogue could not be read");
+                      cat(nrow(cat_df), "days, up to", format(max(as.Date(cat_df$day))), "\n")'
+
+      - name: Render the home page and the Data overview
+        run: |
+          quarto render index.qmd
+          quarto render content/data/index.qmd
+
+      - name: Commit when the figures changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/release/catalogue.json data/release/days.csv \
+                  _site/index.html _site/content/data/index.html _site/search.json
+          if git diff --cached --quiet; then
+            echo "No new or changed days."
+            exit 0
+          fi
+          git commit -m "Release figures: daily refresh"
+          git pull --rebase
+          git push
